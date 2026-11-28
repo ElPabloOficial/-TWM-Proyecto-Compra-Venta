@@ -14,6 +14,12 @@ export const soloDigitos = (texto, max) =>
     .replace(/\D/g, '')
     .slice(0, max);
 
+// Formatea un número o texto numérico con puntos de miles para mostrarlo en inputs (ej: 100000 -> "100.000").
+export const formatoMiles = (valor) => {
+  const digitos = soloDigitos(valor);
+  return digitos === '' ? '' : Number(digitos).toLocaleString('es-CL');
+};
+
 // Porcentaje entero entre 0 y 100 (ofertas). Vacío si no hay nada escrito.
 export const soloPorcentaje = (texto) => {
   const digitos = soloDigitos(texto, 3);
@@ -35,7 +41,7 @@ export const soloAlfanumerico = (texto, max = 30) =>
     .replace(/\s{2,}/g, ' ')
     .slice(0, max);
 
-// Validadores 
+// Validadores
 
 // Nombre completo: empieza con una letra, solo letras/espacios/apóstrofe/guion y al menos 3 caracteres.
 export const esNombreValido = (texto) => {

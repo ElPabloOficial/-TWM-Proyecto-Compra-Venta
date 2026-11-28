@@ -9,7 +9,7 @@ import { useProductos } from "../../context/ProductContext";
 import { useServicios, modalidades } from "../../context/ServiceContext";
 import { useToast } from "../../context/ToastContext";
 import "../../styles/AddProduct.css";
-import { soloDigitos, soloPorcentaje, soloCodigo } from "../../services/validaciones";
+import { soloDigitos, soloPorcentaje, soloCodigo, formatoMiles } from "../../services/validaciones";
 
 const inicial = {
   codigo: "",
@@ -215,7 +215,7 @@ const ServiceForm = ({ servicio }) => {
               <label className="addp-label" htmlFor="precio">Precio</label>
               <div className="addp-money">
                 <span>$</span>
-                <input id="precio" className="addp-input" type="text" inputMode="numeric" placeholder="0" value={form.precio} onChange={cambiarFiltrado("precio", (t) => soloDigitos(t, 9))} />
+                <input id="precio" className="addp-input" type="text" inputMode="numeric" placeholder="0" value={formatoMiles(form.precio)} onChange={cambiarFiltrado("precio", (t) => soloDigitos(t, 9))} />
               </div>
             </div>
             <div className="addp-field">

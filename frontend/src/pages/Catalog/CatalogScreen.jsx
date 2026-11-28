@@ -335,11 +335,11 @@ const CatalogScreen = () => {
 
   const categoriasPermitidas = filtros.categoria ? idsConSubcategorias(filtros.categoria, categorias) : null;
 
-  // Cada palabra escrita debe aparecer en el nombre, la descripción, la categoría o el vendedor
+  // Cada palabra escrita debe aparecer en el nombre, SKU/código, descripción, categoría o vendedor
   const palabras = normalizar(busqueda).split(/\s+/).filter(Boolean);
   const coincideBusqueda = (i) => {
     if (palabras.length === 0) return true;
-    const texto = normalizar([i.nombre, i.descripcion, i.vendedor, ...i.categorias.map((c) => c.nombre)].join(" "));
+    const texto = normalizar([i.nombre, i.sku, i.codigo, i.descripcion, i.vendedor, ...i.categorias.map((c) => c.nombre)].join(" "));
     return palabras.every((p) => texto.includes(p));
   };
 
@@ -359,14 +359,20 @@ const CatalogScreen = () => {
   // Los que no tienen precio ("Consultar precio") no pueden entrar en un rango de precio: se avisa cuántos quedan fuera
   const sinPrecioOcultos = hayFiltroPrecio ? items.filter((i) => i.precio === null && cumpleSinPrecio(i)).length : 0;
 
-  // Sin orden elegido: con una búsqueda se ordena por relevancia (nombre > categoría > descripción o vendedor);
+  // Sin orden elegido: con una búsqueda se ordena por relevancia (SKU/código > nombre > categoría > descripción o vendedor);
   // sin búsqueda se deja el orden predeterminado del catálogo.
   const puntaje = (i) => {
+    const codigo = normalizar(`${i.sku ?? ""} ${i.codigo ?? ""}`);
     const nombre = normalizar(i.nombre);
     const categoriasTexto = normalizar(i.categorias.map((c) => c.nombre).join(" "));
     const resto = normalizar(`${i.descripcion} ${i.vendedor}`);
     return palabras.reduce(
-      (total, p) => total + (nombre.includes(p) ? 3 : 0) + (categoriasTexto.includes(p) ? 2 : 0) + (resto.includes(p) ? 1 : 0),
+      (total, p) =>
+        total +
+        (codigo.includes(p) ? 4 : 0) +
+        (nombre.includes(p) ? 3 : 0) +
+        (categoriasTexto.includes(p) ? 2 : 0) +
+        (resto.includes(p) ? 1 : 0),
       0
     );
   };

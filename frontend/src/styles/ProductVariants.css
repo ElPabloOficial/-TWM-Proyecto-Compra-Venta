@@ -1,0 +1,78 @@
+.pv-group {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pv-label {
+  font-size: 12px;
+  color: #555;
+  margin-bottom: 6px;
+}
+
+.pv-list {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pv-color-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid #bdbdbd;
+  background-color: #9ca3af;
+  cursor: pointer;
+  padding: 0;
+}
+
+.pv-color-btn.activa {
+  border: 3px solid #ec3333;
+  outline: 2px solid #ffffff;
+  outline-offset: -4px;
+}
+
+.pv-color-btn[data-color="blanco"] { background-color: #ffffff; }
+.pv-color-btn[data-color="negro"] { background-color: #111827; }
+.pv-color-btn[data-color="azul"] { background-color: #2563eb; }
+.pv-color-btn[data-color="rojo"] { background-color: #dc2626; }
+.pv-color-btn[data-color="verde"] { background-color: #16a34a; }
+.pv-color-btn[data-color="amarillo"] { background-color: #eab308; }
+.pv-color-btn[data-color="naranja"] { background-color: #ea580c; }
+.pv-color-btn[data-color="gris"] { background-color: #6b7280; }
+.pv-color-btn[data-color="rosado"],
+.pv-color-btn[data-color="rosa"] { background-color: #ec4899; }
+.pv-color-btn[data-color="morado"],
+.pv-color-btn[data-color="violeta"] { background-color: #7c3aed; }
+.pv-color-btn[data-color="cafe"],
+.pv-color-btn[data-color="marron"] { background-color: #78350f; }
+.pv-color-btn[data-color="beige"] { background-color: #e5d3b3; }
+.pv-color-btn[data-color="celeste"] { background-color: #38bdf8; }
+.pv-color-btn[data-color="dorado"] { background-color: #d97706; }
+.pv-color-btn[data-color="plateado"] { background-color: #cbd5e1; }
+
+.pv-talla-btn {
+  min-width: 38px;
+  padding: 4px 10px;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: inherit;
+  border-radius: 4px;
+  border: 1px solid #d1d5db;
+  background-color: #ffffff;
+  color: #111827;
+  cursor: pointer;
+}
+
+.pv-talla-btn.activa {
+  font-weight: 700;
+  border-color: #ec3333;
+  background-color: #fde7e7;
+  color: #ec3333;
+}
+
+.pv-talla-btn.sin-stock {
+  color: #9ca3af;
+  text-decoration: line-through;
+}

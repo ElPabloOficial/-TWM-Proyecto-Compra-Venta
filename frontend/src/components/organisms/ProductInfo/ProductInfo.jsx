@@ -15,6 +15,14 @@ import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 import FavoriteIcon from "@mui/icons-material/Favorite";
 import AddIcon from "@mui/icons-material/Add";
 import RemoveIcon from "@mui/icons-material/Remove";
+import "../../../styles/ProductVariants.css";
+
+const normalizarColor = (nombre) =>
+  String(nombre ?? "")
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
 
 export default function ProductInfo({
   type = "product",
@@ -26,6 +34,7 @@ export default function ProductInfo({
   setDate,
   time,
   setTime,
+  onSelectVariant,
 }) {
   const isService = type === "service";
   const navigate = useNavigate();
@@ -275,6 +284,80 @@ export default function ProductInfo({
               : "Sin stock"}
           </Box>
         )}
+
+        {/* VARIANTES DE COLOR Y TALLA (productos agrupados del mismo vendedor) */}
+        {!isService && (product.variantes?.length ?? 0) > 1 && (() => {
+          const variantes = product.variantes;
+          const colorActual = product.caracteristicas?.color ? String(product.caracteristicas.color).trim() : "";
+          const tallaActual = product.caracteristicas?.talla != null ? String(product.caracteristicas.talla).trim() : "";
+          const colores = [...new Set(variantes.map((v) => v.color).filter(Boolean))];
+          const tallas = [...new Set(variantes.map((v) => v.talla).filter(Boolean))];
+          const cambiarA = (idVar) => {
+            if (!idVar || idVar === product.id) return;
+            if (onSelectVariant) onSelectVariant(idVar);
+            else navigate(`/producto/${idVar}`);
+          };
+
+          return (
+            <Box className="pv-group">
+              {colores.length > 0 && (
+                <Box>
+                  <Box className="pv-label">
+                    Color: <strong>{colorActual || "Seleccionar"}</strong>
+                  </Box>
+                  <Box className="pv-list">
+                    {colores.map((col) => {
+                      const activa = col.toLowerCase() === colorActual.toLowerCase();
+                      const match =
+                        variantes.find((v) => v.color === col && v.talla === tallaActual) ||
+                        variantes.find((v) => v.color === col);
+                      return (
+                        <button
+                          key={col}
+                          type="button"
+                          title={col}
+                          aria-label={`Color ${col}`}
+                          aria-pressed={activa}
+                          data-color={normalizarColor(col)}
+                          className={`pv-color-btn${activa ? " activa" : ""}`}
+                          onClick={() => cambiarA(match?.id)}
+                        />
+                      );
+                    })}
+                  </Box>
+                </Box>
+              )}
+
+              {tallas.length > 0 && (
+                <Box>
+                  <Box className="pv-label">
+                    Talla: <strong>{tallaActual || "Seleccionar"}</strong>
+                  </Box>
+                  <Box className="pv-list">
+                    {tallas.map((tal) => {
+                      const activa = tal.toLowerCase() === tallaActual.toLowerCase();
+                      const match =
+                        variantes.find((v) => v.talla === tal && v.color === colorActual) ||
+                        variantes.find((v) => v.talla === tal);
+                      const sinStock = (match?.stock ?? 0) <= 0;
+                      return (
+                        <button
+                          key={tal}
+                          type="button"
+                          aria-pressed={activa}
+                          className={`pv-talla-btn${activa ? " activa" : ""}${sinStock ? " sin-stock" : ""}`}
+                          onClick={() => cambiarA(match?.id)}
+                        >
+                          {tal}
+                        </button>
+                      );
+                    })}
+                  </Box>
+                </Box>
+              )}
+            </Box>
+          );
+        })()}
 
         {/* CONTROLES: DEBAJO DEL PRECIO */}
         <Box

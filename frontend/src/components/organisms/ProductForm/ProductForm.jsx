@@ -6,7 +6,7 @@ import CaracteristicasEditor, {
   caracteristicasAFilas,
   filasACaracteristicas,
 } from "../../molecules/CaracteristicasEditor/CaracteristicasEditor";
-import { soloDigitos, soloPorcentaje, soloCodigo } from "../../../services/validaciones";
+import { soloDigitos, soloPorcentaje, soloCodigo, formatoMiles } from "../../../services/validaciones";
 
 const inicial = {
   nombre: "",
@@ -214,7 +214,7 @@ const ProductForm = ({ producto = null, categorias = [], onGuardar, onCancelar }
               type="text"
               inputMode="numeric"
               placeholder="0"
-              value={form.precio}
+              value={formatoMiles(form.precio)}
               onChange={cambiarFiltrado("precio", (t) => soloDigitos(t, 9))}
             />
           </div>

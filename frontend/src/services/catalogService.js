@@ -1,5 +1,3 @@
-// src/services/catalogService.js
-//
 // Catálogo público (GET /catalogo): productos y servicios juntos, para el Home y el Catálogo.
 // La API ya entrega el precio final (con la oferta aplicada si hay una vigente) y, en ese caso,
 // el precio anterior y el descuento.
@@ -13,6 +11,8 @@ const adaptar = (i) => {
         tipo: i.tipo, // "producto" | "servicio"
         id: i.id,
         nombre: i.nombre ?? '',
+        sku: i.sku ?? '',
+        codigo: i.codigo ?? '',
         descripcion: i.descripcion ?? '',
         precio: i.precio ?? null, // un servicio sin vendedor puede no tener precio
         precioAnterior: i.precio_anterior ?? null,

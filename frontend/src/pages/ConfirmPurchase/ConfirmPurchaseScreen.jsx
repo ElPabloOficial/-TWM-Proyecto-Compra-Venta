@@ -53,7 +53,7 @@ const ConfirmPurchaseScreen = () => {
   const [medioPago, setMedioPago] = useState("Tarjeta");
   const [ultimos4, setUltimos4] = useState("");
   const [codigo, setCodigo] = useState("");
-  const [nota, setNota] = useState("");
+  const [nota] = useState("");
   const [pagando, setPagando] = useState(false);
   const [error, setError] = useState("");
 
@@ -312,20 +312,6 @@ const ConfirmPurchaseScreen = () => {
               detallePago={detallePago}
             />
 
-            <Box>
-              <Box component="label" htmlFor="compra-nota" sx={{ fontSize: 13, display: "block", marginBottom: 0.5 }}>
-                Nota para el vendedor (opcional)
-              </Box>
-              <Box
-                component="textarea"
-                id="compra-nota"
-                rows={2}
-                maxLength={200}
-                value={nota}
-                onChange={(e) => setNota(e.target.value)}
-                sx={campoSx}
-              />
-            </Box>
 
             {error && (
               <Box role="alert" sx={{ color: "#EF4444", fontSize: 14 }}>

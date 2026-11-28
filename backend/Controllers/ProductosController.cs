@@ -46,6 +46,18 @@ public class ProductosController : ControllerBase
         !string.IsNullOrWhiteSpace(ruta)
         && System.Text.RegularExpressions.Regex.IsMatch(ruta.Trim(), @"^(file:|[a-zA-Z]:[\\/]|\\\\)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
+    private static string? ExtraerTextoJson(JsonElement root, string propiedad)
+    {
+        if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty(propiedad, out var prop))
+            return null;
+        return prop.ValueKind switch
+        {
+            JsonValueKind.String => string.IsNullOrWhiteSpace(prop.GetString()) ? null : prop.GetString()!.Trim(),
+            JsonValueKind.Number => prop.GetRawText(),
+            _ => null
+        };
+    }
+
     // GET: api/productos (Público)
     [HttpGet]
     public async Task<IActionResult> GetProductos()
@@ -155,6 +167,57 @@ public class ProductosController : ControllerBase
                 precioOferta = (int)Math.Round(precioBase * (1 - oferta!.preciooferta), MidpointRounding.AwayFromZero);
             }
 
+            // Variantes: productos visibles del mismo vendedor que comparten "grupo" (en Caracteristicas) o el mismo Nombre
+            var grupoActual = ExtraerTextoJson(caracteristicasJson, "grupo");
+            var variantes = new List<object>();
+            if (vendedor != null)
+            {
+                var candidatos = await _context.productos
+                    .AsNoTracking()
+                    .Where(p => p.ofrecer1s.Any(o => o.id_usuario == vendedor.id_usuario))
+                    .Include(p => p.almacenars)
+                        .ThenInclude(a => a.id_inventarioNavigation)
+                    .OrderBy(p => p.id)
+                    .ToListAsync();
+
+                var listaVariantes = new List<object>();
+                foreach (var c in candidatos)
+                {
+                    if (VisibilidadProducto.EstaOculto(c.caracteristicas)) continue;
+
+                    JsonElement cJson;
+                    try { cJson = JsonDocument.Parse(c.caracteristicas ?? "{}").RootElement; }
+                    catch { cJson = JsonDocument.Parse("{}").RootElement; }
+
+                    var grupoC = ExtraerTextoJson(cJson, "grupo");
+                    var mismoGrupo = !string.IsNullOrEmpty(grupoActual)
+                        ? string.Equals(grupoC, grupoActual, StringComparison.OrdinalIgnoreCase)
+                        : string.Equals(c.nombre.Trim(), producto.nombre.Trim(), StringComparison.OrdinalIgnoreCase);
+
+                    if (!mismoGrupo) continue;
+
+                    var colorC = ExtraerTextoJson(cJson, "color");
+                    var tallaC = ExtraerTextoJson(cJson, "talla");
+                    if (string.IsNullOrEmpty(colorC) && string.IsNullOrEmpty(tallaC) && c.id != producto.id) continue;
+
+                    var stockC = c.almacenars
+                        .Where(a => a.id_inventarioNavigation.id_usuario == vendedor.id_usuario)
+                        .Sum(a => a.stockactual);
+
+                    listaVariantes.Add(new
+                    {
+                        id = c.id,
+                        color = colorC,
+                        talla = tallaC,
+                        stock = stockC,
+                        imagen = c.rutaimagen
+                    });
+                }
+
+                if (listaVariantes.Count > 1)
+                    variantes = listaVariantes;
+            }
+
             var resultado = new
             {
                 id = producto.id,
@@ -166,7 +229,8 @@ public class ProductosController : ControllerBase
                 precio_oferta = precioOferta,
                 descuento = ofertaVigente ? oferta!.preciooferta : (decimal?)null,
                 categorias = producto.id_categoria.Select(c => new { c.id, c.nombre }),
-                vendedor = vendedor != null ? new { rut = vendedor.id_usuario, nombre = vendedor.id_usuarioNavigation.nombre } : null
+                vendedor = vendedor != null ? new { rut = vendedor.id_usuario, nombre = vendedor.id_usuarioNavigation.nombre } : null,
+                variantes
             };
 
             return Ok(new { success = true, message = "Producto obtenido.", data = resultado, errors = (object?)null });

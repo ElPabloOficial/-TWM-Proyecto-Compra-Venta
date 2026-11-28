@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Box } from "@mui/material";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 import Header from "../../components/organisms/Header/Header";
 import Footer from "../../components/organisms/Footer/Footer";
@@ -30,6 +30,7 @@ const obtenerIdsCategorias = (categorias = []) => {
 
 export default function ProductSheet({ type = "product" }) {
   const { id } = useParams();
+  const navigate = useNavigate();
 
   const isService = type === "service";
 
@@ -51,6 +52,7 @@ export default function ProductSheet({ type = "product" }) {
       try {
         setLoading(true);
         setError("");
+        setQuantity(1);
         setReviews([]);
         setRelatedProducts([]);
         setRelatedServices([]);
@@ -111,6 +113,7 @@ export default function ProductSheet({ type = "product" }) {
             imagen: itemActual.imagen,
             mayoresEdad: itemActual.restriccionedad,
             vendedor: itemActual.vendedor,
+            variantes: itemActual.variantes ?? [],
           });
         }
 
@@ -308,6 +311,7 @@ export default function ProductSheet({ type = "product" }) {
           setDate={setDate}
           time={time}
           setTime={setTime}
+          onSelectVariant={(varId) => navigate(`/producto/${varId}`)}
         />
 
         <ProductDescription

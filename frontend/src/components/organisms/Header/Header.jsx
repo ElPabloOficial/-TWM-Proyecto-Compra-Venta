@@ -84,7 +84,7 @@ const Header = () => {
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
             onSearch={buscar}
-            placeholder="Buscar producto..."
+            placeholder="Buscar producto, servicio, SKU o código..."
           />
         </Box>
 
