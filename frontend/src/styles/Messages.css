@@ -235,7 +235,8 @@
 @media (max-width: 800px) {
   .msg-panel {
     grid-template-columns: 1fr;
-    grid-template-rows: 240px 480px;
+    grid-template-rows: minmax(140px, 25vh) minmax(240px, 45vh);
+    grid-template-rows: minmax(140px, 25dvh) minmax(240px, 45dvh);
     height: auto;
   }
 
