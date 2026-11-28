@@ -237,6 +237,13 @@ public class DevolucionesController : ControllerBase
     
             if (dto.cantidad > detalleVenta.cantidad)
                 return BadRequest(new { success = false, message = $"Solo compraste {detalleVenta.cantidad} unidades." });
+
+            // No permitir otra solicitud si ya existe una devolución para este producto en esta venta
+            var yaSolicitada = await _context.generar1s
+                .AnyAsync(g => g.id_venta == dto.id_venta && g.id_producto == dto.id_producto);
+
+            if (yaSolicitada)
+                return Conflict(new { success = false, message = "Ya existe una solicitud de devolución para este producto en esta compra." });
     
             string? rutaImagen = null;
             string? rutaFisica = null;

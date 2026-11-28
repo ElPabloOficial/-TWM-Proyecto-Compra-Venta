@@ -6,6 +6,7 @@ import FormSkeleton from "../../components/molecules/FormSkeleton/FormSkeleton";
 import ErrorState from "../../components/molecules/ErrorState/ErrorState";
 import BecomeSellerDialog from "../../components/organisms/BecomeSellerDialog/BecomeSellerDialog";
 import AddCompanyDialog from "../../components/organisms/AddCompanyDialog/AddCompanyDialog";
+import { validarYConstruirDireccionLocal } from "../../components/molecules/CompanyAddressFields/CompanyAddressFields";
 import { useToast } from "../../context/ToastContext";
 import { authService, limpiarRut } from "../../services/authService";
 import { isValidRut } from "../../services/format";
@@ -31,6 +32,9 @@ const validarPerfil = (f, esVendedor, tieneEmpresa) => {
     if (!tieneEmpresa && !(f.rutEmpresa && f.nombreEmpresa.trim())) return "Indica el RUT y el nombre de tu empresa, o cambia la opción a \"No\".";
     if (!tieneEmpresa && f.rutEmpresa && !isValidRut(f.rutEmpresa)) return "El RUT de la empresa no es válido, por ejemplo 76.123.456-7.";
     if (f.paginaWeb.trim() && !esUrlValida(f.paginaWeb)) return "La página web debe empezar con http:// o https://, por ejemplo https://mitienda.cl";
+    if (f.telefonosEmpresa.some((t) => t && !esTelefonoValido(t))) return "Cada teléfono de la empresa debe tener 9 dígitos, por ejemplo 912345678.";
+    const { error: errorDirEmpresa } = validarYConstruirDireccionLocal(f.direccionEmpresa ?? {});
+    if (errorDirEmpresa) return errorDirEmpresa;
   }
   return "";
 };
@@ -117,6 +121,7 @@ const ProfileScreen = () => {
         {
           ...form,
           telefonos: form.telefonos.filter(Boolean), // sin filas vacías
+          telefonosEmpresa: form.telefonosEmpresa.filter(Boolean),
           rutEmpresa: limpiarRut(form.rutEmpresa), // sin puntos y con guion, igual que en el registro
         },
         conEmpresa
@@ -151,7 +156,7 @@ const ProfileScreen = () => {
   // Selector Cliente / Vendedor: un cliente puede pasar a vendedor (pide los datos de su empresa).
   // Un vendedor no necesita "volver" a cliente: ya puede comprar como cualquier cliente.
   const handleCambiarTipo = (tipo) => {
-    // console.log("[Perfil] Cambiar tipo de cuenta:", { actual: perfil.role, solicitado: tipo });
+    console.log("[Perfil] Cambiar tipo de cuenta:", { actual: perfil.role, solicitado: tipo });
     if (tipo === "vendedor" && perfil.role !== "vendedor") {
       setDialogoVendedor(true);
     } else if (tipo === "cliente" && perfil.role === "vendedor") {

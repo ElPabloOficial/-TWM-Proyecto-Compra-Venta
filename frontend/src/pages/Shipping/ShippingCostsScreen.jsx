@@ -149,7 +149,7 @@ const ShippingCostsScreen = () => {
     const datos = { ...(editando ? { id: editandoId } : {}), ...form, nombre };
 
     // Requisito del proyecto: se muestra en la consola lo que se envía a la API
-    // console.log(editando ? "[Envíos] Actualizar empresa:" : "[Envíos] Crear empresa:", datos);
+    console.log(editando ? "[Envíos] Actualizar empresa:" : "[Envíos] Crear empresa:", datos);
 
     setGuardando(true);
     setError("");
@@ -174,7 +174,7 @@ const ShippingCostsScreen = () => {
     setPorEliminar(null);
     if (!empresa) return;
 
-    // console.log("[Envíos] Eliminar empresa:", { id: empresa.id });
+    console.log("[Envíos] Eliminar empresa:", { id: empresa.id });
     setErrorAccion("");
     try {
       await shippingService.eliminarEmpresa(empresa.id);

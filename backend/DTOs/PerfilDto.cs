@@ -7,8 +7,6 @@ public class PerfilUpdateDto
     public string? nombre { get; set; }
     public DateOnly? fechanacimiento { get; set; }
     public string? correo { get; set; }
-    // Lista completa de teléfonos del usuario. Si viene (aunque sea vacía) reemplaza a la actual:
-    // los que ya no están se quitan y los nuevos se agregan. Si es null, no se toca nada.
     public List<string>? telefonos { get; set; }
     public PerfilDireccionDto? direccion { get; set; }
     public PerfilEmpresaDto? empresa { get; set; }
@@ -30,6 +28,8 @@ public class PerfilEmpresaDto
     public string? nombre { get; set; }
     public string? giro { get; set; }
     public string? paginaweb { get; set; }
+    public List<string>? telefonos { get; set; }
+    public PerfilDireccionDto? direccion { get; set; }
 }
 
 // PUT api/perfil/clave

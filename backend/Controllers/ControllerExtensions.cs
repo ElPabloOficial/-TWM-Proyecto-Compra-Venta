@@ -5,16 +5,8 @@ using Microsoft.Extensions.Logging;
 
 namespace backend.Controllers;
 
-/// <summary>
-/// Utilidades compartidas por los controladores.
-/// </summary>
 public static class ControllerExtensions
 {
-    /// <summary>
-    /// Respuesta estándar para un error no controlado dentro de un endpoint (bloque catch).
-    /// Registra la excepción completa en el log del servidor y responde 500 con el mismo formato
-    /// { success, message, data, errors } del resto de la API, sin exponer detalles internos al cliente.
-    /// </summary>
     public static ObjectResult ErrorInterno(this ControllerBase controlador, Exception ex)
     {
         var accion = controlador.ControllerContext.ActionDescriptor?.ActionName ?? "(desconocida)";
@@ -31,5 +23,44 @@ public static class ControllerExtensions
             data = (object?)null,
             errors = (object?)null
         });
+    }
+
+
+    public static async Task<(string? Ruta, string? Error)> GuardarImagenAsync(
+        IFormFile? imagen,
+        IWebHostEnvironment env,
+        string subcarpeta)
+    {
+        if (imagen == null || imagen.Length == 0)
+            return (null, "Debes seleccionar una imagen.");
+
+        if (imagen.Length > 5 * 1024 * 1024)
+            return (null, "La imagen no puede superar los 5 MB.");
+
+        var extensionesPermitidas = new[] { ".jpg", ".jpeg", ".png", ".webp" };
+        var extension = Path.GetExtension(imagen.FileName).ToLowerInvariant();
+        if (!extensionesPermitidas.Contains(extension))
+            return (null, "Formato de imagen no permitido. Usa JPG, PNG o WebP.");
+
+        var tiposPermitidos = new[] { "image/jpeg", "image/png", "image/webp" };
+        if (!tiposPermitidos.Contains(imagen.ContentType.ToLowerInvariant()))
+            return (null, "El archivo debe ser una imagen válida.");
+
+        var carpeta = Path.Combine(
+            env.WebRootPath ?? Path.Combine(env.ContentRootPath, "wwwroot"),
+            "uploads",
+            subcarpeta
+        );
+        Directory.CreateDirectory(carpeta);
+
+        var nombreArchivo = $"{Guid.NewGuid()}{extension}";
+        var rutaFisica = Path.Combine(carpeta, nombreArchivo);
+
+        using (var stream = new FileStream(rutaFisica, FileMode.Create))
+        {
+            await imagen.CopyToAsync(stream);
+        }
+
+        return ($"/uploads/{subcarpeta}/{nombreArchivo}", null);
     }
 }

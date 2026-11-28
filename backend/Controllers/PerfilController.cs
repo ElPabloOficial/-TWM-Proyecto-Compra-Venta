@@ -114,6 +114,9 @@ public class PerfilController : ControllerBase
                 .Include(x => x.telefonos)
                 .Include(x => x.id_direccions)
                 .Include(x => x.id_empresas)
+                    .ThenInclude(e => e.telefonos)
+                .Include(x => x.id_empresas)
+                    .ThenInclude(e => e.id_direccions)
                 .AsSplitQuery()
                 .FirstOrDefaultAsync(x => x.rut == rut);
 
@@ -167,49 +170,8 @@ public class PerfilController : ControllerBase
             // ---------- Teléfonos ----------
             if (dto.telefonos != null)
             {
-                var deseados = new List<int>();
-
-                foreach (var texto in dto.telefonos)
-                {
-                    var limpio = Vacio(texto);
-                    if (limpio == null) continue; // las filas en blanco se ignoran
-
-                    // Acepta "+56 9 8765 4321", "9 8765 4321", "987654321"...
-                    var digitos = new string(limpio.Where(char.IsDigit).ToArray());
-                    if (digitos.Length == 11 && digitos.StartsWith("56")) digitos = digitos.Substring(2);
-
-                    if (digitos.Length != 9 || !int.TryParse(digitos, out var numeroTel))
-                        errores.Add($"telefono: \"{limpio}\" debe tener 9 dígitos (ej. +56 9 1234 5678).");
-                    else if (!deseados.Contains(numeroTel))
-                        deseados.Add(numeroTel);
-                }
-
-                if (deseados.Count > MaximoTelefonos)
-                    errores.Add($"telefono: máximo {MaximoTelefonos} números.");
-
-                var actuales = u.telefonos.ToList();
-
-                // Los que ya no están en la lista se quitan. Si el mismo número también es de una empresa,
-                // solo se desvincula del usuario para no borrarle el teléfono a la empresa.
-                foreach (var viejo in actuales.Where(x => !deseados.Contains(x.numero)))
-                {
-                    if (viejo.id_empresa != null) viejo.id_usuario = null;
-                    else _context.telefonos.Remove(viejo);
-                }
-
-                // Los nuevos se agregan (el número es clave primaria: no puede estar usado por otra persona)
-                foreach (var numeroNuevo in deseados.Where(x => actuales.All(y => y.numero != x)))
-                {
-                    if (await _context.telefonos.AnyAsync(t => t.numero == numeroNuevo))
-                    {
-                        errores.Add($"telefono: {numeroNuevo} ya está registrado.");
-                        hayConflicto = true;
-                    }
-                    else
-                    {
-                        _context.telefonos.Add(new telefono { numero = numeroNuevo, id_usuario = rut });
-                    }
-                }
+                if (await SincronizarTelefonosAsync(u.telefonos.ToList(), dto.telefonos, rut, null, rut, errores))
+                    hayConflicto = true;
             }
 
             // ---------- Dirección ----------
@@ -294,6 +256,34 @@ public class PerfilController : ControllerBase
                     if (nombreEmpresa != null) empresaActual.nombre = nombreEmpresa;
                     empresaActual.giro = giro;
                     empresaActual.paginaweb = paginaweb;
+
+                    if (e.telefonos != null)
+                    {
+                        if (await SincronizarTelefonosAsync(empresaActual.telefonos.ToList(), e.telefonos, null, empresaActual.rut, rut, errores))
+                            hayConflicto = true;
+                    }
+
+                    if (e.direccion != null && (Vacio(e.direccion.calle) != null || e.direccion.numero.HasValue || e.direccion.id_comuna.HasValue))
+                    {
+                        var dirActual = empresaActual.id_direccions.OrderBy(x => x.id).FirstOrDefault();
+                        var dirNueva = await CrearDireccionSiValidaAsync(e.direccion, "empresa.direccion", errores);
+                        if (dirNueva != null)
+                        {
+                            if (dirActual == null)
+                            {
+                                empresaActual.id_direccions.Add(dirNueva);
+                            }
+                            else
+                            {
+                                dirActual.calle = dirNueva.calle;
+                                dirActual.numero = dirNueva.numero;
+                                dirActual.id_comuna = dirNueva.id_comuna;
+                                dirActual.pasaje = dirNueva.pasaje;
+                                dirActual.descripcion = dirNueva.descripcion;
+                                dirActual.sector = dirNueva.sector;
+                            }
+                        }
+                    }
                 }
                 else if (rutEmpresa.Length > 0 || nombreEmpresa != null)
                 {
@@ -314,13 +304,28 @@ public class PerfilController : ControllerBase
                     else
                     {
                         // Al agregarla a la colección del usuario EF crea la empresa y su vínculo (tener3)
-                        u.id_empresas.Add(new empresa
+                        var nuevaEmpresa = new empresa
                         {
                             rut = rutEmpresa,
                             nombre = nombreEmpresa,
                             giro = giro,
                             paginaweb = paginaweb
-                        });
+                        };
+
+                        if (e.direccion != null && (Vacio(e.direccion.calle) != null || e.direccion.numero.HasValue || e.direccion.id_comuna.HasValue))
+                        {
+                            var dirLocal = await CrearDireccionSiValidaAsync(e.direccion, "empresa.direccion", errores);
+                            if (dirLocal != null)
+                                nuevaEmpresa.id_direccions.Add(dirLocal); // EF crea la dirección y su vínculo en registrar5
+                        }
+
+                        u.id_empresas.Add(nuevaEmpresa);
+
+                        if (e.telefonos != null)
+                        {
+                            if (await SincronizarTelefonosAsync(new List<telefono>(), e.telefonos, null, rutEmpresa, rut, errores))
+                                hayConflicto = true;
+                        }
                     }
                 }
             }
@@ -451,13 +456,33 @@ public class PerfilController : ControllerBase
                     return Falla(409, "No se pudo convertir la cuenta en vendedor.", "empresa.rut: ya está registrado.");
 
                 // Al agregarla a la colección del usuario EF crea la empresa y su vínculo (tener3)
-                u.id_empresas.Add(new empresa
+                var nuevaEmpresa = new empresa
                 {
                     rut = rutEmpresa,
                     nombre = nombreEmpresa!,
                     giro = giro,
                     paginaweb = paginaweb
-                });
+                };
+
+                if (dto.direccion != null && (Vacio(dto.direccion.calle) != null || dto.direccion.numero.HasValue || dto.direccion.id_comuna.HasValue))
+                {
+                    var erroresDir = new List<string>();
+                    var dirLocal = await CrearDireccionSiValidaAsync(dto.direccion, "empresa.direccion", erroresDir);
+                    if (erroresDir.Count > 0)
+                        return Falla(400, "No se pudo convertir la cuenta en vendedor.", erroresDir.ToArray());
+                    if (dirLocal != null)
+                        nuevaEmpresa.id_direccions.Add(dirLocal);
+                }
+
+                u.id_empresas.Add(nuevaEmpresa);
+
+                if (dto.telefonos != null)
+                {
+                    var erroresTel = new List<string>();
+                    var conflictoTel = await SincronizarTelefonosAsync(new List<telefono>(), dto.telefonos, null, rutEmpresa, rut, erroresTel);
+                    if (erroresTel.Count > 0)
+                        return Falla(conflictoTel ? 409 : 400, "No se pudo convertir la cuenta en vendedor.", erroresTel.ToArray());
+                }
             }
             u.tipousuario = "vendedor";
 
@@ -550,13 +575,33 @@ public class PerfilController : ControllerBase
             if (await _context.empresas.AnyAsync(x => x.rut == rutEmpresa))
                 return Falla(409, "No se pudo agregar la empresa.", "empresa.rut: ya está registrada por otro usuario.");
 
-            u.id_empresas.Add(new empresa
+            var nuevaEmpresa = new empresa
             {
                 rut = rutEmpresa,
                 nombre = nombreEmpresa!,
                 giro = giro,
                 paginaweb = paginaweb
-            });
+            };
+
+            if (dto.direccion != null && (Vacio(dto.direccion.calle) != null || dto.direccion.numero.HasValue || dto.direccion.id_comuna.HasValue))
+            {
+                var erroresDir = new List<string>();
+                var dirLocal = await CrearDireccionSiValidaAsync(dto.direccion, "empresa.direccion", erroresDir);
+                if (erroresDir.Count > 0)
+                    return Falla(400, "No se pudo agregar la empresa.", erroresDir.ToArray());
+                if (dirLocal != null)
+                    nuevaEmpresa.id_direccions.Add(dirLocal);
+            }
+
+            u.id_empresas.Add(nuevaEmpresa);
+
+            if (dto.telefonos != null)
+            {
+                var erroresTel = new List<string>();
+                var conflictoTel = await SincronizarTelefonosAsync(new List<telefono>(), dto.telefonos, null, rutEmpresa, rut, erroresTel);
+                if (erroresTel.Count > 0)
+                    return Falla(conflictoTel ? 409 : 400, "No se pudo agregar la empresa.", erroresTel.ToArray());
+            }
 
             try
             {
@@ -635,6 +680,119 @@ public class PerfilController : ControllerBase
         {
             return this.ErrorInterno(ex);
         }
+    }
+
+    // Sincroniza una lista de teléfonos (de usuario o de empresa) contra la tabla Telefono.
+    // Devuelve true si hubo conflicto 409 (número ya registrado por otro propietario).
+    private async Task<bool> SincronizarTelefonosAsync(
+        List<telefono> actuales,
+        List<string> telefonosTexto,
+        string? idUsuario,
+        string? idEmpresa,
+        string rutUsuarioActual,
+        List<string> errores)
+    {
+        var hayConflicto = false;
+        var deseados = new List<int>();
+        var etiqueta = idEmpresa != null ? "empresa.telefono" : "telefono";
+
+        foreach (var texto in telefonosTexto)
+        {
+            var limpio = Vacio(texto);
+            if (limpio == null) continue;
+
+            var digitos = new string(limpio.Where(char.IsDigit).ToArray());
+            if (digitos.Length == 11 && digitos.StartsWith("56")) digitos = digitos.Substring(2);
+
+            if (digitos.Length != 9 || !int.TryParse(digitos, out var numeroTel))
+                errores.Add($"{etiqueta}: \"{limpio}\" debe tener 9 dígitos (ej. +56 9 1234 5678).");
+            else if (!deseados.Contains(numeroTel))
+                deseados.Add(numeroTel);
+        }
+
+        if (deseados.Count > MaximoTelefonos)
+            errores.Add($"{etiqueta}: máximo {MaximoTelefonos} números.");
+
+        // Quitar los que ya no están en la lista; si el mismo número también pertenece al otro dueño, solo desvincular.
+        foreach (var viejo in actuales.Where(x => !deseados.Contains(x.numero)))
+        {
+            if (idUsuario != null)
+            {
+                if (viejo.id_empresa != null) viejo.id_usuario = null;
+                else _context.telefonos.Remove(viejo);
+            }
+            else
+            {
+                if (viejo.id_usuario != null) viejo.id_empresa = null;
+                else _context.telefonos.Remove(viejo);
+            }
+        }
+
+        // Agregar los nuevos (o vincular si el número ya pertenece al mismo usuario sin empresa aún)
+        foreach (var numeroNuevo in deseados.Where(x => actuales.All(y => y.numero != x)))
+        {
+            var existente = await _context.telefonos.FirstOrDefaultAsync(t => t.numero == numeroNuevo);
+            if (existente != null)
+            {
+                if (idEmpresa != null && existente.id_empresa == null && existente.id_usuario == rutUsuarioActual)
+                {
+                    existente.id_empresa = idEmpresa;
+                }
+                else if (idUsuario != null && existente.id_usuario == null && existente.id_empresa != null
+                         && await _context.usuarios.AnyAsync(u => u.rut == rutUsuarioActual && u.id_empresas.Any(em => em.rut == existente.id_empresa)))
+                {
+                    existente.id_usuario = idUsuario;
+                }
+                else
+                {
+                    errores.Add($"{etiqueta}: {numeroNuevo} ya está registrado.");
+                    hayConflicto = true;
+                }
+            }
+            else
+            {
+                _context.telefonos.Add(new telefono
+                {
+                    numero = numeroNuevo,
+                    id_usuario = idUsuario,
+                    id_empresa = idEmpresa
+                });
+            }
+        }
+
+        return hayConflicto;
+    }
+
+    private async Task<direccion?> CrearDireccionSiValidaAsync(PerfilDireccionDto d, string prefijo, List<string> errores)
+    {
+        var calle = Vacio(d.calle);
+        var pasaje = Vacio(d.pasaje);
+        var descripcion = Vacio(d.descripcion);
+        var sector = Vacio(d.sector);
+
+        if (string.IsNullOrEmpty(calle)) errores.Add($"{prefijo}.calle: es obligatoria.");
+        else if (calle.Length > 100) errores.Add($"{prefijo}.calle: máximo 100 caracteres.");
+
+        if (d.numero is null or <= 0) errores.Add($"{prefijo}.numero: debe ser mayor a 0.");
+
+        if (d.id_comuna is null) errores.Add($"{prefijo}.comuna: selecciona una comuna.");
+        else if (!await _context.comunas.AnyAsync(c => c.id == d.id_comuna))
+            errores.Add($"{prefijo}.comuna: la comuna no existe.");
+
+        if ((pasaje?.Length ?? 0) > 100 || (descripcion?.Length ?? 0) > 100 || (sector?.Length ?? 0) > 100)
+            errores.Add($"{prefijo}: pasaje, descripción y sector admiten máximo 100 caracteres.");
+
+        if (errores.Count > 0) return null;
+
+        return new direccion
+        {
+            calle = calle!,
+            numero = d.numero!.Value,
+            id_comuna = d.id_comuna!.Value,
+            pasaje = pasaje,
+            descripcion = descripcion,
+            sector = sector
+        };
     }
 
     // Arma el perfil que recibe el frontend (lecturas sin seguimiento: no modifican nada)
@@ -721,7 +879,18 @@ public class PerfilController : ControllerBase
             .Select(e => new { e.rut, e.nombre, e.giro, e.paginaweb })
             .ToListAsync();
 
-        // Dirección del local de cada empresa: viene de la tabla registrar5. Solo se muestra; el perfil no la edita.
+        // Dirección del local y teléfonos de cada empresa: registrar5 + telefono
+        var rutsEmpresas = empresasDb.Select(e => e.rut).ToList();
+        var telefonosPorEmpresa = rutsEmpresas.Count == 0
+            ? new Dictionary<string, List<string>>()
+            : (await _context.telefonos.AsNoTracking()
+                .Where(t => t.id_empresa != null && rutsEmpresas.Contains(t.id_empresa))
+                .OrderBy(t => t.numero)
+                .Select(t => new { t.id_empresa, t.numero })
+                .ToListAsync())
+            .GroupBy(t => t.id_empresa!)
+            .ToDictionary(g => g.Key, g => g.Select(x => x.numero.ToString()).ToList());
+
         var empresasConLocal = new List<object>();
         foreach (var emp in empresasDb)
         {
@@ -730,13 +899,33 @@ public class PerfilController : ControllerBase
                 .Where(e => e.rut == emp.rut)
                 .SelectMany(e => e.id_direccions)
                 .OrderBy(d => d.id)
-                .Select(d => new { d.calle, d.numero, comuna = d.id_comunaNavigation.nombre })
+                .Select(d => new
+                {
+                    d.calle,
+                    d.numero,
+                    d.pasaje,
+                    d.descripcion,
+                    d.sector,
+                    d.id_comuna,
+                    comuna = d.id_comunaNavigation.nombre,
+                    provincia = d.id_comunaNavigation.id_provinciaNavigation.nombre,
+                    region = d.id_comunaNavigation.id_provinciaNavigation.id_regionNavigation.nombre
+                })
                 .FirstOrDefaultAsync();
 
             if (local != null)
-                dirLocal = $"{local.calle} {local.numero}, {local.comuna}";
+                dirLocal = $"{local.calle} {local.numero}, {local.comuna}, {local.region}";
 
-            empresasConLocal.Add(new { emp.rut, emp.nombre, emp.giro, emp.paginaweb, direccionlocal = dirLocal });
+            empresasConLocal.Add(new
+            {
+                emp.rut,
+                emp.nombre,
+                emp.giro,
+                emp.paginaweb,
+                direccionlocal = dirLocal,
+                direccion = local,
+                telefonos = telefonosPorEmpresa.GetValueOrDefault(emp.rut) ?? new List<string>()
+            });
         }
 
         // empresa: primera empresa (compatibilidad con frontend existente)

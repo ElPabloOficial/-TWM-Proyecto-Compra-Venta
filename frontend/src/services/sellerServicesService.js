@@ -1,4 +1,4 @@
-import { pedir, hoyLocal, leerJson } from './apiClient';
+import { pedir, hoyLocal, leerJson, urlImagen, resolverRutaImagen } from './apiClient';
 import { calcularEstadoOferta } from './productService';
 
 export { calcularEstadoOferta };
@@ -26,6 +26,8 @@ const adaptarServicio = (s) => {
         modalidad: c.modalidad ?? '',
         duracion: horaAMinutos(s.duracion),
         precio: Number(s.precio ?? 0),
+        imagen: urlImagen(s.imagen),
+        _imagenRuta: s.imagen ?? null,
         restriccionEdad: Boolean(s.restriccionedad),
         oferta: hayOferta ? Math.round(s.preciooferta * 100) : 0,
         ofertaInicio: hayOferta ? s.fechainicio ?? '' : '',
@@ -40,7 +42,7 @@ export async function listarMisServicios() {
     return (datos ?? []).map(adaptarServicio);
 }
 
-const armarServicio = (datos) => ({
+const armarServicio = (datos, rutaImagen) => ({
     nombre: datos.nombre,
     restriccionedad: Boolean(datos.restriccionEdad),
     duracion: minutosAHora(datos.duracion),
@@ -52,6 +54,7 @@ const armarServicio = (datos) => ({
     },
     id_categoria: Number(datos.categoriaId),
     precio: Math.round(datos.precio),
+    imagen: rutaImagen ?? null,
 });
 function validarServicio(datos) {
     if (!Number.isInteger(datos.duracion) || datos.duracion <= 0 || datos.duracion > MAX_MINUTOS) {
@@ -96,8 +99,9 @@ async function sincronizarOferta(datos, original) {
 
 export async function crearServicio(datos) {
     validarServicio(datos);
+    const rutaImagen = await resolverRutaImagen('/servicios/imagen', datos.imagen, datos._imagenRuta);
 
-    const creado = await pedir('/servicios', { method: 'POST', body: armarServicio(datos) });
+    const creado = await pedir('/servicios', { method: 'POST', body: armarServicio(datos, rutaImagen) });
 
     try {
         await sincronizarOferta({ ...datos, id: creado.id }, null);
@@ -109,8 +113,9 @@ export async function crearServicio(datos) {
 
 export async function actualizarServicio(datos, original) {
     validarServicio(datos);
+    const rutaImagen = await resolverRutaImagen('/servicios/imagen', datos.imagen, datos._imagenRuta);
 
-    await pedir(`/servicios/${datos.id}`, { method: 'PUT', body: armarServicio(datos) });
+    await pedir(`/servicios/${datos.id}`, { method: 'PUT', body: armarServicio(datos, rutaImagen) });
     await sincronizarOferta(datos, original);
 }
 

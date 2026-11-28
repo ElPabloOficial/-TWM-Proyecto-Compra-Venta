@@ -1,10 +1,8 @@
-// src/services/adminService.js
-//
-// Servicios del panel de administración: usuarios, ventas y estadísticas (todos con la API real).
+// Servicios del panel de administración: usuarios, ventas y estadísticas.
 
 import { pedir } from './apiClient';
 
-// ---------- Usuarios (AdminController: /admin/usuarios) ----------
+// Usuarios (AdminController: /admin/usuarios)
 
 // Pasa un usuario de la API al formato que usa la tabla.
 // La BD guarda 'admin' o 'administrador'; aquí ambos son "administrador".
@@ -47,7 +45,7 @@ export async function eliminarUsuario(rut) {
     await pedir(`/admin/usuarios/${encodeURIComponent(rut)}`, { method: 'DELETE' });
 }
 
-// ---------- Ficha completa de un usuario (AdminController: /admin/usuarios/{rut}) ----------
+//Ficha completa de un usuario (AdminController: /admin/usuarios/{rut}
 
 // Años cumplidos a partir de una fecha "YYYY-MM-DD"
 const calcularEdad = (fechaNacimiento) => {
@@ -130,7 +128,7 @@ export async function obtenerUsuarioDetalle(rut) {
     };
 }
 
-// ---------- Ventas / transacciones (AdminController: /admin/ventas) ----------
+// Ventas / transacciones (AdminController: /admin/ventas)
 
 // La BD guarda el estado como texto libre ("Completada", "Anulado", "Pendiente"...).
 // Se agrupa en tres tipos para poder contar y pintar cada estado.
@@ -169,7 +167,7 @@ export async function listarVentas() {
     return (datos ?? []).map(aTransaccion);
 }
 
-// ---------- Moderación de mensajes y reseñas (AdminController: /admin/moderacion) ----------
+// Moderación de mensajes y reseñas (AdminController: /admin/moderacion) 
 
 // En la URL el tipo va sin tilde: "mensaje" o "resena"
 const tipoUrl = (tipo) => (tipo === 'Reseña' ? 'resena' : 'mensaje');
@@ -201,7 +199,7 @@ export async function eliminarContenido(contenido) {
     await pedir(`/admin/moderacion/${tipoUrl(contenido.tipo)}/${contenido.id}`, { method: 'DELETE' });
 }
 
-// ---------- Estadísticas (ReportesController: /reportes/...) ----------
+// Estadísticas (ReportesController: /reportes/...)
 
 const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 const MESES_EN_GRAFICO = 6;
@@ -290,7 +288,7 @@ export async function obtenerEstadisticasAdmin() {
     };
 }
 
-// ---------- Funciones SQL usadas en pantallas existentes del administrador ----------
+//  Funciones SQL usadas en pantallas existentes del administrador 
 
 export async function listarCategoriasVacias() {
     const datos = await pedir('/funciones/exclusion/categorias-vacias');

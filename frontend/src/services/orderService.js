@@ -1,11 +1,4 @@
-// src/services/orderService.js
-//
-// Conecta la pantalla de Pedidos del vendedor con la API (.NET).
-//
-// Un "pedido" es una venta (tabla Venta) del vendedor. La API entrega ya armado:
-//   { id, fecha, estado, requiere_despacho, cliente, direccion, seguimiento, neto, total, items }
-// donde "estado" es: pendiente | preparacion | enviado | entregado | cancelado
-// (la API lo calcula a partir de Venta.Estado y Despacho.Estado).
+// Conecta la pantalla de Pedidos del vendedor con la API.
 
 import { pedir } from './apiClient';
 

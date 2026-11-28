@@ -10,6 +10,7 @@ import ProfileField from '../../molecules/ProfileField/ProfileField';
 import ProfileAccountType from '../../molecules/ProfileAccountType/ProfileAccountType';
 import ProfilePassword from '../../molecules/ProfilePassword/ProfilePassword';
 import ProfileSwitch from '../../molecules/ProfileSwitch/ProfileSwitch';
+import CompanyAddressFields, { direccionLocalVacia } from '../../molecules/CompanyAddressFields/CompanyAddressFields';
 import formatRut from '../../../services/format';
 import { soloLetras, soloDigitos, telefonoADigitos } from '../../../services/validaciones';
 
@@ -39,6 +40,8 @@ export default function ProfileConfigCard({ user = {}, guardando = false, onGuar
     giroComercial: user.giroComercial || '',
     paginaWeb: user.paginaWeb || '',
     direccionLocal: user.direccionLocal || '',
+    direccionEmpresa: user.direccionEmpresa || direccionLocalVacia,
+    telefonosEmpresa: user.telefonosEmpresa?.length ? user.telefonosEmpresa.map(telefonoADigitos) : [''],
     passwordActual: '',
     passwordNueva: '',
     passwordConfirmar: '',
@@ -73,12 +76,36 @@ export default function ProfileConfigCard({ user = {}, guardando = false, onGuar
       telefonos: anterior.telefonos.filter((_, i) => i !== indice),
     }));
 
+  const cambiarTelefonoEmpresa = (indice) => (e) =>
+    setForm((anterior) => ({
+      ...anterior,
+      telefonosEmpresa: anterior.telefonosEmpresa.map((t, i) => (i === indice ? soloDigitos(e.target.value, 9) : t)),
+    }));
+
+  const agregarTelefonoEmpresa = () =>
+    setForm((anterior) =>
+      anterior.telefonosEmpresa.length >= MAX_TELEFONOS
+        ? anterior
+        : { ...anterior, telefonosEmpresa: [...anterior.telefonosEmpresa, ''] }
+    );
+
+  const quitarTelefonoEmpresa = (indice) => () =>
+    setForm((anterior) => ({
+      ...anterior,
+      telefonosEmpresa: anterior.telefonosEmpresa.filter((_, i) => i !== indice),
+    }));
+
   // Aplica un filtro de validaciones.js a lo que se escribe (por ejemplo, solo letras en el nombre)
   const cambiarFiltrado = (campo, filtro) => (e) =>
     setForm((anterior) => ({ ...anterior, [campo]: filtro(e.target.value) }));
 
   const handleGuardar = () => {
-    // console.log('[Perfil] Guardar cambios del perfil:', form);
+    console.log('[Perfil] Guardar cambios del perfil:', {
+      ...form,
+      passwordActual: form.passwordActual ? '[oculta]' : '',
+      passwordNueva: form.passwordNueva ? '[oculta]' : '',
+      passwordConfirmar: form.passwordConfirmar ? '[oculta]' : '',
+    });
     onGuardar?.(form);
   };
 
@@ -135,64 +162,131 @@ export default function ProfileConfigCard({ user = {}, guardando = false, onGuar
       <ProfileAccountType tipoActivo={esVendedor ? 'vendedor' : 'cliente'} onChange={onCambiarTipo} />
 
       {esVendedor && (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1.5 }}>
-          {/* Si ya tiene empresa queda en "Sí" y bloqueado: la empresa no se puede quitar desde aquí */}
-          <ProfileSwitch
-            checked={form.conEmpresa}
-            disabled={user.tieneEmpresa}
-            onChange={(e) => setForm((anterior) => ({ ...anterior, conEmpresa: e.target.checked }))}
-            label={form.conEmpresa ? 'Sí' : 'No'}
-          />
-          <Typography sx={{ color: form.conEmpresa ? '#EC3333' : '#757575', fontWeight: 700, fontSize: '0.85rem', letterSpacing: '0.5px', textTransform: 'uppercase' }}>
-            {form.conEmpresa ? 'Datos de Empresa (Modo Vendedor)' : '¿Tienes empresa? (Modo Vendedor)'}
-          </Typography>
-        </Box>
-      )}
-
-      {esVendedor && form.conEmpresa && (
-        <Box sx={{ mb: 3 }}>
-          {/* Empresa principal (editable inline, como antes) */}
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2 }}>
-            <ProfileField label="RUT de Empresa" value={form.rutEmpresa} onChange={cambiarFiltrado('rutEmpresa', formatRut)} placeholder="76.123.456-7" readOnly={user.tieneEmpresa} />
-            <ProfileField label="Nombre" value={form.nombreEmpresa} onChange={cambiar('nombreEmpresa')} placeholder="Nombre de la empresa" />
-            <ProfileField label="Giro Comercial" value={form.giroComercial} onChange={cambiar('giroComercial')} placeholder="Giro de la empresa" />
-            <ProfileField label="Página Web" value={form.paginaWeb} onChange={cambiar('paginaWeb')} placeholder="https://..." />
-            <ProfileField label="Dirección Local" value={form.direccionLocal} placeholder="Sin local registrado" readOnly />
-          </Box>
-
-          {/* Empresas adicionales (solo lectura, con opción de eliminar) */}
-          {empresasAdicionales.map((emp) => (
-            <Box key={emp.rut} sx={{ mt: 3, pt: 2, borderTop: '1px solid #E0E0E0' }}>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', color: '#EC3333', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                  Empresa Adicional
-                </Typography>
-                <CustomButton
-                  variant="secondary"
-                  size="small"
-                  onClick={() => onEliminarEmpresa?.(emp.rut)}
-                  disabled={guardando}
-                  sx={{ color: '#EF4444', borderColor: '#EF4444', fontSize: '0.75rem', minWidth: 0, px: 1.5 }}
-                >
-                  <DeleteOutlinedIcon fontSize="small" sx={{ mr: 0.5 }} /> Quitar
-                </CustomButton>
-              </Box>
-              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2 }}>
-                <ProfileField label="RUT de Empresa" value={emp.rut} readOnly />
-                <ProfileField label="Nombre" value={emp.nombre} readOnly />
-                <ProfileField label="Giro Comercial" value={emp.giro || '—'} readOnly />
-                <ProfileField label="Página Web" value={emp.paginaWeb || '—'} readOnly />
-                <ProfileField label="Dirección Local" value={emp.direccionLocal || 'Sin local registrado'} readOnly />
-              </Box>
+        <ProfileSection title={empresasAdicionales.length > 0 ? 'Mis Empresas' : 'Mi Empresa'}>
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2, mb: form.conEmpresa ? 2 : 0 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+              {/* Si ya tiene empresa queda en "Sí" y bloqueado: la empresa principal no se puede quitar desde aquí */}
+              <ProfileSwitch
+                checked={form.conEmpresa}
+                disabled={user.tieneEmpresa}
+                onChange={(e) => setForm((anterior) => ({ ...anterior, conEmpresa: e.target.checked }))}
+                label={form.conEmpresa ? 'Sí' : 'No'}
+              />
+              <Typography sx={{ fontSize: '0.85rem', fontWeight: 600, color: form.conEmpresa ? '#333' : '#757575' }}>
+                {form.conEmpresa ? 'Empresa registrada en tu cuenta' : '¿Tienes empresa?'}
+              </Typography>
             </Box>
-          ))}
 
-          <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
-            <CustomButton variant="primary" size="small" onClick={() => onAgregarEmpresa?.()}>
-              + Agregar otra empresa
-            </CustomButton>
+            {form.conEmpresa && (
+              <CustomButton variant="primary" size="small" onClick={() => onAgregarEmpresa?.()}>
+                + Agregar otra empresa
+              </CustomButton>
+            )}
           </Box>
-        </Box>
+
+          {form.conEmpresa && (
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+              {/* Empresa principal (editable inline) */}
+              <Box
+                sx={{
+                  border: '1px solid #E5E7EB',
+                  borderRadius: 2,
+                  p: 2.5,
+                  backgroundColor: '#FAFAFA',
+                }}
+              >
+                <Typography sx={{ fontWeight: 700, fontSize: '0.8rem', color: '#EC3333', textTransform: 'uppercase', letterSpacing: '0.5px', mb: 2 }}>
+                  Empresa principal
+                </Typography>
+                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2, alignItems: 'start' }}>
+                  <ProfileField label="RUT de Empresa" value={form.rutEmpresa} onChange={cambiarFiltrado('rutEmpresa', formatRut)} placeholder="76.123.456-7" readOnly={user.tieneEmpresa} />
+                  <ProfileField label="Nombre" value={form.nombreEmpresa} onChange={cambiar('nombreEmpresa')} placeholder="Nombre de la empresa" />
+                  <ProfileField label="Giro Comercial" value={form.giroComercial} onChange={cambiar('giroComercial')} placeholder="Giro de la empresa" />
+                  <ProfileField label="Página Web" value={form.paginaWeb} onChange={cambiar('paginaWeb')} placeholder="https://..." />
+                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                    <Typography sx={{ fontSize: '0.8rem', fontWeight: 600, color: '#000' }}>
+                      {form.telefonosEmpresa.length > 1 ? 'Teléfonos de Empresa' : 'Teléfono de Empresa'}
+                    </Typography>
+                    {form.telefonosEmpresa.map((tel, i) => (
+                      <ProfileField
+                        key={i}
+                        value={tel}
+                        onChange={cambiarTelefonoEmpresa(i)}
+                        placeholder="912345678"
+                        endIcon={
+                          form.telefonosEmpresa.length > 1 ? (
+                            <span
+                              onClick={quitarTelefonoEmpresa(i)}
+                              title="Quitar teléfono"
+                              style={{ cursor: 'pointer', display: 'flex' }}
+                            >
+                              <DeleteOutlinedIcon fontSize="small" />
+                            </span>
+                          ) : undefined
+                        }
+                      />
+                    ))}
+                    {form.telefonosEmpresa.length < MAX_TELEFONOS && (
+                      <Typography
+                        onClick={agregarTelefonoEmpresa}
+                        sx={{ fontSize: '0.75rem', color: '#EC3333', fontWeight: 600, cursor: 'pointer', '&:hover': { textDecoration: 'underline' } }}
+                      >
+                        + Agregar otro teléfono
+                      </Typography>
+                    )}
+                  </Box>
+                </Box>
+                <Box sx={{ mt: 2 }}>
+                  <CompanyAddressFields
+                    estilo="perfil"
+                    form={form.direccionEmpresa}
+                    onChange={(dir) => setForm((anterior) => ({ ...anterior, direccionEmpresa: dir }))}
+                  />
+                </Box>
+              </Box>
+
+              {/* Empresas adicionales (solo lectura, con opción de eliminar) */}
+              {empresasAdicionales.map((emp, idx) => (
+                <Box
+                  key={emp.rut}
+                  sx={{
+                    border: '1px solid #E5E7EB',
+                    borderRadius: 2,
+                    p: 2.5,
+                    backgroundColor: '#FAFAFA',
+                  }}
+                >
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2, mb: 2 }}>
+                    <Typography sx={{ fontWeight: 700, fontSize: '0.8rem', color: '#555', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                      Empresa adicional {empresasAdicionales.length > 1 ? `#${idx + 1}` : ''}
+                    </Typography>
+                    <CustomButton
+                      variant="secondary"
+                      size="small"
+                      onClick={() => onEliminarEmpresa?.(emp.rut)}
+                      disabled={guardando}
+                      sx={{ color: '#EF4444', borderColor: '#FCA5A5', fontSize: '0.75rem', minWidth: 0, px: 1.5 }}
+                    >
+                      <DeleteOutlinedIcon fontSize="small" sx={{ mr: 0.5 }} /> Quitar
+                    </CustomButton>
+                  </Box>
+                  <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2, alignItems: 'start' }}>
+                    <ProfileField label="RUT de Empresa" value={emp.rut} readOnly />
+                    <ProfileField label="Nombre" value={emp.nombre} readOnly />
+                    <ProfileField label="Giro Comercial" value={emp.giro || '—'} readOnly />
+                    <ProfileField label="Página Web" value={emp.paginaWeb || '—'} readOnly />
+                    <ProfileField label="Dirección Local" value={emp.direccionLocal || 'Sin local registrado'} readOnly />
+                    <ProfileField
+                      label={(emp.telefonos?.length ?? 0) > 1 ? 'Teléfonos de Empresa' : 'Teléfono de Empresa'}
+                      value={emp.telefonos?.length ? emp.telefonos.join(', ') : 'Sin teléfonos registrados'}
+                      readOnly
+                    />
+                  </Box>
+                </Box>
+              ))}
+            </Box>
+          )}
+        </ProfileSection>
       )}
 
       <ProfileSection title="Mis Direcciones">

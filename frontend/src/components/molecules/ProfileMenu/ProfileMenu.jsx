@@ -24,11 +24,6 @@ import "../../../styles/ProfileMenu.css";
 // Todo lo que hace como vendedor (productos, servicios, pedidos, despachos, mensajes recibidos,
 // reseñas recibidas, cotizaciones recibidas, devoluciones...) está en el menú lateral de esa gestión.
 
-// Tipos de usuario (campo "tipousuario" de la base de datos):
-//   cliente  -> solo compra
-//   vendedor -> vende, y además compra
-//   ambos    -> vende y compra (se trata igual que vendedor)
-//   admin    -> caso aparte: ve el menú de cliente + el panel de administración
 const opciones = [
   {
     id: "perfil",
@@ -140,7 +135,7 @@ const ProfileMenu = () => {
   };
 
   const handleCerrarSesion = async () => {
-    // console.log("[ProfileMenu] handleCerrarSesion():", usuario);
+    console.log("[ProfileMenu] handleCerrarSesion():", usuario);
     await authService.logout();
     setUsuario(null);
     irA("/inicio");

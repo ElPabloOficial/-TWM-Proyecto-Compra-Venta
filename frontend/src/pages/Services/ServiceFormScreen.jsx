@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import Header from "../../components/organisms/Header/Header";
 import CustomButton from "../../components/atoms/Button/CustomButton";
 import FormSkeleton from "../../components/molecules/FormSkeleton/FormSkeleton";
+import ImageUpload from "../../components/molecules/ImageUpload/ImageUpload";
 import DateField from "../../components/atoms/DateField/DateField";
 import { useProductos } from "../../context/ProductContext";
 import { useServicios, modalidades } from "../../context/ServiceContext";
@@ -18,6 +19,7 @@ const inicial = {
   modalidad: "",
   duracion: "",
   precio: "",
+  imagen: null,
   restriccionEdad: false,
   oferta: 0,
   ofertaInicio: "",
@@ -109,10 +111,10 @@ const ServiceForm = ({ servicio }) => {
       ofertaInicio: oferta > 0 ? form.ofertaInicio : "",
       ofertaFin: oferta > 0 ? form.ofertaFin : "",
     };
-    /* console.log(
+    console.log(
       `[ServiceFormScreen] handleGuardar() - ${editando ? "ACTUALIZAR" : "CREAR"} servicio:`,
       datos
-    ); */
+    );
 
     if (guardando) return;
     setGuardando(true);
@@ -244,6 +246,12 @@ const ServiceForm = ({ servicio }) => {
               </div>
             </div>
           )}
+
+          <div className="addp-subtitle">Imagen del Servicio</div>
+          <ImageUpload
+            value={form.imagen}
+            onChange={(archivo) => setForm({ ...form, imagen: archivo })}
+          />
 
           <div className="addp-section-title">Requiere restricción de edad</div>
           <div className="addp-section-desc">

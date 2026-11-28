@@ -1,15 +1,4 @@
-// src/services/shipmentService.js
-//
-// Despachos (envíos) de las ventas, conectados con la API (.NET). Los estados son los de la tabla
-// Despacho de la BD: 'En Preparación' -> 'Despachado' -> 'En reparto' -> 'Entregado'.
-//
-//   listarDespachosVendedor  -> GET /despachos/mis-despachos              (vendedor)
-//   obtenerDespacho          -> GET /despachos/venta/{idVenta}            (cliente o vendedor)
-//   avanzarDespacho          -> PUT /despachos/venta/{idVenta}/avanzar    (vendedor)
-//
-// La API responde en snake_case; aquí se convierte a la forma que usan las pantallas:
-//   { idVenta, estado, cliente, direccion, transportista, seguimiento, paquete, costoEnvio,
-//     fechaEstimada, productos, eventos }
+// Despachos (envíos) de las ventas, conectados con la API.
 
 import { pedir } from './apiClient';
 

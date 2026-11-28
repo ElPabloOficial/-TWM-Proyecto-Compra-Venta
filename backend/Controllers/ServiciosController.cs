@@ -13,10 +13,31 @@ namespace backend.Controllers;
 public class ServiciosController : ControllerBase
 {
     private readonly AppDbContext _context;
+    private readonly IWebHostEnvironment _environment;
 
-    public ServiciosController(AppDbContext context)
+    public ServiciosController(AppDbContext context, IWebHostEnvironment environment)
     {
         _context = context;
+        _environment = environment;
+    }
+
+    // POST: api/servicios/imagen (Requiere Auth - Vendedor/Admin)
+    [HttpPost("imagen")]
+    [Authorize(Roles = "Vendedor,Administrador")]
+    public async Task<IActionResult> SubirImagen([FromForm] IFormFile? imagen)
+    {
+        try
+        {
+            var (ruta, error) = await ControllerExtensions.GuardarImagenAsync(imagen, _environment, "servicios");
+            if (error != null)
+                return BadRequest(new { success = false, message = error, data = (object?)null, errors = new[] { error } });
+
+            return Ok(new { success = true, message = "Imagen subida.", data = new { ruta }, errors = (object?)null });
+        }
+        catch (Exception ex)
+        {
+            return this.ErrorInterno(ex);
+        }
     }
 
     // GET: api/servicios (Público)

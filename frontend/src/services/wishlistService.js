@@ -51,7 +51,7 @@ export async function eliminarDeWishlist(tipo, id, idLista) {
     await pedir(`/wishlist/eliminar/${tipo}/${id}${consulta}`, { method: 'DELETE' });
 }
 
-// ---------- Diálogo "Agregar a una lista" ----------
+// Diálogo "Agregar a una lista" 
 
 // Listas del usuario y en cuáles ya está este ítem: { listas, seleccionadas: [idLista, ...] }
 export async function obtenerListasDeItem(tipo, id) {

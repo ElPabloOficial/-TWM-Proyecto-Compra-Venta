@@ -1,15 +1,6 @@
-// Conecta la gestión de inventario con la API (.NET).
-//
-// La pantalla de inventario trabaja con un producto "plano":
-//   { id, nombre, sku, descripcion, categoriaId, precio, stock, imagen,
-//     restriccionEdad, oferta (%), ofertaInicio, ofertaFin }
-// pero en la base de datos esos datos están repartidos:
-//   - Producto:    nombre, restriccionedad y un JSON "caracteristicas" (aquí van sku, descripcion y precio)
-//   - Almacenar:   el stock de cada producto, dentro del Inventario del vendedor
-//   - Oferta:      el descuento (0.15 = 15 %), y las fechas están en el propio Producto
-// Este archivo hace la traducción en los dos sentidos.
+// Conecta la gestión de inventario con la API.
 
-import { pedir, hoyLocal, leerJson } from './apiClient';
+import { pedir, hoyLocal, leerJson, urlImagen, resolverRutaImagen } from './apiClient';
 
 const adaptarProducto = (p) => {
     const c = leerJson(p.caracteristicas);
@@ -24,7 +15,8 @@ const adaptarProducto = (p) => {
         categoriaId: p.categorias?.[0] ?? '',
         precio: Number(c.precio ?? 0),
         stock: Number(p.stockactual ?? 0),
-        imagen: null, // TEMPORAL: las imágenes aún no se guardan en la API
+        imagen: urlImagen(p.imagen),
+        _imagenRuta: p.imagen ?? null,
         restriccionEdad: Boolean(p.restriccionedad),
         // "visibilidad" vive en el JSON: "Oculto" = no aparece en la tienda (los triggers lo ponen solos al quedar sin stock)
         visible: c.visibilidad !== 'Oculto',
@@ -57,7 +49,7 @@ export async function listarCategorias() {
     return (datos ?? []).map((c) => ({ id: c.id, nombre: c.nombre, padreId: c.id_categoria_padre ?? null }));
 }
 
-// ---------- De la pantalla a la API ----------
+//De la pantalla a la API 
 
 // "descripcion" solo va en el JSON si el producto tiene una; si está vacía, se omite la clave
 const armarCaracteristicas = (datos) => {
@@ -74,11 +66,12 @@ const armarCaracteristicas = (datos) => {
     };
 };
 
-const armarProducto = (datos) => ({
+const armarProducto = (datos, rutaImagen) => ({
     nombre: datos.nombre,
     restriccionedad: Boolean(datos.restriccionEdad),
     caracteristicas: armarCaracteristicas(datos),
     id_categoria: Number(datos.categoriaId),
+    imagen: rutaImagen ?? null,
 });
 
 // Devuelve el id del inventario del vendedor; si todavía no tiene uno, lo crea.
@@ -143,7 +136,8 @@ async function sincronizarOferta(datos, original) {
 }
 
 export async function crearProducto(datos) {
-    const creado = await pedir('/productos', { method: 'POST', body: armarProducto(datos) });
+    const rutaImagen = await resolverRutaImagen('/productos/imagen', datos.imagen, datos._imagenRuta);
+    const creado = await pedir('/productos', { method: 'POST', body: armarProducto(datos, rutaImagen) });
 
     try {
         await guardarStock(creado.id, datos.stock);
@@ -155,11 +149,12 @@ export async function crearProducto(datos) {
 
 export async function actualizarProducto(datos, original) {
     validarOferta(datos);
+    const rutaImagen = await resolverRutaImagen('/productos/imagen', datos.imagen, datos._imagenRuta);
 
     // Primero el stock y después el producto: al guardar el stock el trigger de la base de datos
     // recalcula la visibilidad, y así lo que eligió el vendedor es lo que queda al final.
     await guardarStock(datos.id, datos.stock);
-    await pedir(`/productos/${datos.id}`, { method: 'PUT', body: armarProducto(datos) });
+    await pedir(`/productos/${datos.id}`, { method: 'PUT', body: armarProducto(datos, rutaImagen) });
     await sincronizarOferta(datos, original);
 }
 

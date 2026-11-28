@@ -1,25 +1,7 @@
-import { API_URL } from "./apiClient";
+import { pedir } from "./apiClient";
 
 export const productoService = {
-  obtenerProductos: async () => {
-    const respuesta = await fetch(`${API_URL}/productos`);
-    const resultado = await respuesta.json();
+  obtenerProductos: async () => (await pedir("/productos")) ?? [],
 
-    if (!respuesta.ok) {
-      throw new Error(resultado.message || "Error al obtener productos.");
-    }
-
-    return resultado.data ?? [];
-  },
-
-  obtenerProductoPorId: async (id) => {
-    const respuesta = await fetch(`${API_URL}/productos/${id}`);
-    const resultado = await respuesta.json();
-
-    if (!respuesta.ok) {
-      throw new Error(resultado.message || "Error al obtener el producto.");
-    }
-
-    return resultado.data;
-  },
+  obtenerProductoPorId: async (id) => pedir(`/productos/${id}`),
 };

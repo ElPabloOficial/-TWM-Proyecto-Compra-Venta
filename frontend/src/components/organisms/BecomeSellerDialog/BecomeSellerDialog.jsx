@@ -7,9 +7,13 @@ import TextField from "@mui/material/TextField";
 import CustomButton from "../../atoms/Button/CustomButton";
 import formatRut, { isValidRut } from "../../../services/format";
 import { limpiarRut } from "../../../services/authService";
-import { esUrlValida } from "../../../services/validaciones";
+import { esTelefonoValido, esUrlValida, soloDigitos } from "../../../services/validaciones";
+import CompanyAddressFields, {
+  direccionLocalVacia,
+  validarYConstruirDireccionLocal,
+} from "../../molecules/CompanyAddressFields/CompanyAddressFields";
 
-const vacio = { rut: "", nombre: "", giro: "", paginaWeb: "" };
+const vacio = { rut: "", nombre: "", giro: "", paginaWeb: "", telefono: "", ...direccionLocalVacia };
 
 // Diálogo para que un cliente pase a ser vendedor. Los datos de empresa son opcionales:
 // si escribe algo, deben ir el RUT y el nombre juntos; si no escribe nada, se omiten y los puede
@@ -44,17 +48,29 @@ const BecomeSellerDialog = ({ open, onClose, onGuardar }) => {
       setError("La página web debe empezar con http:// o https://, por ejemplo https://mitienda.cl");
       return;
     }
+    if (form.telefono.trim() && !esTelefonoValido(form.telefono)) {
+      setError("El teléfono de la empresa debe tener 9 dígitos, por ejemplo 912345678.");
+      return;
+    }
+
+    const { error: errorDir, direccion } = validarYConstruirDireccionLocal(form);
+    if (hayEmpresa && errorDir) {
+      setError(errorDir);
+      return;
+    }
 
     const empresa = {
       rut: limpiarRut(form.rut), // sin puntos y con guion, el formato que recibe la API
       nombre: form.nombre.trim(),
       giro: form.giro.trim(),
       paginaWeb: form.paginaWeb.trim(),
+      telefonos: hayEmpresa && form.telefono.trim() ? [form.telefono.trim()] : [],
+      direccion: hayEmpresa ? direccion : undefined,
     };
 
     setError("");
     setGuardando(true);
-    // console.log("[Perfil] Convertir cuenta en vendedor:", empresa);
+    console.log("[Perfil] Convertir cuenta en vendedor:", empresa);
 
     try {
       await onGuardar(empresa);
@@ -103,6 +119,15 @@ const BecomeSellerDialog = ({ open, onClose, onGuardar }) => {
           onChange={(e) => setForm({ ...form, paginaWeb: e.target.value })}
           slotProps={{ htmlInput: { maxLength: 100 } }}
         />
+        <TextField
+          label="Teléfono de empresa (opcional)"
+          placeholder="912345678"
+          size="small"
+          value={form.telefono}
+          onChange={(e) => setForm({ ...form, telefono: soloDigitos(e.target.value, 9) })}
+          slotProps={{ htmlInput: { inputMode: "numeric", maxLength: 9 } }}
+        />
+        <CompanyAddressFields form={form} onChange={setForm} />
         {error && <span style={{ color: "#EF4444", fontSize: 13 }}>{error}</span>}
       </DialogContent>
       <DialogActions sx={{ padding: "0 24px 16px" }}>

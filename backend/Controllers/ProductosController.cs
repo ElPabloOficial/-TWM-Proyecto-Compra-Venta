@@ -13,10 +13,31 @@ namespace backend.Controllers;
 public class ProductosController : ControllerBase
 {
     private readonly AppDbContext _context;
+    private readonly IWebHostEnvironment _environment;
 
-    public ProductosController(AppDbContext context)
+    public ProductosController(AppDbContext context, IWebHostEnvironment environment)
     {
         _context = context;
+        _environment = environment;
+    }
+
+    // POST: api/productos/imagen (Requiere Auth - Vendedor/Admin)
+    [HttpPost("imagen")]
+    [Authorize(Roles = "Vendedor,Administrador")]
+    public async Task<IActionResult> SubirImagen([FromForm] IFormFile? imagen)
+    {
+        try
+        {
+            var (ruta, error) = await ControllerExtensions.GuardarImagenAsync(imagen, _environment, "productos");
+            if (error != null)
+                return BadRequest(new { success = false, message = error, data = (object?)null, errors = new[] { error } });
+
+            return Ok(new { success = true, message = "Imagen subida.", data = new { ruta }, errors = (object?)null });
+        }
+        catch (Exception ex)
+        {
+            return this.ErrorInterno(ex);
+        }
     }
 
     // Una ruta del computador de quien sube la imagen ("file:///C:/..." o "C:\...") no sirve para los demás

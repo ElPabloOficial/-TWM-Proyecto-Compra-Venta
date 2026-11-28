@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import DateTextField from '../../components/molecules/DateTextField/DateTextField';
+import ProfileSwitch from '../../components/molecules/ProfileSwitch/ProfileSwitch';
 import { hoyISO } from '../../components/atoms/DateField/fechaUtils';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
@@ -43,10 +44,21 @@ const initialFormData = {
   fechaNacimiento: '',
   email: '',
   // Empresa (solo vendedor)
+  conEmpresa: false,
   nombreEmpresa: '',
   rutEmpresa: '',
   giro: '',
   paginaWeb: '',
+  telefonoEmpresa: '',
+  mismaDireccionEmpresa: false,
+  calleEmpresa: '',
+  numeroEmpresa: '',
+  pasajeEmpresa: '',
+  sectorEmpresa: '',
+  descripcionEmpresa: '',
+  regionEmpresa: '',
+  provinciaEmpresa: '',
+  comunaEmpresa: '',
   // Dirección
   calle: '',
   numero: '',
@@ -119,6 +131,26 @@ export default function RegisterScreen() {
     [todasLasComunas, formData.region, formData.provincia],
   );
 
+  const provinciasEmpresa = useMemo(
+    () =>
+      unicos(
+        todasLasComunas
+          .filter((c) => c.region === formData.regionEmpresa)
+          .map((c) => c.provincia),
+      ),
+    [todasLasComunas, formData.regionEmpresa],
+  );
+
+  const comunasEmpresa = useMemo(
+    () =>
+      todasLasComunas.filter(
+        (c) =>
+          c.region === formData.regionEmpresa &&
+          c.provincia === formData.provinciaEmpresa,
+      ),
+    [todasLasComunas, formData.regionEmpresa, formData.provinciaEmpresa],
+  );
+
   /* ---------- Handlers ---------- */
   const update = (name, value) => {
     setFormData((previous) => ({ ...previous, [name]: value }));
@@ -158,6 +190,25 @@ export default function RegisterScreen() {
     setApiError('');
   };
 
+  const handleRegionEmpresaChange = (event) => {
+    setFormData((previous) => ({
+      ...previous,
+      regionEmpresa: event.target.value,
+      provinciaEmpresa: '',
+      comunaEmpresa: '',
+    }));
+    setApiError('');
+  };
+
+  const handleProvinciaEmpresaChange = (event) => {
+    setFormData((previous) => ({
+      ...previous,
+      provinciaEmpresa: event.target.value,
+      comunaEmpresa: '',
+    }));
+    setApiError('');
+  };
+
   const handleTabChange = (_event, newValue) => {
     setUserType(newValue);
     setSubmitted(false);
@@ -178,14 +229,34 @@ export default function RegisterScreen() {
       e.fechaNacimiento = 'La fecha no es válida.';
     if (!isValidEmail(f.email)) e.email = 'Ingresa un correo válido, ej: nombre@dominio.cl.';
 
-    if (isVendor) {
-      // La empresa es opcional: si se escribe algo, deben ir el RUT y el nombre juntos
-      if (f.nombreEmpresa.trim() || f.rutEmpresa.trim()) {
-        if (!f.nombreEmpresa.trim()) e.nombreEmpresa = 'Ingresa el nombre de la empresa.';
-        if (!isValidRut(f.rutEmpresa)) e.rutEmpresa = 'Ingresa un RUT válido, ej: 76.123.456-7.';
-      }
+    if (isVendor && f.conEmpresa) {
+      if (!f.nombreEmpresa.trim()) e.nombreEmpresa = 'Ingresa el nombre de la empresa.';
+      if (!isValidRut(f.rutEmpresa)) e.rutEmpresa = 'Ingresa un RUT válido, ej: 76.123.456-7.';
       if (f.paginaWeb && !esUrlValida(f.paginaWeb))
         e.paginaWeb = 'Incluye http:// o https://, ej: https://mitienda.cl';
+      if (f.telefonoEmpresa && !esTelefonoValido(f.telefonoEmpresa))
+        e.telefonoEmpresa = 'Ingresa 9 dígitos, ej: 912345678.';
+
+      const hayDirEmpresa =
+        !f.mismaDireccionEmpresa &&
+        Boolean(
+          f.calleEmpresa.trim() ||
+            f.numeroEmpresa ||
+            f.pasajeEmpresa.trim() ||
+            f.sectorEmpresa.trim() ||
+            f.descripcionEmpresa.trim() ||
+            f.regionEmpresa ||
+            f.provinciaEmpresa ||
+            f.comunaEmpresa,
+        );
+      if (hayDirEmpresa) {
+        if (!f.calleEmpresa.trim()) e.calleEmpresa = 'Ingresa la calle del local.';
+        if (!f.numeroEmpresa || Number(f.numeroEmpresa) <= 0)
+          e.numeroEmpresa = 'Ingresa un número mayor a 0.';
+        if (!f.regionEmpresa) e.regionEmpresa = 'Selecciona una región.';
+        if (!f.provinciaEmpresa) e.provinciaEmpresa = 'Selecciona una provincia.';
+        if (!f.comunaEmpresa) e.comunaEmpresa = 'Selecciona una comuna.';
+      }
     }
 
     if (!f.calle.trim()) e.calle = 'Ingresa la calle.';
@@ -224,13 +295,13 @@ export default function RegisterScreen() {
     setSubmitting(true);
 
     // La contraseña nunca se imprime: solo se confirma que se capturó
-    /* console.log('[Registro] Registrar usuario:', {
+    console.log('[Registro] Registrar usuario:', {
       rut,
       nombre: f.nombre.trim(),
       fechanacimiento: f.fechaNacimiento,
       tipousuario: isVendor ? 'vendedor' : 'cliente',
       contrasena: '[oculta]',
-    }); */
+    });
 
     // ---- Paso 1: crear el usuario ----
     try {
@@ -267,12 +338,32 @@ export default function RegisterScreen() {
             sector: f.sector.trim(),
             id_comuna: Number(f.comuna),
           },
-          empresa: isVendor && (f.rutEmpresa.trim() || f.nombreEmpresa.trim())
+          empresa: isVendor && f.conEmpresa
             ? {
                 rut: limpiarRut(f.rutEmpresa),
                 nombre: f.nombreEmpresa.trim(),
                 giro: f.giro.trim(),
                 paginaweb: f.paginaWeb.trim(),
+                telefonos: f.telefonoEmpresa.trim() ? [f.telefonoEmpresa.trim()] : [],
+                direccion: f.mismaDireccionEmpresa
+                  ? {
+                      calle: f.calle.trim(),
+                      numero: Number(f.numero),
+                      pasaje: f.pasaje.trim(),
+                      descripcion: f.descripcion.trim(),
+                      sector: f.sector.trim(),
+                      id_comuna: Number(f.comuna),
+                    }
+                  : f.calleEmpresa.trim() && f.comunaEmpresa
+                    ? {
+                        calle: f.calleEmpresa.trim(),
+                        numero: Number(f.numeroEmpresa),
+                        pasaje: f.pasajeEmpresa.trim(),
+                        descripcion: f.descripcionEmpresa.trim(),
+                        sector: f.sectorEmpresa.trim(),
+                        id_comuna: Number(f.comunaEmpresa),
+                      }
+                    : undefined,
               }
             : undefined,
         },
@@ -442,36 +533,115 @@ export default function RegisterScreen() {
           {/* ---- Datos de la empresa (solo vendedor) ---- */}
           {isVendor && (
             <>
-              <Typography component="h2" className="register-section-title">
-                Datos de la empresa (opcional)
-              </Typography>
-              <div className="register-fields">
-                {field('nombreEmpresa', 'Nombre de la empresa o tienda (opcional)', {
-                  autoComplete: 'organization',
-                  inputProps: { maxLength: 100 },
-                })}
-                {field('rutEmpresa', 'RUT de la empresa (opcional)', {
-                  placeholder: '76.123.456-7',
-                  onChange: handleRutChange,
-                  inputProps: { maxLength: 12 },
-                })}
-                {field('giro', 'Giro (opcional)', {
-                  placeholder: 'Ej: Venta al por menor de alimentos',
-                  inputProps: { maxLength: 100 },
-                })}
-                {field('paginaWeb', 'Página web (opcional)', {
-                  type: 'url',
-                  placeholder: 'https://mitienda.cl',
-                  autoComplete: 'url',
-                  inputProps: { maxLength: 100 },
-                })}
-              </div>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mt: 2, mb: 1.5 }}>
+                <ProfileSwitch
+                  checked={formData.conEmpresa}
+                  onChange={(e) => update('conEmpresa', e.target.checked)}
+                  label={formData.conEmpresa ? 'Sí' : 'No'}
+                />
+                <Typography
+                  sx={{
+                    color: formData.conEmpresa ? '#EC3333' : '#757575',
+                    fontWeight: 700,
+                    fontSize: '0.85rem',
+                    letterSpacing: '0.5px',
+                    textTransform: 'uppercase',
+                  }}
+                >
+                  {formData.conEmpresa
+                    ? 'Datos de Empresa'
+                    : '¿Tienes empresa?'}
+                </Typography>
+              </Box>
+              {formData.conEmpresa && (
+                <div className="register-fields">
+                  {field('rutEmpresa', 'RUT de Empresa', {
+                    required: true,
+                    placeholder: '76.123.456-7',
+                    onChange: handleRutChange,
+                    inputProps: { maxLength: 12 },
+                  })}
+                  {field('nombreEmpresa', 'Nombre', {
+                    required: true,
+                    placeholder: 'Nombre de la empresa',
+                    autoComplete: 'organization',
+                    inputProps: { maxLength: 100 },
+                  })}
+                  {field('giro', 'Giro Comercial (opcional)', {
+                    placeholder: 'Ej: Venta al por menor de alimentos',
+                    inputProps: { maxLength: 100 },
+                  })}
+                  {field('paginaWeb', 'Página Web (opcional)', {
+                    type: 'url',
+                    placeholder: 'https://mitienda.cl',
+                    autoComplete: 'url',
+                    inputProps: { maxLength: 100 },
+                  })}
+                  {field('telefonoEmpresa', 'Teléfono de Empresa (opcional)', {
+                    placeholder: '912345678',
+                    onChange: handleDigitsChange(9),
+                    inputProps: { inputMode: 'numeric', maxLength: 9 },
+                  })}
+                  <div className="register-full-width">
+                    <Typography sx={{ fontWeight: 600, fontSize: '0.85rem', color: '#444', mt: 1 }}>
+                      Dirección del local (opcional)
+                    </Typography>
+                    <FormControlLabel
+                      control={
+                        <Checkbox
+                          name="mismaDireccionEmpresa"
+                          checked={formData.mismaDireccionEmpresa}
+                          onChange={handleChange}
+                          color="error"
+                          size="small"
+                        />
+                      }
+                      label="Usar mi misma dirección personal como local de la empresa"
+                    />
+                  </div>
+                  {!formData.mismaDireccionEmpresa && (
+                    <>
+                      {field('calleEmpresa', 'Calle del local', {
+                        inputProps: { maxLength: 100 },
+                      })}
+                      {field('numeroEmpresa', 'Número', {
+                        onChange: handleDigitsChange(6),
+                        inputProps: { inputMode: 'numeric' },
+                      })}
+                      {field('pasajeEmpresa', 'Pasaje (opcional)', { inputProps: { maxLength: 100 } })}
+                      {field('sectorEmpresa', 'Sector (opcional)', { inputProps: { maxLength: 100 } })}
+                      {field('descripcionEmpresa', 'Descripción o referencia (opcional)', {
+                        placeholder: 'Ej: Local 12, galería central',
+                        className: 'register-full-width',
+                        inputProps: { maxLength: 100 },
+                      })}
+                      {selectField('regionEmpresa', 'Región', regiones, handleRegionEmpresaChange)}
+                      {selectField(
+                        'provinciaEmpresa',
+                        'Provincia',
+                        provinciasEmpresa,
+                        handleProvinciaEmpresaChange,
+                        !formData.regionEmpresa,
+                      )}
+                      <div className="register-full-width">
+                        {selectField(
+                          'comunaEmpresa',
+                          'Comuna',
+                          comunasEmpresa,
+                          handleChange,
+                          !formData.provinciaEmpresa,
+                        )}
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
             </>
           )}
 
           {/* ---- Dirección ---- */}
           <Typography component="h2" className="register-section-title">
-            {isVendor ? 'Dirección de la empresa' : 'Dirección'}
+            Dirección
           </Typography>
           <div className="register-fields">
             {field('calle', 'Calle', {

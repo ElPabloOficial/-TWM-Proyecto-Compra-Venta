@@ -1,5 +1,3 @@
-// src/services/categoryService.js
-//
 // Categorías conectadas a la API (CategoriasController):
 //   GET    /categorias        -> todas, con su categoría padre y cuántos productos/servicios tiene cada una
 //   POST   /categorias        -> { nombre, id_categoria_padre }   (solo administrador)

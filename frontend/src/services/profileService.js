@@ -9,12 +9,25 @@ const formatearTelefono = (numero) => {
 
 // Convierte la respuesta de la API al formato que usa ProfileConfigCard.
 // El rol dual de la base de datos ("ambos") se trata como "vendedor", igual que en authService.
+const adaptarDireccion = (d) => ({
+    calle: d?.calle ?? '',
+    numero: d?.numero != null ? String(d.numero) : '',
+    pasaje: d?.pasaje ?? '',
+    sector: d?.sector ?? '',
+    descripcion: d?.descripcion ?? '',
+    region: d?.region ?? '',
+    provincia: d?.provincia ?? '',
+    idComuna: d?.id_comuna != null ? String(d.id_comuna) : '',
+});
+
 const adaptarEmpresa = (e) => ({
     rut: e.rut ?? '',
     nombre: e.nombre ?? '',
     giro: e.giro ?? '',
     paginaWeb: e.paginaweb ?? '',
     direccionLocal: e.direccionlocal ?? '',
+    direccion: adaptarDireccion(e.direccion),
+    telefonos: (e.telefonos ?? []).map(formatearTelefono),
 });
 
 const adaptarPerfil = (p) => ({
@@ -30,6 +43,8 @@ const adaptarPerfil = (p) => ({
     giroComercial: p.empresa?.giro ?? '',
     paginaWeb: p.empresa?.paginaweb ?? '',
     direccionLocal: p.empresa?.direccionlocal ?? '',
+    direccionEmpresa: adaptarDireccion(p.empresa?.direccion),
+    telefonosEmpresa: (p.empresa?.telefonos ?? []).map(formatearTelefono),
     tieneEmpresa: Boolean(p.empresa),
     // Lista completa de empresas del vendedor
     empresas: (p.empresas ?? []).map(adaptarEmpresa),
@@ -57,6 +72,18 @@ export async function guardarPerfil(form, esVendedor) {
                       nombre: form.nombreEmpresa,
                       giro: form.giroComercial,
                       paginaweb: form.paginaWeb,
+                      telefonos: form.telefonosEmpresa,
+                      direccion:
+                          form.direccionEmpresa?.calle?.trim() && form.direccionEmpresa?.idComuna
+                              ? {
+                                    calle: form.direccionEmpresa.calle.trim(),
+                                    numero: Number(form.direccionEmpresa.numero),
+                                    pasaje: form.direccionEmpresa.pasaje?.trim() || '',
+                                    sector: form.direccionEmpresa.sector?.trim() || '',
+                                    descripcion: form.direccionEmpresa.descripcion?.trim() || '',
+                                    id_comuna: Number(form.direccionEmpresa.idComuna),
+                                }
+                              : null,
                   }
                 : null,
         },
@@ -74,6 +101,8 @@ export async function convertirEnVendedor(empresa) {
             nombre: empresa.nombre,
             giro: empresa.giro,
             paginaweb: empresa.paginaWeb,
+            telefonos: empresa.telefonos ?? [],
+            direccion: empresa.direccion ?? null,
         },
     });
     authService.setToken(datos.token);
@@ -94,6 +123,8 @@ export async function agregarEmpresa(empresa) {
             nombre: empresa.nombre,
             giro: empresa.giro,
             paginaweb: empresa.paginaWeb,
+            telefonos: empresa.telefonos ?? [],
+            direccion: empresa.direccion ?? null,
         },
     });
     return adaptarPerfil(datos);

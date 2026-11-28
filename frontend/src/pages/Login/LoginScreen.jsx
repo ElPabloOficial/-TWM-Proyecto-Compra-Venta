@@ -16,15 +16,15 @@ const LoginScreen = () => {
     setErrorLogin("");
     try {
       // La contraseña nunca se imprime: solo se confirma que se capturó
-      // console.log("[LoginScreen] handleLogin():", { rut: data.rut, password: "[oculta]", remember: data.remember });
+    console.log("[LoginScreen] handleLogin():", { rut: data.rut, password: "[oculta]", remember: data.remember });
 
       const response = await authService.login(data.rut, data.password);
 
       // Se imprime solo el usuario: la respuesta también trae el token de sesión y no debe mostrarse
-      // console.log("[LoginScreen] Inicio exitoso. Usuario:", response.user);
+    console.log("[LoginScreen] Inicio exitoso. Usuario:", response.user);
 
       if (data.remember) {
-        // console.log("[LoginScreen] 'Recuérdame' fue marcado.");
+    console.log("[LoginScreen] 'Recuérdame' fue marcado.");
       }
 
       navigate("/inicio");

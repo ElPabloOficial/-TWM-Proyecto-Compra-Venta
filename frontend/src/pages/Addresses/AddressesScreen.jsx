@@ -24,6 +24,7 @@ const formVacio = {
   pasaje: "",
   sector: "",
   region: "",
+  provincia: "",
   idComuna: "",
   descripcion: "",
 };
@@ -81,7 +82,12 @@ const AddressesScreen = () => {
   };
 
   const regiones = [...new Set(comunas.map((c) => c.region))].sort((a, b) => a.localeCompare(b));
-  const comunasDeLaRegion = comunas.filter((c) => c.region === form.region);
+  const provinciasDeLaRegion = [
+    ...new Set(comunas.filter((c) => c.region === form.region).map((c) => c.provincia)),
+  ].sort((a, b) => a.localeCompare(b));
+  const comunasDeLaProvincia = comunas.filter(
+    (c) => c.region === form.region && c.provincia === form.provincia
+  );
 
   const handleChange = (campo) => (e) => {
     setForm({ ...form, [campo]: e.target.value });
@@ -92,9 +98,14 @@ const AddressesScreen = () => {
     setForm({ ...form, numero: e.target.value.replace(/\D/g, "").slice(0, 6) });
   };
 
-  // Al cambiar de región, la comuna se vuelve a elegir
+  // Al cambiar de región, la provincia y la comuna se vuelven a elegir
   const cambiarRegion = (e) => {
-    setForm({ ...form, region: e.target.value, idComuna: "" });
+    setForm({ ...form, region: e.target.value, provincia: "", idComuna: "" });
+  };
+
+  // Al cambiar de provincia, la comuna se vuelve a elegir
+  const cambiarProvincia = (e) => {
+    setForm({ ...form, provincia: e.target.value, idComuna: "" });
   };
 
   const abrirForm = () => {
@@ -112,6 +123,7 @@ const AddressesScreen = () => {
   };
 
   const abrirEditar = (d) => {
+    const comunaInfo = comunas.find((c) => c.id === d.idComuna);
     setEditandoId(d.id);
     setForm({
       calle: d.calle,
@@ -119,6 +131,7 @@ const AddressesScreen = () => {
       pasaje: d.pasaje,
       sector: d.sector,
       region: d.region,
+      provincia: comunaInfo?.provincia ?? "",
       idComuna: String(d.idComuna),
       descripcion: d.descripcion,
     });
@@ -135,7 +148,7 @@ const AddressesScreen = () => {
   const guardar = async (e) => {
     e.preventDefault();
 
-    if (!form.calle.trim() || !form.numero || !form.region || !form.idComuna) {
+    if (!form.calle.trim() || !form.numero || !form.region || !form.provincia || !form.idComuna) {
       setError("Completa todos los campos obligatorios (*).");
       return;
     }
@@ -148,10 +161,10 @@ const AddressesScreen = () => {
       setGuardando(true);
       setError("");
 
-      /* console.log(editando ? "[Direcciones] Actualizar dirección:" : "[Direcciones] Crear dirección:", {
+      console.log(editando ? "[Direcciones] Actualizar dirección:" : "[Direcciones] Crear dirección:", {
         ...(editando && { id: editandoId }),
         ...form,
-      }); */
+      });
 
       if (editando) await actualizarDireccion(editandoId, form);
       else await crearDireccion(form);
@@ -293,15 +306,32 @@ const AddressesScreen = () => {
                 </label>
 
                 <label className="dir-campo">
+                  <span className="dir-label">Provincia *</span>
+                  <select
+                    className="dir-input"
+                    value={form.provincia}
+                    onChange={cambiarProvincia}
+                    disabled={!form.region}
+                  >
+                    <option value="">{form.region ? "Seleccionar provincia" : "Primero elige la región"}</option>
+                    {provinciasDeLaRegion.map((p) => (
+                      <option key={p} value={p}>
+                        {p}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="dir-campo">
                   <span className="dir-label">Comuna *</span>
                   <select
                     className="dir-input"
                     value={form.idComuna}
                     onChange={handleChange("idComuna")}
-                    disabled={!form.region}
+                    disabled={!form.provincia}
                   >
-                    <option value="">{form.region ? "Seleccionar comuna" : "Primero elige la región"}</option>
-                    {comunasDeLaRegion.map((c) => (
+                    <option value="">{form.provincia ? "Seleccionar comuna" : "Primero elige la provincia"}</option>
+                    {comunasDeLaProvincia.map((c) => (
                       <option key={c.id} value={c.id}>
                         {c.nombre}
                       </option>

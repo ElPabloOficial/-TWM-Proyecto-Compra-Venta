@@ -1,4 +1,4 @@
-import { API_URL, pedir } from "./apiClient";
+import { pedir } from "./apiClient";
 
 export const reviewService = {
   // Reseñas que escribió el usuario con sesión iniciada (productos y servicios)
@@ -8,65 +8,17 @@ export const reviewService = {
   obtenerReseniasDeMisPublicaciones: async () => (await pedir("/resenias/vendedor")) ?? [],
 
   // Crear reseña
-  crearResenia: async (tipo, id_item, calificacion, comentario) => {
-    const token = localStorage.getItem("authToken");
-
-    const respuesta = await fetch(`${API_URL}/resenias`, {
+  crearResenia: async (tipo, id_item, calificacion, comentario) =>
+    pedir("/resenias", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({
-        tipo,
-        id_item,
-        calificacion,
-        comentario,
-      }),
-    });
-
-    const resultado = await respuesta.json();
-
-    if (!respuesta.ok) {
-      throw new Error(
-        resultado.message || "Error al publicar la reseña."
-      );
-    }
-
-    return resultado;
-  },
+      body: { tipo, id_item, calificacion, comentario },
+    }),
 
   // Obtener reseñas de un producto
-  obtenerReseniasProducto: async (idProducto) => {
-    const respuesta = await fetch(
-      `${API_URL}/resenias/producto/${idProducto}`
-    );
-
-    const resultado = await respuesta.json();
-
-    if (!respuesta.ok) {
-      throw new Error(
-        resultado.message || "Error al obtener las reseñas del producto."
-      );
-    }
-
-    return resultado.data ?? [];
-  },
+  obtenerReseniasProducto: async (idProducto) =>
+    (await pedir(`/resenias/producto/${idProducto}`)) ?? [],
 
   // Obtener reseñas de un servicio
-  obtenerReseniasServicio: async (idServicio) => {
-    const respuesta = await fetch(
-      `${API_URL}/resenias/servicio/${idServicio}`
-    );
-
-    const resultado = await respuesta.json();
-
-    if (!respuesta.ok) {
-      throw new Error(
-        resultado.message || "Error al obtener las reseñas del servicio."
-      );
-    }
-
-    return resultado.data ?? [];
-  },
+  obtenerReseniasServicio: async (idServicio) =>
+    (await pedir(`/resenias/servicio/${idServicio}`)) ?? [],
 };

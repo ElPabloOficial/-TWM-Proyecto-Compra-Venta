@@ -1,6 +1,6 @@
 import { API_URL, pedir } from "./apiClient";
 
-// ---------- Devoluciones que pidieron los clientes de un vendedor (GET /devoluciones/vendedor) ----------
+// Devoluciones que pidieron los clientes de un vendedor
 
 const dinero = (n) => `$${Number(n || 0).toLocaleString("es-CL")}`;
 

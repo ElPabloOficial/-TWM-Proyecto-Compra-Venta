@@ -1,11 +1,4 @@
 // Validaciones compartidas por todos los formularios.
-//
-// Filtros (solo...): limpian lo que la persona escribe MIENTRAS escribe, así no se pueden
-// meter caracteres que no corresponden (por ejemplo, números en un nombre).
-// Se usan en el onChange:  onChange={(e) => setX(soloLetras(e.target.value))}
-// Validadores (es...Valido): revisan el valor completo al guardar y devuelven true/false.
-//
-
 
 // Nombres de personas: solo letras (con tildes y ñ), espacios, apóstrofe y guion. Sin números.
 export const soloLetras = (texto, max = 100) =>
@@ -42,7 +35,7 @@ export const soloAlfanumerico = (texto, max = 30) =>
     .replace(/\s{2,}/g, ' ')
     .slice(0, max);
 
-// ---------- Validadores ----------
+// Validadores 
 
 // Nombre completo: empieza con una letra, solo letras/espacios/apóstrofe/guion y al menos 3 caracteres.
 export const esNombreValido = (texto) => {

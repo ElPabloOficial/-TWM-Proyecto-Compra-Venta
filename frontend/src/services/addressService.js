@@ -1,5 +1,3 @@
-// src/services/addressService.js
-//
 // Direcciones de despacho del usuario (API: /direcciones) y la lista de comunas (/comunas).
 //   GET  /direcciones        -> mis direcciones
 //   POST /direcciones        -> crea una dirección y la vincula al usuario

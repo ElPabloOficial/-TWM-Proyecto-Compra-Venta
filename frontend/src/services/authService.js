@@ -1,9 +1,4 @@
-// src/services/authService.js
-//
 // Inicio de sesión contra la API (.NET): POST /usuarios/login (LoginDto) y luego JWT (Bearer).
-// Mantiene la misma interfaz que la versión con datos de prueba (login, logout,
-// getCurrentUser) y el mismo formato de usuario { id, name, rut, role }, para no
-// tener que cambiar el resto de la aplicación.
 
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:5097/api';
 
@@ -25,7 +20,7 @@ const adaptarUsuario = (u) => ({
 export const authService = {
     async login(rut, password) {
         const rutLimpio = limpiarRut(rut);
-        // console.log(`[authService] login() "${rutLimpio}"`);
+    console.log(`[authService] login() "${rutLimpio}"`);
 
         let respuesta;
         try {
@@ -56,7 +51,7 @@ export const authService = {
         const token = cuerpo.data.token;
 
         const user = adaptarUsuario(cuerpo.data.usuario);
-        // console.log('[authService] Usuario autenticado exitosamente:', user);
+    console.log('[authService] Usuario autenticado exitosamente:', user);
 
         localStorage.setItem('authToken', token);
         localStorage.setItem('user', JSON.stringify(user));
@@ -65,7 +60,7 @@ export const authService = {
     },
 
     async logout() {
-        // console.log('[authService] logout()');
+    console.log('[authService] logout()');
         localStorage.removeItem('authToken');
         localStorage.removeItem('user');
     },

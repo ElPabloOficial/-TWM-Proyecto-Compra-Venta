@@ -1,5 +1,8 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import Box from "@mui/material/Box";
+
+const LIMITE_EMPRESAS = 3;
 
 const ROJO = "#EC3333";
 const ROJO_SUAVE = "#FDE7E7";
@@ -23,6 +26,19 @@ const ConfirmPurchaseTools = ({
   cargandoOpciones = false,
   errorOpciones = "",
 }) => {
+  const [verTodasEmpresas, setVerTodasEmpresas] = useState(false);
+
+  // Si está colapsado, muestra las primeras 3 (y conserva la elegida si quedó más abajo)
+  const opcionesVisibles = (() => {
+    if (verTodasEmpresas || opciones.length <= LIMITE_EMPRESAS) return opciones;
+    const primeras = opciones.slice(0, LIMITE_EMPRESAS);
+    const elegida = opciones.find((o) => String(o.id) === String(empresaId));
+    if (elegida && !primeras.some((o) => String(o.id) === String(elegida.id))) {
+      return [...primeras, elegida];
+    }
+    return primeras;
+  })();
+
   if (!requiereDespacho) {
     return (
       <Box sx={tarjeta}>
@@ -95,7 +111,7 @@ const ConfirmPurchaseTools = ({
         </Box>
       ) : (
         <Box sx={{ display: "flex", flexDirection: "column", gap: 1, marginTop: 1.5 }}>
-          {opciones.map((o) => {
+          {opcionesVisibles.map((o) => {
             const activa = String(o.id) === String(empresaId);
             return (
               <Box
@@ -130,6 +146,32 @@ const ConfirmPurchaseTools = ({
               </Box>
             );
           })}
+
+          {opciones.length > LIMITE_EMPRESAS && (
+            <Box
+              component="button"
+              type="button"
+              onClick={() => setVerTodasEmpresas((v) => !v)}
+              sx={{
+                alignSelf: "flex-start",
+                marginTop: 0.5,
+                padding: "6px 12px",
+                fontSize: 12,
+                fontWeight: 600,
+                fontFamily: "inherit",
+                color: ROJO,
+                backgroundColor: "#fff",
+                border: `1px solid ${ROJO}`,
+                borderRadius: 1,
+                cursor: "pointer",
+                "&:hover": { backgroundColor: ROJO_SUAVE },
+              }}
+            >
+              {verTodasEmpresas
+                ? "Ver menos"
+                : `Ver todas (${opciones.length})`}
+            </Box>
+          )}
         </Box>
       )}
 

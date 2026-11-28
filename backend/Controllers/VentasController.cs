@@ -506,7 +506,8 @@ public class VentasController : ControllerBase
                         nombre = g.id_productoNavigation.nombre,
                         cantidad = g.cantidad,
                         total = g.totalfinal,
-                        imagen = g.id_productoNavigation.rutaimagen
+                        imagen = g.id_productoNavigation.rutaimagen,
+                        devuelto = _context.generar1s.Any(d => d.id_venta == v.id && d.id_producto == g.id_producto)
                     }).ToList(),
 
                     servicios = v.generar4s.Select(g => new
