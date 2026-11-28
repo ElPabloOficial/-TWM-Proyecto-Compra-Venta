@@ -78,6 +78,31 @@ public class CarritoController : ControllerBase
             if (string.IsNullOrEmpty(rut))
                 return Unauthorized(new { success = false, message = "Usuario no autenticado." });
 
+            if (dto.cantidad <= 0)
+                return BadRequest(new { success = false, message = "La cantidad debe ser mayor a 0." });
+
+            // No se puede agregar más de lo que hay en stock (contando lo que ya está en el carrito)
+            if (dto.tipo.ToLower() == "producto")
+            {
+                var stock = await _context.almacenars
+                    .Where(a => a.id_producto == dto.id_item)
+                    .SumAsync(a => (int?)a.stockactual) ?? 0;
+
+                var enCarrito = await _context.crear3s
+                    .Where(c => c.id_usuario == rut && c.id_producto == dto.id_item)
+                    .SumAsync(c => (int?)c.cantidad) ?? 0;
+
+                if (enCarrito + dto.cantidad > stock)
+                {
+                    var mensaje = stock <= 0
+                        ? "Este producto no tiene stock disponible."
+                        : enCarrito > 0
+                            ? $"Ya tienes {enCarrito} en el carrito y solo hay {stock} unidad(es) disponibles."
+                            : $"Solo hay {stock} unidad(es) disponibles.";
+                    return BadRequest(new { success = false, message = mensaje });
+                }
+            }
+
             var carritoExistente = await _context.carritocompras
                 .FirstOrDefaultAsync(c => c.crear3s.Any(x => x.id_usuario == rut) || c.crear4s.Any(x => x.id_usuario == rut));
 
@@ -180,7 +205,14 @@ public class CarritoController : ControllerBase
                     .FirstOrDefaultAsync(c => c.id_usuario == rut && c.id_producto == dto.id_item);
             
                 if (item == null) return NotFound(new { success = false, message = "Producto no está en el carrito." });
-            
+
+                var stock = await _context.almacenars
+                    .Where(a => a.id_producto == dto.id_item)
+                    .SumAsync(a => (int?)a.stockactual) ?? 0;
+
+                if (dto.cantidad > stock)
+                    return BadRequest(new { success = false, message = $"Solo hay {stock} unidad(es) disponibles." });
+
                 item.cantidad = dto.cantidad;
             
                 // Recalcular el total usando el precio del JSON

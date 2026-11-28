@@ -225,7 +225,12 @@ export default function ProductSheet({ type = "product" }) {
   }, [id, isService]);
 
   const aumentarCantidad = () => {
-    setQuantity((actual) => actual + 1);
+    setQuantity((actual) => {
+      // Los servicios (horas) no tienen stock; los productos no pueden superar el stock disponible
+      if (isService) return actual + 1;
+      const stock = Number(currentItem?.stock ?? 0);
+      return stock > 0 ? Math.min(actual + 1, stock) : actual;
+    });
   };
 
   const disminuirCantidad = () => {

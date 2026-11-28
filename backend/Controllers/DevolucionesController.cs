@@ -238,12 +238,8 @@ public class DevolucionesController : ControllerBase
             if (dto.cantidad > detalleVenta.cantidad)
                 return BadRequest(new { success = false, message = $"Solo compraste {detalleVenta.cantidad} unidades." });
 
-            // No permitir otra solicitud si ya existe una devolución para este producto en esta venta
-            var yaSolicitada = await _context.generar1s
-                .AnyAsync(g => g.id_venta == dto.id_venta && g.id_producto == dto.id_producto);
-
-            if (yaSolicitada)
-                return Conflict(new { success = false, message = "Ya existe una solicitud de devolución para este producto en esta compra." });
+            // La cantidad máxima a devolver (compradas menos ya devueltas) la valida la base de datos con el
+            // trigger trg_validar_cantidad_devolucion (Generar1), así se permiten devoluciones parciales.
     
             string? rutaImagen = null;
             string? rutaFisica = null;
@@ -325,6 +321,14 @@ public class DevolucionesController : ControllerBase
                     data = new { id = nuevaDevolucion.id },
                     errors = (object?)null
                 });
+            }
+            catch (Exception ex) when (ex.InnerException is Npgsql.PostgresException { SqlState: "P0001" } pg)
+            {
+                // Regla de negocio rechazada por un trigger (por ejemplo, más unidades de las compradas)
+                if (rutaFisica != null && System.IO.File.Exists(rutaFisica))
+                    System.IO.File.Delete(rutaFisica);
+
+                return BadRequest(new { success = false, message = pg.MessageText });
             }
             catch (Exception ex)
             {

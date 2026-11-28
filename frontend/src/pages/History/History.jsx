@@ -79,7 +79,9 @@ const PurchaseHistory = () => {
         quantity: producto.cantidad,
         price: producto.total,
         image: urlImagen(producto.imagen),
-        devuelto: Boolean(producto.devuelto),
+        cantidadDevuelta: producto.cantidad_devuelta ?? 0,
+        devolucionRechazada: Boolean(producto.devolucion_rechazada),
+        disponibleDevolver: Math.max(producto.cantidad - (producto.cantidad_devuelta ?? 0), 0),
         type: "producto",
       })),
     
@@ -653,10 +655,16 @@ const PurchaseHistory = () => {
                             <CustomButton
                               variant="tertiary"
                               startIcon={<ReplayOutlinedIcon />}
-                              disabled={product.devuelto}
-                              onClick={() => handleReturn(purchase.id, product.id, product.quantity)}
+                              disabled={product.disponibleDevolver <= 0}
+                              onClick={() => handleReturn(purchase.id, product.id, product.disponibleDevolver)}
                             >
-                              {product.devuelto ? "Devolución solicitada" : "Devolver producto"}
+                              {product.disponibleDevolver <= 0
+                                ? product.devolucionRechazada
+                                  ? "Devolución rechazada"
+                                  : "Devolución solicitada"
+                                : product.cantidadDevuelta > 0
+                                  ? `Devolver producto (quedan ${product.disponibleDevolver})`
+                                  : "Devolver producto"}
                             </CustomButton>
                           </Box>
                         </Box>

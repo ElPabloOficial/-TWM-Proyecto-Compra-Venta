@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Box } from "@mui/material";
 
 import Header from "../../components/organisms/Header/Header";
@@ -21,16 +21,20 @@ const RefundRequest = () => {
   const [dialogTitle, setDialogTitle] = useState("Solicitud incompleta");
 
   const location = useLocation();
+  const navigate = useNavigate();
+  const [solicitudEnviada, setSolicitudEnviada] = useState(false);
 
   const {
     id_venta,
     id_producto,
-    cantidad,
+    cantidad: cantidadMaxima,
   } = location.state || {};
 
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  // Unidades que el cliente quiere devolver ahora (hasta las que aún le quedan por devolver)
+  const [cantidadElegida, setCantidadElegida] = useState(cantidadMaxima ?? 1);
 
   const reasons = [
     "Producto defectuoso",
@@ -106,9 +110,8 @@ const RefundRequest = () => {
           order: venta.id_venta,
           purchaseDate: new Date(venta.fecha).toLocaleDateString("es-CL"),
           name: producto.nombre,
-          quantity: cantidad,
-          price: producto.cantidad > 0
-            ? producto.total / producto.cantidad * cantidad
+          unitPrice: producto.cantidad > 0
+            ? producto.total / producto.cantidad
             : 0,
           image: producto.imagen,
         });
@@ -120,14 +123,14 @@ const RefundRequest = () => {
       }
     };
 
-    if (!id_venta || !id_producto || !cantidad) {
+    if (!id_venta || !id_producto || !cantidadMaxima) {
       setError("No se recibieron los datos de la compra.");
       setLoading(false);
       return;
     }
 
     cargarProducto();
-  }, [id_venta, id_producto, cantidad]);
+  }, [id_venta, id_producto, cantidadMaxima]);
 
   const money = (value) =>
     new Intl.NumberFormat("es-CL", {
@@ -135,6 +138,12 @@ const RefundRequest = () => {
       currency: "CLP",
       maximumFractionDigits: 0,
     }).format(value);
+
+  // Al cerrar el aviso: si la solicitud se envió, lleva al seguimiento de devoluciones
+  const cerrarDialogo = () => {
+    setOpenDialog(false);
+    if (solicitudEnviada) navigate("/seguimiento-devoluciones");
+  };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -150,7 +159,7 @@ const RefundRequest = () => {
     console.log("[Devoluciones] Solicitar devolución:", {
       id_venta,
       id_producto,
-      cantidad,
+      cantidad: cantidadElegida,
       motivo: reason,
       preferencia: preference === "refund" ? "Reembolso" : "Cambio",
       conEvidencia: Boolean(evidence),
@@ -160,7 +169,7 @@ const RefundRequest = () => {
       const resultado = await returnService.crearDevolucion(
         id_venta,
         id_producto,
-        cantidad,
+        cantidadElegida,
         reason,
         preference === "refund" ? "Reembolso" : "Cambio",
         evidence
@@ -168,6 +177,7 @@ const RefundRequest = () => {
 
       // Solicitud exitosa
       setDialogTitle("¡Solicitud enviada!");
+      setSolicitudEnviada(true);
       setDialogMessage(
         resultado?.message || "Devolución solicitada correctamente."
       );
@@ -280,10 +290,41 @@ const RefundRequest = () => {
               }}
             >
               Pedido {product.order} · {product.customer} ·{" "}
-              {product.quantity} unidad · {money(product.price)}
+              {cantidadElegida} {cantidadElegida === 1 ? "unidad" : "unidades"} ·{" "}
+              {money(product.unitPrice * cantidadElegida)}
             </Box>
           </Box>
         </Box>
+
+        {/* Cantidad a devolver */}
+        {cantidadMaxima > 1 && (
+          <Box sx={{ marginTop: "16px", maxWidth: "560px" }}>
+            <Box
+              component="h3"
+              sx={{ fontSize: "12px", fontWeight: 500, margin: "0 0 8px" }}
+            >
+              Unidades a devolver (máximo {cantidadMaxima})
+            </Box>
+
+            <Box
+              component="select"
+              value={cantidadElegida}
+              onChange={(e) => setCantidadElegida(Number(e.target.value))}
+              sx={{
+                padding: "6px 10px",
+                fontSize: "12px",
+                borderRadius: "6px",
+                border: "1px solid #ccc",
+              }}
+            >
+              {Array.from({ length: cantidadMaxima }, (_, i) => i + 1).map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </Box>
+          </Box>
+        )}
 
         {/* Motivo de devolución */}
         <Box sx={{ marginTop: "16px", maxWidth: "560px" }}>
@@ -470,7 +511,7 @@ const RefundRequest = () => {
                 : "Valor del producto actual"}
             </span>
 
-            <strong>{money(product.price)}</strong>
+            <strong>{money(product.unitPrice * cantidadElegida)}</strong>
           </Box>
 
           {preference === "refund" && (
@@ -635,13 +676,13 @@ const RefundRequest = () => {
 
       <CustomDialog
         open={openDialog}
-        onClose={() => setOpenDialog(false)}
+        onClose={cerrarDialogo}
         title={dialogTitle}
         maxWidth="xs"
         actions={
         <CustomButton
           variant="primary"
-          onClick={() => setOpenDialog(false)}
+          onClick={cerrarDialogo}
         >
           Entendido
         </CustomButton>

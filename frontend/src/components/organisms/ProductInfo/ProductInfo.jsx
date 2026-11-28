@@ -117,6 +117,10 @@ export default function ProductInfo({
       navigate("/login");
       return;
     }
+    if (!isService && (product.stock ?? 0) <= 0) {
+      mostrarToast("Este producto no tiene stock disponible.", "error");
+      return;
+    }
     console.log("[Carrito] Agregar desde la ficha:", { tipo: isService ? "servicio" : "producto", id: product.id, cantidad: quantity });
     try {
       await addItem({ tipo: isService ? "servicio" : "producto", id: product.id }, quantity);
@@ -396,6 +400,7 @@ export default function ProductInfo({
               <CustomIconButton
                 onClick={aumentarCantidad}
                 ariaLabel="Aumentar cantidad"
+                disabled={!isService && quantity >= (product.stock ?? 0)}
               >
                 <AddIcon />
               </CustomIconButton>

@@ -507,7 +507,14 @@ public class VentasController : ControllerBase
                         cantidad = g.cantidad,
                         total = g.totalfinal,
                         imagen = g.id_productoNavigation.rutaimagen,
-                        devuelto = _context.generar1s.Any(d => d.id_venta == v.id && d.id_producto == g.id_producto)
+                        // Unidades ya solicitadas en devolución. Cuentan todas, incluso las rechazadas:
+                        // una devolución rechazada no se puede volver a pedir.
+                        cantidad_devuelta = _context.generar1s
+                            .Where(d => d.id_venta == v.id && d.id_producto == g.id_producto)
+                            .Sum(d => (int?)d.cantidad) ?? 0,
+                        devolucion_rechazada = _context.generar1s
+                            .Any(d => d.id_venta == v.id && d.id_producto == g.id_producto
+                                   && d.id_devolucionNavigation.estado == "Rechazada")
                     }).ToList(),
 
                     servicios = v.generar4s.Select(g => new

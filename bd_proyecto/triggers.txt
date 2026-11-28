@@ -1281,3 +1281,41 @@ EXECUTE FUNCTION aplicar_descuento_inactividad();
 --SELECT Id, Neto, Nota FROM Venta WHERE Id = 995002;                 -- 10000 sin descuento: la marca tiene 50 días
 --SELECT Descuentos FROM Usuario WHERE Rut = '15522831-8';            -- {}: la marca vencida se eliminó
 --ROLLBACK;
+
+
+
+
+CREATE OR REPLACE FUNCTION fn_validar_cantidad_devolucion() RETURNS TRIGGER AS $$
+DECLARE
+    v_comprada   INTEGER;
+    v_solicitada INTEGER;
+    v_disponible INTEGER;
+BEGIN
+    -- Bloquea la línea de la venta para evitar que dos solicitudes simultáneas se pasen del total
+    SELECT Cantidad INTO v_comprada
+    FROM Generar3
+    WHERE Id_Venta = NEW.Id_Venta AND Id_Producto = NEW.Id_Producto
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'El producto % no pertenece a la venta %.', NEW.Id_Producto, NEW.Id_Venta;
+    END IF;
+
+    -- Cuentan todas las solicitudes, incluso las rechazadas: una devolución rechazada no se puede repetir
+    SELECT COALESCE(SUM(Cantidad), 0) INTO v_solicitada
+    FROM Generar1
+    WHERE Id_Venta = NEW.Id_Venta AND Id_Producto = NEW.Id_Producto;
+
+    v_disponible := v_comprada - v_solicitada;
+
+    IF v_disponible <= 0 THEN
+        RAISE EXCEPTION 'Este producto ya tiene una devolución solicitada (o rechazada) y no se puede volver a pedir.';
+    END IF;
+
+    IF NEW.Cantidad > v_disponible THEN
+        RAISE EXCEPTION 'Solo puedes devolver % unidad(es) más de este producto.', v_disponible;
+    END IF;
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
