@@ -17,6 +17,7 @@ const aUsuarioTabla = (u) => {
         tipo: tipo === 'admin' ? 'administrador' : tipo,
         estado: String(u.estado ?? '').toLowerCase(),
         registro: String(u.registro).slice(0, 10), // aaaa-mm-dd
+        tieneRegistros: Boolean(u.tieneRegistros), //tiene ventas, inventario u otras publicaciones
     };
 };
 

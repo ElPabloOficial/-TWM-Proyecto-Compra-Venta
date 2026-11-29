@@ -52,8 +52,9 @@ const AdminUserTable = ({ usuarios, onVer, onEliminar }) => {
               <IconButton size="small" onClick={() => onVer(u)} title="Ver">
                 <VisibilityIcon fontSize="small" />
               </IconButton>
-              <IconButton size="small" onClick={() => onEliminar(u)} title="Eliminar">
-                <DeleteOutlineIcon fontSize="small" />
+              <IconButton size="small" onClick={() => onEliminar(u)} title={u.tieneRegistros ?
+               "Tiene registros asociados" : "Eliminar"} sx={{ color: u.tieneRegistros ? "#EC3333" : "inherit" }}>
+               <DeleteOutlineIcon fontSize="small" />
               </IconButton>
             </TableCell>
           </TableRow>

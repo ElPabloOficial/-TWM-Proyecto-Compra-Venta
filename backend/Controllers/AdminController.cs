@@ -42,7 +42,13 @@ public class AdminController : ControllerBase
                     correo = u.correos.Select(c => c.correo1).FirstOrDefault() ?? "Sin correo",
                     tipo = u.tipousuario,
                     estado = u.secioniniciada ? "Activo" : "Inactivo", // Simulación de estado
-                    registro = u.fechacreacion
+                    registro = u.fechacreacion,
+                    tieneRegistros = 
+                        _context.venta.Any(v => v.id_vendedor == u.rut || v.id_cliente == u.rut)
+                        || _context.inventarios.Any(i => i.id_usuario == u.rut)
+                        || _context.solicitar2s.Any(s => s.id_oferente == u.rut)
+                        || _context.ofrecer1s.Any(o => o.id_usuario == u.rut)
+                        || _context.ofrecer2s.Any(o => o.id_usuario == u.rut)
                 })
                 .ToListAsync();
 
