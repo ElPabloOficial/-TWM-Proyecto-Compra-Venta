@@ -70,7 +70,13 @@ const AdminUserAdministrationScreen = () => {
   };
 
   // El botón solo abre el diálogo de confirmación
-  const eliminarUsuario = (usuario) => setUsuarioAEliminar(usuario);
+  const eliminarUsuario = (usuario) => {
+    if (usuario.tieneRegistros) {
+      setErrorAccion(`No se puede eliminar a "${usuario.nombre}": tiene ventas, productos u otros registros asociados.`);
+      return;
+    }
+    setUsuarioAEliminar(usuario);
+  };
 
   const confirmarEliminar = async () => {
     const usuario = usuarioAEliminar;
