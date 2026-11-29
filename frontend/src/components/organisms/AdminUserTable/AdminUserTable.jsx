@@ -8,16 +8,19 @@ import Chip from "@mui/material/Chip";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlineOutlined";
 
+// invierte el orden en que se muestra la fecha, de anio-mes-dia a dia-mes-anio
 const formatearFecha = (fechaISO) => {
   const [anio, mes, dia] = fechaISO.split("-");
   return `${dia}/${mes}/${anio}`;
 };
 
+//Pone la primera letra en mayuscula
 const capitalizar = (texto) => texto.charAt(0).toUpperCase() + texto.slice(1);
 
+//color indicativo de la etiqueta del estado del usuario activo/inactivo
 const coloresEstado = {
-  activo: { backgroundColor: "#DFF3EA", color: "#1B8A5A" },
-  inactivo: { backgroundColor: "#e6cad1", color: "#EC3333" },
+  activo: { backgroundColor: "#1B8A5A", color: "#FFFFFF" },
+  inactivo: { backgroundColor: "#EC3333", color: "#FFFFFF" },
 };
 
 const AdminUserTable = ({ usuarios, onVer, onEliminar }) => {

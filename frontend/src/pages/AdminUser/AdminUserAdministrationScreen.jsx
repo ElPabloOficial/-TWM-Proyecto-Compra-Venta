@@ -20,6 +20,9 @@ const normalizar = (texto) =>  // texto en minusculas y sin tildes
 
 const limpiarRut = (rut) => rut.replace(/[.-]/g, ""); //rut sin puntos ni guion
 
+// deja solo letras, numeros y espacios(elimina cualquier símbolos)
+const soloLetrasNumeros = (texto) => texto.replace(/[^\p{L}\p{N} ]/gu, "");
+
 const AdminUserAdministrationScreen = () => {
   const { mostrarToast } = useToast();
   const navigate = useNavigate();
@@ -121,7 +124,7 @@ const AdminUserAdministrationScreen = () => {
       <Box sx={{ backgroundColor: "#fff", borderRadius: 1, padding: 2 }}>
         <AdminUserTools
           busqueda={busqueda}
-          onBusqueda={cambiarFiltro(setBusqueda)}
+          onBusqueda={(valor) => cambiarFiltro(setBusqueda)(soloLetrasNumeros(valor))}
           tipo={tipo}
           onTipo={cambiarFiltro(setTipo)}
           estado={estado}
