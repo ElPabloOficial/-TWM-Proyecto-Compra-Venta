@@ -24,13 +24,20 @@ const normalizarColor = (nombre) =>
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "");
 
+// Opciones de horario en formato 24 horas (00:00 a 23:30 cada 30 min)
+const HORARIOS_24H = Array.from({ length: 48 }, (_, idx) => {
+  const horas = String(Math.floor(idx / 2)).padStart(2, "0");
+  const minutos = idx % 2 === 0 ? "00" : "30";
+  return `${horas}:${minutos}`;
+});
+
 export default function ProductInfo({
   type = "product",
   product,
   quantity,
   aumentarCantidad,
   disminuirCantidad,
-  date, 
+  date,
   setDate,
   time,
   setTime,
@@ -121,9 +128,16 @@ export default function ProductInfo({
       mostrarToast("Este producto no tiene stock disponible.", "error");
       return;
     }
-    console.log("[Carrito] Agregar desde la ficha:", { tipo: isService ? "servicio" : "producto", id: product.id, cantidad: quantity });
+    console.log("[Carrito] Agregar desde la ficha:", {
+      tipo: isService ? "servicio" : "producto",
+      id: product.id,
+      cantidad: quantity,
+    });
     try {
-      await addItem({ tipo: isService ? "servicio" : "producto", id: product.id }, quantity);
+      await addItem(
+        { tipo: isService ? "servicio" : "producto", id: product.id },
+        quantity
+      );
       mostrarToast(`${product.nombre ?? "El artículo"} se agregó al carrito`);
     } catch (e) {
       mostrarToast(e.message, "error");
@@ -131,6 +145,8 @@ export default function ProductInfo({
   };
 
   const imagenUrl = urlImagen(product.imagen);
+  const opcionesHorario =
+    time && !HORARIOS_24H.includes(time) ? [time, ...HORARIOS_24H] : HORARIOS_24H;
 
   const inputSx = {
     width: "100%",
@@ -182,9 +198,7 @@ export default function ProductInfo({
             }}
           />
         ) : (
-          <Box sx={{ color: "#777", fontSize: 13 }}>
-            Imagen no disponible
-          </Box>
+          <Box sx={{ color: "#777", fontSize: 13 }}>Imagen no disponible</Box>
         )}
       </Box>
 
@@ -252,11 +266,9 @@ export default function ProductInfo({
           >
             ${product.precio.toLocaleString("es-CL")}
             {isService && (
-              <Box
-                component="span"
-                sx={{ fontSize: 13, fontWeight: "normal" }}
-              >
-                {" "}la hora
+              <Box component="span" sx={{ fontSize: 13, fontWeight: "normal" }}>
+                {" "}
+                la hora
               </Box>
             )}
           </Box>
@@ -290,78 +302,93 @@ export default function ProductInfo({
         )}
 
         {/* VARIANTES DE COLOR Y TALLA (productos agrupados del mismo vendedor) */}
-        {!isService && (product.variantes?.length ?? 0) > 1 && (() => {
-          const variantes = product.variantes;
-          const colorActual = product.caracteristicas?.color ? String(product.caracteristicas.color).trim() : "";
-          const tallaActual = product.caracteristicas?.talla != null ? String(product.caracteristicas.talla).trim() : "";
-          const colores = [...new Set(variantes.map((v) => v.color).filter(Boolean))];
-          const tallas = [...new Set(variantes.map((v) => v.talla).filter(Boolean))];
-          const cambiarA = (idVar) => {
-            if (!idVar || idVar === product.id) return;
-            if (onSelectVariant) onSelectVariant(idVar);
-            else navigate(`/producto/${idVar}`);
-          };
+        {!isService &&
+          (product.variantes?.length ?? 0) > 1 &&
+          (() => {
+            const variantes = product.variantes;
+            const colorActual = product.caracteristicas?.color
+              ? String(product.caracteristicas.color).trim()
+              : "";
+            const tallaActual =
+              product.caracteristicas?.talla != null
+                ? String(product.caracteristicas.talla).trim()
+                : "";
+            const colores = [
+              ...new Set(variantes.map((v) => v.color).filter(Boolean)),
+            ];
+            const tallas = [
+              ...new Set(variantes.map((v) => v.talla).filter(Boolean)),
+            ];
+            const cambiarA = (idVar) => {
+              if (!idVar || idVar === product.id) return;
+              if (onSelectVariant) onSelectVariant(idVar);
+              else navigate(`/producto/${idVar}`);
+            };
 
-          return (
-            <Box className="pv-group">
-              {colores.length > 0 && (
-                <Box>
-                  <Box className="pv-label">
-                    Color: <strong>{colorActual || "Seleccionar"}</strong>
+            return (
+              <Box className="pv-group">
+                {colores.length > 0 && (
+                  <Box>
+                    <Box className="pv-label">
+                      Color: <strong>{colorActual || "Seleccionar"}</strong>
+                    </Box>
+                    <Box className="pv-list">
+                      {colores.map((col) => {
+                        const activa =
+                          col.toLowerCase() === colorActual.toLowerCase();
+                        const match =
+                          variantes.find(
+                            (v) => v.color === col && v.talla === tallaActual
+                          ) || variantes.find((v) => v.color === col);
+                        return (
+                          <button
+                            key={col}
+                            type="button"
+                            title={col}
+                            aria-label={`Color ${col}`}
+                            aria-pressed={activa}
+                            data-color={normalizarColor(col)}
+                            className={`pv-color-btn${activa ? " activa" : ""}`}
+                            onClick={() => cambiarA(match?.id)}
+                          />
+                        );
+                      })}
+                    </Box>
                   </Box>
-                  <Box className="pv-list">
-                    {colores.map((col) => {
-                      const activa = col.toLowerCase() === colorActual.toLowerCase();
-                      const match =
-                        variantes.find((v) => v.color === col && v.talla === tallaActual) ||
-                        variantes.find((v) => v.color === col);
-                      return (
-                        <button
-                          key={col}
-                          type="button"
-                          title={col}
-                          aria-label={`Color ${col}`}
-                          aria-pressed={activa}
-                          data-color={normalizarColor(col)}
-                          className={`pv-color-btn${activa ? " activa" : ""}`}
-                          onClick={() => cambiarA(match?.id)}
-                        />
-                      );
-                    })}
-                  </Box>
-                </Box>
-              )}
+                )}
 
-              {tallas.length > 0 && (
-                <Box>
-                  <Box className="pv-label">
-                    Talla: <strong>{tallaActual || "Seleccionar"}</strong>
+                {tallas.length > 0 && (
+                  <Box>
+                    <Box className="pv-label">
+                      Talla: <strong>{tallaActual || "Seleccionar"}</strong>
+                    </Box>
+                    <Box className="pv-list">
+                      {tallas.map((tal) => {
+                        const activa =
+                          tal.toLowerCase() === tallaActual.toLowerCase();
+                        const match =
+                          variantes.find(
+                            (v) => v.talla === tal && v.color === colorActual
+                          ) || variantes.find((v) => v.talla === tal);
+                        const sinStock = (match?.stock ?? 0) <= 0;
+                        return (
+                          <button
+                            key={tal}
+                            type="button"
+                            aria-pressed={activa}
+                            className={`pv-talla-btn${activa ? " activa" : ""}${sinStock ? " sin-stock" : ""}`}
+                            onClick={() => cambiarA(match?.id)}
+                          >
+                            {tal}
+                          </button>
+                        );
+                      })}
+                    </Box>
                   </Box>
-                  <Box className="pv-list">
-                    {tallas.map((tal) => {
-                      const activa = tal.toLowerCase() === tallaActual.toLowerCase();
-                      const match =
-                        variantes.find((v) => v.talla === tal && v.color === colorActual) ||
-                        variantes.find((v) => v.talla === tal);
-                      const sinStock = (match?.stock ?? 0) <= 0;
-                      return (
-                        <button
-                          key={tal}
-                          type="button"
-                          aria-pressed={activa}
-                          className={`pv-talla-btn${activa ? " activa" : ""}${sinStock ? " sin-stock" : ""}`}
-                          onClick={() => cambiarA(match?.id)}
-                        >
-                          {tal}
-                        </button>
-                      );
-                    })}
-                  </Box>
-                </Box>
-              )}
-            </Box>
-          );
-        })()}
+                )}
+              </Box>
+            );
+          })()}
 
         {/* CONTROLES: DEBAJO DEL PRECIO */}
         <Box
@@ -393,9 +420,7 @@ export default function ProductInfo({
                 <RemoveIcon />
               </CustomIconButton>
 
-              <Box sx={{ minWidth: 12, textAlign: "center" }}>
-                {quantity}
-              </Box>
+              <Box sx={{ minWidth: 12, textAlign: "center" }}>{quantity}</Box>
 
               <CustomIconButton
                 onClick={aumentarCantidad}
@@ -411,9 +436,7 @@ export default function ProductInfo({
           {isService && (
             <>
               <Box sx={{ flex: 1, minWidth: 105 }}>
-                <Box sx={{ fontSize: 12, mb: 0.5 }}>
-                  Fecha
-                </Box>
+                <Box sx={{ fontSize: 12, mb: 0.5 }}>Fecha</Box>
 
                 <DateField
                   value={date}
@@ -424,18 +447,22 @@ export default function ProductInfo({
               </Box>
 
               <Box sx={{ flex: 1, minWidth: 90 }}>
-                <Box sx={{ fontSize: 12, mb: 0.5 }}>
-                  Horario
-                </Box>
+                <Box sx={{ fontSize: 12, mb: 0.5 }}>Horario</Box>
 
                 <Box
-                  component="input"
-                  type="time"
-                  value={time}
+                  component="select"
+                  value={time ?? ""}
                   onChange={(event) => setTime(event.target.value)}
                   sx={inputSx}
                   aria-label="Horario del servicio"
-                />
+                >
+                  <option value="">--:--</option>
+                  {opcionesHorario.map((hora) => (
+                    <option key={hora} value={hora}>
+                      {hora} hrs
+                    </option>
+                  ))}
+                </Box>
               </Box>
             </>
           )}
@@ -451,10 +478,7 @@ export default function ProductInfo({
             flexWrap: "wrap",
           }}
         >
-          <CustomButton
-            sx={{ flex: "1 1 130px" }}
-            onClick={agregarAlCarrito}
-          >
+          <CustomButton sx={{ flex: "1 1 130px" }} onClick={agregarAlCarrito}>
             Agregar al Carrito
           </CustomButton>
 
@@ -467,10 +491,18 @@ export default function ProductInfo({
           </CustomButton>
 
           <CustomIconButton
-            ariaLabel={enLista ? "Editar mis listas de deseos" : "Agregar a una lista de deseos"}
+            ariaLabel={
+              enLista
+                ? "Editar mis listas de deseos"
+                : "Agregar a una lista de deseos"
+            }
             onClick={abrirListasDeDeseos}
           >
-            {enLista ? <FavoriteIcon sx={{ color: "#EC3333" }} /> : <FavoriteBorderIcon />}
+            {enLista ? (
+              <FavoriteIcon sx={{ color: "#EC3333" }} />
+            ) : (
+              <FavoriteBorderIcon />
+            )}
           </CustomIconButton>
         </Box>
       </Box>

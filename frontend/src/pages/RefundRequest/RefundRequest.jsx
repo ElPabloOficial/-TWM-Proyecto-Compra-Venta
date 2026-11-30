@@ -9,6 +9,7 @@ import CustomDialog from "../../components/atoms/CustomDialog/CustomDialog";
 
 import { returnService } from "../../services/returnService";
 import { ventaService } from "../../services/saleService";
+import "../../styles/RefundRequest.css";
 
 const RefundRequest = () => {
   const [reason, setReason] = useState("");
@@ -33,7 +34,6 @@ const RefundRequest = () => {
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  // Unidades que el cliente quiere devolver ahora (hasta las que aún le quedan por devolver)
   const [cantidadElegida, setCantidadElegida] = useState(cantidadMaxima ?? 1);
 
   const reasons = [
@@ -88,7 +88,6 @@ const RefundRequest = () => {
       try {
         const compras = await ventaService.getMisCompras();
 
-        // Buscar la venta seleccionada
         const venta = compras.find(
           (item) => item.id_venta === id_venta
         );
@@ -97,7 +96,6 @@ const RefundRequest = () => {
           throw new Error("No se encontró la compra.");
         }
 
-        // Buscar el producto dentro de la venta
         const producto = venta.productos.find(
           (item) => item.id === id_producto
         );
@@ -109,13 +107,15 @@ const RefundRequest = () => {
         setProduct({
           order: venta.id_venta,
           purchaseDate: new Date(venta.fecha).toLocaleDateString("es-CL"),
+          seller: venta.vendedor,
+          customer: venta.cliente,
+          paymentMethod: venta.medio_pago,
           name: producto.nombre,
           unitPrice: producto.cantidad > 0
             ? producto.total / producto.cantidad
             : 0,
           image: producto.imagen,
         });
-
       } catch (error) {
         setError(error.message);
       } finally {
@@ -139,7 +139,6 @@ const RefundRequest = () => {
       maximumFractionDigits: 0,
     }).format(value);
 
-  // Al cerrar el aviso: si la solicitud se envió, lleva al seguimiento de devoluciones
   const cerrarDialogo = () => {
     setOpenDialog(false);
     if (solicitudEnviada) navigate("/seguimiento-devoluciones");
@@ -148,22 +147,12 @@ const RefundRequest = () => {
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    // Validar motivo
     if (!reason) {
       setDialogTitle("Solicitud incompleta");
       setDialogMessage("Selecciona un motivo para la devolución.");
       setOpenDialog(true);
       return;
     }
-
-    console.log("[Devoluciones] Solicitar devolución:", {
-      id_venta,
-      id_producto,
-      cantidad: cantidadElegida,
-      motivo: reason,
-      preferencia: preference === "refund" ? "Reembolso" : "Cambio",
-      conEvidencia: Boolean(evidence),
-    });
 
     try {
       const resultado = await returnService.crearDevolucion(
@@ -175,16 +164,13 @@ const RefundRequest = () => {
         evidence
       );
 
-      // Solicitud exitosa
       setDialogTitle("¡Solicitud enviada!");
       setSolicitudEnviada(true);
       setDialogMessage(
         resultado?.message || "Devolución solicitada correctamente."
       );
       setOpenDialog(true);
-
     } catch (error) {
-      // Error al enviar
       setDialogTitle("Error en la solicitud");
       setDialogMessage(
         error.message || "No se pudo solicitar la devolución."
@@ -194,317 +180,126 @@ const RefundRequest = () => {
   };
 
   if (loading) {
-    return <Box sx={{ padding: 4 }}>Cargando producto...</Box>;
+    return <div className="rr-form">Cargando producto...</div>;
   }
-  
+
   if (error || !product) {
-    return <Box sx={{ padding: 4 }}>{error || "No se encontró el producto."}</Box>;
+    return <div className="rr-form">{error || "No se encontró el producto."}</div>;
   }
 
   return (
-    <Box
-      sx={{
-        minHeight: "100vh",
-        display: "flex",
-        flexDirection: "column",
-        backgroundColor: "#fff",
-      }}
-    >
+    <div className="rr-page">
       <Header />
 
-      <Box
-        component="form"
-        onSubmit={handleSubmit}
-        sx={{
-          flex: 1,
-          width: "100%",
-          padding: { xs: "20px", md: "20px 44px" },
-          boxSizing: "border-box",
-        }}
-      >
-        {/* Título */}
-        <Box
-          component="h1"
-          sx={{
-            margin: 0,
-            fontSize: "22px",
-            fontWeight: 700,
-          }}
-        >
-          Solicitar devolución
-        </Box>
+      <form className="rr-form" onSubmit={handleSubmit}>
+        <h1 className="rr-title">Solicitar devolución</h1>
 
-        <Box
-          component="p"
-          sx={{
-            margin: "2px 0 12px",
-            fontSize: "11px",
-            color: "#666",
-          }}
-        >
+        <p className="rr-subtitle">
           Pedido {product.order} · Comprado el {product.purchaseDate} a{" "}
           {product.seller}
-        </Box>
+        </p>
 
-        {/* Producto */}
-        <Box
-          sx={{
-            width: "100%",
-            maxWidth: "555px",
-            border: "1px solid #e5e5e5",
-            borderRadius: "5px",
-            padding: "7px",
-            display: "flex",
-            alignItems: "center",
-            boxSizing: "border-box",
-          }}
-        >
-          <Box
-            sx={{
-              width: "56px",
-              height: "56px",
-              backgroundColor: "#ddd",
-              marginRight: "13px",
-              flexShrink: 0,
-            }}
-          />
+        <div className="rr-product-card">
+          <div className="rr-product-thumb" />
 
-          <Box>
-            <Box
-              component="h2"
-              sx={{
-                margin: "0 0 3px",
-                fontSize: "12px",
-                fontWeight: 700,
-              }}
-            >
-              {product.name}
-            </Box>
+          <div>
+            <h2 className="rr-product-title">{product.name}</h2>
 
-            <Box
-              component="p"
-              sx={{
-                margin: 0,
-                fontSize: "10px",
-                color: "#666",
-              }}
-            >
+            <p className="rr-product-meta">
               Pedido {product.order} · {product.customer} ·{" "}
               {cantidadElegida} {cantidadElegida === 1 ? "unidad" : "unidades"} ·{" "}
               {money(product.unitPrice * cantidadElegida)}
-            </Box>
-          </Box>
-        </Box>
+            </p>
+          </div>
+        </div>
 
-        {/* Cantidad a devolver */}
         {cantidadMaxima > 1 && (
-          <Box sx={{ marginTop: "16px", maxWidth: "560px" }}>
-            <Box
-              component="h3"
-              sx={{ fontSize: "12px", fontWeight: 500, margin: "0 0 8px" }}
-            >
+          <div className="rr-section">
+            <h3 className="rr-section-title">
               Unidades a devolver (máximo {cantidadMaxima})
-            </Box>
+            </h3>
 
-            <Box
-              component="select"
+            <select
+              className="rr-select"
               value={cantidadElegida}
               onChange={(e) => setCantidadElegida(Number(e.target.value))}
-              sx={{
-                padding: "6px 10px",
-                fontSize: "12px",
-                borderRadius: "6px",
-                border: "1px solid #ccc",
-              }}
             >
               {Array.from({ length: cantidadMaxima }, (_, i) => i + 1).map((n) => (
                 <option key={n} value={n}>
                   {n}
                 </option>
               ))}
-            </Box>
-          </Box>
+            </select>
+          </div>
         )}
 
-        {/* Motivo de devolución */}
-        <Box sx={{ marginTop: "16px", maxWidth: "560px" }}>
-          <Box
-            component="h3"
-            sx={{
-              fontSize: "12px",
-              fontWeight: 500,
-              margin: "0 0 8px",
-            }}
-          >
-            Motivo de la devolución
-          </Box>
+        <div className="rr-section">
+          <h3 className="rr-section-title">Motivo de la devolución</h3>
 
-          <Box sx={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+          <div className="rr-reasons">
             {reasons.map((item) => {
               const selected = reason === item;
 
               return (
-                <Box
+                <button
                   key={item}
-                  component="button"
                   type="button"
                   onClick={() => setReason(item)}
-                  sx={{
-                    padding: "6px 10px",
-                    border: "1px solid",
-                    borderColor: selected ? "#EC3333" : "#999",
-                    borderRadius: "4px",
-                    backgroundColor: selected ? "#fff0f0" : "#fff",
-                    color: selected ? "#EC3333" : "#333",
-                    fontSize: "10px",
-                    cursor: "pointer",
-                    "&:hover": {
-                      borderColor: "#EC3333",
-                    },
-                  }}
+                  className={`rr-reason-btn ${selected ? "selected" : ""}`}
                 >
                   {item}
-                </Box>
+                </button>
               );
             })}
-          </Box>
-        </Box>
+          </div>
+        </div>
 
-        {/* Preferencia */}
-        <Box sx={{ marginTop: "20px", maxWidth: "560px" }}>
-          <Box
-            component="h3"
-            sx={{
-              fontSize: "12px",
-              fontWeight: 500,
-              margin: "0 0 8px",
-            }}
-          >
-            ¿Qué prefieres?
-          </Box>
+        <div className="rr-section rr-section-preference">
+          <h3 className="rr-section-title">¿Qué prefieres?</h3>
 
-          <Box
-            sx={{
-              display: "flex",
-              gap: "16px",
-              flexWrap: "wrap",
-            }}
-          >
-            {/* Reembolso */}
-            <Box
-              component="button"
+          <div className="rr-preferences-grid">
+            <button
               type="button"
               onClick={() => setPreference("refund")}
-              sx={{
-                flex: "1 1 220px",
-                minHeight: "65px",
-                padding: "10px",
-                textAlign: "left",
-                border: "1px solid",
-                borderColor:
-                  preference === "refund" ? "#EC3333" : "#999",
-                borderRadius: "4px",
-                backgroundColor:
-                  preference === "refund" ? "#fff0f0" : "#fff",
-                cursor: "pointer",
-              }}
+              className={`rr-preference-card ${
+                preference === "refund" ? "selected" : ""
+              }`}
             >
-              <Box
-                component="strong"
-                sx={{ display: "block", fontSize: "11px" }}
-              >
+              <strong className="rr-preference-title">
                 Reembolso de dinero
-              </Box>
+              </strong>
 
-              <Box
-                component="span"
-                sx={{
-                  display: "block",
-                  marginTop: "5px",
-                  fontSize: "10px",
-                  color: "#666",
-                }}
-              >
+              <span className="rr-preference-desc">
                 Se devuelve al mismo medio de pago utilizado en la compra.
-              </Box>
-            </Box>
+              </span>
+            </button>
 
-            {/* Cambio */}
-            <Box
-              component="button"
+            <button
               type="button"
               onClick={() => setPreference("exchange")}
-              sx={{
-                flex: "1 1 220px",
-                minHeight: "65px",
-                padding: "10px",
-                textAlign: "left",
-                border: "1px solid",
-                borderColor:
-                  preference === "exchange" ? "#EC3333" : "#999",
-                borderRadius: "4px",
-                backgroundColor:
-                  preference === "exchange" ? "#fff0f0" : "#fff",
-                cursor: "pointer",
-              }}
+              className={`rr-preference-card ${
+                preference === "exchange" ? "selected" : ""
+              }`}
             >
-              <Box
-                component="strong"
-                sx={{ display: "block", fontSize: "11px" }}
-              >
+              <strong className="rr-preference-title">
                 Cambio de producto
-              </Box>
+              </strong>
 
-              <Box
-                component="span"
-                sx={{
-                  display: "block",
-                  marginTop: "5px",
-                  fontSize: "10px",
-                  color: "#666",
-                }}
-              >
+              <span className="rr-preference-desc">
                 Cambia por otro producto del mismo emprendedor.
-              </Box>
-            </Box>
-          </Box>
-        </Box>
+              </span>
+            </button>
+          </div>
+        </div>
 
-        {/* Resumen */}
-        <Box
-          sx={{
-            width: "100%",
-            maxWidth: "530px",
-            marginTop: "18px",
-            padding: "12px",
-            border: "1px solid #EC3333",
-            borderRadius: "4px",
-            backgroundColor: "#fff5f5",
-            boxSizing: "border-box",
-          }}
-        >
-          <Box
-            component="strong"
-            sx={{
-              display: "block",
-              fontSize: "11px",
-              marginBottom: "10px",
-            }}
-          >
+        <div className="rr-summary-box">
+          <strong className="rr-summary-title">
             {preference === "refund"
               ? "Resumen del reembolso"
               : "Resumen del cambio"}
-          </Box>
+          </strong>
 
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "space-between",
-              gap: "12px",
-              fontSize: "10px",
-              marginBottom: "7px",
-            }}
-          >
+          <div className="rr-summary-row">
             <span>
               {preference === "refund"
                 ? "Monto a reembolsar"
@@ -512,142 +307,60 @@ const RefundRequest = () => {
             </span>
 
             <strong>{money(product.unitPrice * cantidadElegida)}</strong>
-          </Box>
+          </div>
 
           {preference === "refund" && (
-            <Box
-              sx={{
-                display: "flex",
-                justifyContent: "space-between",
-                gap: "12px",
-                fontSize: "10px",
-              }}
-            >
+            <div className="rr-summary-row">
               <span>Medio de pago original</span>
               <strong>{product.paymentMethod}</strong>
-            </Box>
+            </div>
           )}
-        </Box>
+        </div>
 
-        {/* Detalle */}
-        <Box sx={{ marginTop: "18px", maxWidth: "530px" }}>
-          <Box
-            component="label"
-            htmlFor="return-details"
-            sx={{
-              display: "block",
-              fontSize: "11px",
-              marginBottom: "6px",
-            }}
-          >
+        <div className="rr-details-section">
+          <label htmlFor="return-details" className="rr-label">
             Detalle (opcional)
-          </Box>
+          </label>
 
-          <Box
-            component="textarea"
+          <textarea
             id="return-details"
+            className="rr-textarea"
             value={details}
             onChange={(event) => setDetails(event.target.value)}
             placeholder="Cuéntanos qué ocurrió con el producto..."
             rows={3}
-            sx={{
-              width: "100%",
-              padding: "8px",
-              border: "1px solid #999",
-              borderRadius: "4px",
-              boxSizing: "border-box",
-              fontFamily: "inherit",
-              fontSize: "11px",
-              resize: "vertical",
-              outlineColor: "#EC3333",
-            }}
           />
-        </Box>
+        </div>
 
-        {/* Evidencia */}
-        <Box sx={{ marginTop: "14px" }}>
-          <Box
-            component="label"
-            htmlFor="return-evidence"
-            sx={{
-              display: "block",
-              fontSize: "11px",
-              marginBottom: "6px",
-            }}
-          >
+        <div className="rr-evidence-section">
+          <label htmlFor="return-evidence" className="rr-label">
             Adjuntar evidencia (opcional)
-          </Box>
-          
-          <Box
-            component="input"
+          </label>
+
+          <input
             id="return-evidence"
+            className="rr-file-input"
             type="file"
             accept="image/jpeg,image/png,image/webp"
             onChange={handleImageChange}
-            sx={{
-              width: "100%",
-              maxWidth: "350px",
-              fontSize: "11px",
-              "&::file-selector-button": {
-                padding: "7px 10px",
-                marginRight: "10px",
-                border: "1px solid #999",
-                borderRadius: "4px",
-                backgroundColor: "#eee",
-                cursor: "pointer",
-              },
-            }}
           />
 
-          {/* Previsualización */}
           {previewImage && (
-            <Box sx={{ marginTop: "12px" }}>
-              <Box
-                component="p"
-                sx={{
-                  fontSize: "11px",
-                  color: "#666",
-                  marginBottom: "6px",
-                }}
-              >
-                Imagen seleccionada:
-              </Box>
-              
-              <Box
-                component="img"
+            <div className="rr-preview">
+              <p className="rr-preview-label">Imagen seleccionada:</p>
+
+              <img
                 src={previewImage}
                 alt="Evidencia de devolución"
-                sx={{
-                  width: "150px",
-                  height: "120px",
-                  objectFit: "cover",
-                  border: "1px solid #ddd",
-                  borderRadius: "5px",
-                }}
+                className="rr-preview-img"
               />
 
-              <Box
-                component="p"
-                sx={{
-                  fontSize: "10px",
-                  color: "#666",
-                }}
-              >
-                {evidence.name}
-              </Box>
-            </Box>
+              <p className="rr-preview-name">{evidence.name}</p>
+            </div>
           )}
-        </Box>
+        </div>
 
-        {/* Acciones */}
-        <Box
-          sx={{
-            display: "flex",
-            gap: "12px",
-            marginTop: "20px",
-            marginBottom: "20px",
-          }}
-        >
+        <div className="rr-actions">
           <CustomButton
             variant="secondary"
             type="button"
@@ -671,8 +384,8 @@ const RefundRequest = () => {
           >
             Enviar solicitud
           </CustomButton>
-        </Box>
-      </Box>
+        </div>
+      </form>
 
       <CustomDialog
         open={openDialog}
@@ -680,21 +393,16 @@ const RefundRequest = () => {
         title={dialogTitle}
         maxWidth="xs"
         actions={
-        <CustomButton
-          variant="primary"
-          onClick={cerrarDialogo}
-        >
-          Entendido
-        </CustomButton>
+          <CustomButton variant="primary" onClick={cerrarDialogo}>
+            Entendido
+          </CustomButton>
         }
       >
-        <Box sx={{ fontSize: "15px" }}>
-          {dialogMessage}
-        </Box>
+        <Box className="rr-dialog-text">{dialogMessage}</Box>
       </CustomDialog>
 
       <Footer />
-    </Box>
+    </div>
   );
 };
 

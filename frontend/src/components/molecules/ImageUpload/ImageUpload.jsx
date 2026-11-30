@@ -11,9 +11,21 @@ const ImageUpload = ({ value, onChange }) => {
       setPreview("");
       return;
     }
-    const url = URL.createObjectURL(value);
-    setPreview(url);
-    return () => URL.revokeObjectURL(url);
+
+    // Al editar, value llega como URL (string) desde el backend
+    if (typeof value === "string") {
+      setPreview(value);
+      return;
+    }
+
+    // Al subir una imagen nueva, value es un File/Blob
+    if (value instanceof Blob) {
+      const url = URL.createObjectURL(value);
+      setPreview(url);
+      return () => URL.revokeObjectURL(url);
+    }
+
+    setPreview("");
   }, [value]);
 
   const procesarArchivo = (archivo) => {

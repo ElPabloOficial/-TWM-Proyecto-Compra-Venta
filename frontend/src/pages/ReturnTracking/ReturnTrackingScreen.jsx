@@ -17,13 +17,14 @@ import SendOutlinedIcon from "@mui/icons-material/SendOutlined";
 import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutlined";
 import HighlightOffOutlinedIcon from "@mui/icons-material/HighlightOffOutlined";
+import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 
 import "../../styles/ReturnTracking.css";
 
 /*
- * Seguimiento de devoluciones, para el cliente: cada devolución que pidió, en qué etapa va
- * (solicitud enviada -> en revisión -> aprobada o rechazada) y su detalle.
- * Datos: GET /devoluciones/mias.
+- Seguimiento de devoluciones, para el cliente: cada devolución que pidió, en qué etapa va
+- (solicitud enviada -> en revisión -> aprobada o rechazada) y su detalle.
+- Datos: GET /devoluciones/mias.
  */
 
 const FILTROS = [
@@ -90,6 +91,16 @@ const ReturnTrackingScreen = () => {
   const [recarga, setRecarga] = useState(0);
   const [filtro, setFiltro] = useState("Todas");
 
+  // Estado para controlar qué tarjetas están desplegadas
+  const [tarjetasAbiertas, setTarjetasAbiertas] = useState({});
+
+  const toggleDesplegar = (id) => {
+    setTarjetasAbiertas((prev) => ({
+      ...prev,
+      [id]: !prev[id],
+    }));
+  };
+
   useEffect(() => {
     if (!sesion) return;
     let activo = true;
@@ -144,84 +155,112 @@ const ReturnTrackingScreen = () => {
   const tarjeta = (d) => {
     const { titulo, detalle } = titular(d);
     const claseEstado = d.estado === APROBADA ? "aprobada" : d.estado === RECHAZADA ? "rechazada" : "revision";
+    const estaAbierta = !!tarjetasAbiertas[d.id];
 
     return (
-      <li key={d.id} className="rt-tarjeta">
-        <div className="rt-cabecera">
-          <div className="rt-imagen">
-            {d.imagenProducto && <img src={d.imagenProducto} alt="" />}
-          </div>
+      <li key={d.id} className={`rt-tarjeta ${estaAbierta ? "abierta" : ""}`}>
+        <div
+          className="rt-cabecera-click"
+          onClick={() => toggleDesplegar(d.id)}
+          role="button"
+          tabIndex={0}
+          aria-expanded={estaAbierta}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              toggleDesplegar(d.id);
+            }
+          }}
+        >
+          <div className="rt-cabecera">
+            <div className="rt-imagen">
+              {d.imagenProducto && <img src={d.imagenProducto} alt="" />}
+            </div>
 
-          <div className="rt-producto">
-            <h2 className="rt-nombre">{d.producto}</h2>
-            <p className="rt-meta">
-              {d.cantidad} {d.cantidad === 1 ? "unidad" : "unidades"} · Compra #{d.idVenta} · Vendedor: {d.vendedor}
-            </p>
-            <p className="rt-meta">Devolución #{d.id}</p>
-          </div>
+            <div className="rt-producto">
+              <h2 className="rt-nombre">{d.producto}</h2>
+              <p className="rt-meta">
+                {d.cantidad} {d.cantidad === 1 ? "unidad" : "unidades"} · Compra #{d.idVenta} · Vendedor: {d.vendedor}
+              </p>
+              <p className="rt-meta">Devolución #{d.id}</p>
+            </div>
 
-          <span className={`rt-estado ${claseEstado}`}>{d.estado}</span>
+            <div className="rt-cabecera-derecha">
+              <span className={`rt-estado ${claseEstado}`}>{d.estado}</span>
+              <button
+                type="button"
+                className={`rt-boton-desplegar ${estaAbierta ? "rotado" : ""}`}
+                aria-label={estaAbierta ? "Ocultar detalle" : "Ver detalle"}
+              >
+                <KeyboardArrowDownIcon />
+              </button>
+            </div>
+          </div>
         </div>
 
-        <h3 className={`rt-titular ${claseEstado}`}>{titulo}</h3>
-        <p className="rt-detalle">{detalle}</p>
+        {estaAbierta && (
+          <div className="rt-contenido-desplegable">
+            <h3 className={`rt-titular ${claseEstado}`}>{titulo}</h3>
+            <p className="rt-detalle">{detalle}</p>
 
-        <ol className="rt-etapas" aria-label="Etapas de la devolución">
-          {etapas(d).map(({ nombre, fecha, Icono, completada, actual, rechazada }) => (
-            <li
-              key={nombre}
-              className={`rt-etapa ${completada ? "completada" : ""} ${actual ? "actual" : ""} ${rechazada ? "rechazada" : ""}`}
-              aria-current={actual ? "step" : undefined}
-            >
-              <span className="rt-etapa-circulo">
-                <Icono fontSize="small" aria-hidden="true" />
-              </span>
-              <span className="rt-etapa-nombre">{nombre}</span>
-              <span className="rt-etapa-fecha">{fecha ?? "\u00a0"}</span>
-            </li>
-          ))}
-        </ol>
+            <ol className="rt-etapas" aria-label="Etapas de la devolución">
+              {etapas(d).map(({ nombre, fecha, Icono, completada, actual, rechazada }) => (
+                <li
+                  key={nombre}
+                  className={`rt-etapa ${completada ? "completada" : ""} ${actual ? "actual" : ""} ${rechazada ? "rechazada" : ""}`}
+                  aria-current={actual ? "step" : undefined}
+                >
+                  <span className="rt-etapa-circulo">
+                    <Icono fontSize="small" aria-hidden="true" />
+                  </span>
+                  <span className="rt-etapa-nombre">{nombre}</span>
+                  <span className="rt-etapa-fecha">{fecha ?? "\u00a0"}</span>
+                </li>
+              ))}
+            </ol>
 
-        <dl className="rt-datos">
-          <div>
-            <dt>Tipo</dt>
-            <dd>{d.tipo}</dd>
-          </div>
-          <div>
-            <dt>Solicitada el</dt>
-            <dd>{fechaLarga(d.fechaSolicitud)}</dd>
-          </div>
-          {d.fechaResolucion && (
-            <div>
-              <dt>Resuelta el</dt>
-              <dd>{fechaLarga(d.fechaResolucion)}</dd>
+            <dl className="rt-datos">
+              <div>
+                <dt>Tipo</dt>
+                <dd>{d.tipo}</dd>
+              </div>
+              <div>
+                <dt>Solicitada el</dt>
+                <dd>{fechaLarga(d.fechaSolicitud)}</dd>
+              </div>
+              {d.fechaResolucion && (
+                <div>
+                  <dt>Resuelta el</dt>
+                  <dd>{fechaLarga(d.fechaResolucion)}</dd>
+                </div>
+              )}
+              {d.estado === APROBADA && d.tipo !== "Cambio" && d.montoReintegrado > 0 && (
+                <div>
+                  <dt>Monto a reintegrar</dt>
+                  <dd>{formatoCLP(d.montoReintegrado)}</dd>
+                </div>
+              )}
+              <div className="rt-dato-ancho">
+                <dt>Motivo</dt>
+                <dd>{d.motivo}</dd>
+              </div>
+            </dl>
+
+            <div className="rt-acciones">
+              {d.imagenEvidencia && (
+                <a className="rt-enlace" href={d.imagenEvidencia} target="_blank" rel="noreferrer">
+                  Ver la foto que adjuntaste
+                </a>
+              )}
+              <button type="button" className="rt-enlace" onClick={() => navigate(`/seguimiento/${d.idVenta}`)}>
+                Ver el pedido
+              </button>
+              <button type="button" className="rt-enlace" onClick={() => navigate("/mensajes/cliente")}>
+                Escribir al vendedor
+              </button>
             </div>
-          )}
-          {d.estado === APROBADA && d.tipo !== "Cambio" && d.montoReintegrado > 0 && (
-            <div>
-              <dt>Monto a reintegrar</dt>
-              <dd>{formatoCLP(d.montoReintegrado)}</dd>
-            </div>
-          )}
-          <div className="rt-dato-ancho">
-            <dt>Motivo</dt>
-            <dd>{d.motivo}</dd>
           </div>
-        </dl>
-
-        <div className="rt-acciones">
-          {d.imagenEvidencia && (
-            <a className="rt-enlace" href={d.imagenEvidencia} target="_blank" rel="noreferrer">
-              Ver la foto que adjuntaste
-            </a>
-          )}
-          <button type="button" className="rt-enlace" onClick={() => navigate(`/seguimiento/${d.idVenta}`)}>
-            Ver el pedido
-          </button>
-          <button type="button" className="rt-enlace" onClick={() => navigate("/mensajes/cliente")}>
-            Escribir al vendedor
-          </button>
-        </div>
+        )}
       </li>
     );
   };

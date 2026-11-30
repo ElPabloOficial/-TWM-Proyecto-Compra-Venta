@@ -1,10 +1,10 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ventaService } from "../../services/saleService";
-import { reviewService } from "../../services/reviewService"
+import { reviewService } from "../../services/reviewService";
 import { adaptarBoleta, descargarBoletaPdf } from "../../services/receiptPdf";
+import { urlImagen } from "../../services/cartService";
 
-import { useState } from "react";
 import { Box, Typography, Alert } from "@mui/material";
 
 import Header from "../../components/organisms/Header/Header";
@@ -21,10 +21,8 @@ import ReplayOutlinedIcon from "@mui/icons-material/ReplayOutlined";
 import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
 import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
-import { urlImagen } from "../../services/cartService";
 
 const PurchaseHistory = () => {
-  
   const [expandedPurchase, setExpandedPurchase] = useState(null);
   const [purchases, setPurchases] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -46,11 +44,11 @@ const PurchaseHistory = () => {
 
   useEffect(() => {
     if (!reviewSuccess) return;
-    
+
     const temporizador = setTimeout(() => {
       setReviewSuccess("");
     }, 4000);
-  
+
     return () => clearTimeout(temporizador);
   }, [reviewSuccess]);
 
@@ -62,38 +60,39 @@ const PurchaseHistory = () => {
 
         const respuesta = await ventaService.getMisCompras();
         respuesta.forEach((venta) => {
-    console.log("Venta:", venta.id_venta);
-    console.log("Total recibido:", venta.total_venta);
-    console.log("Productos:", venta.productos);
-        
+          console.log("Venta:", venta.id_venta);
+          console.log("Total recibido:", venta.total_venta);
+          console.log("Productos:", venta.productos);
         });
 
-    const comprasFormateadas = respuesta.map((venta) => ({
-      id: venta.id_venta,
-      date: new Date(venta.fecha).toLocaleDateString("es-CL"),
-      status: venta.estado,
-      total: venta.total,
-      products: (venta.productos ?? []).map((producto) => ({
-        id: producto.id,
-        name: producto.nombre,
-        quantity: producto.cantidad,
-        price: producto.total,
-        image: urlImagen(producto.imagen),
-        cantidadDevuelta: producto.cantidad_devuelta ?? 0,
-        devolucionRechazada: Boolean(producto.devolucion_rechazada),
-        disponibleDevolver: Math.max(producto.cantidad - (producto.cantidad_devuelta ?? 0), 0),
-        type: "producto",
-      })),
-    
-      services: (venta.servicios ?? []).map((servicio) => ({
-        id: servicio.id,
-        name: servicio.nombre,
-        quantity: servicio.cantidad,
-        price: servicio.total,
-        image: urlImagen(servicio.imagen),
-        type: "servicio",
-      })),
-    }));
+        const comprasFormateadas = respuesta.map((venta) => ({
+          id: venta.id_venta,
+          date: new Date(venta.fecha).toLocaleDateString("es-CL"),
+          status: venta.estado,
+          total: venta.total,
+          products: (venta.productos ?? []).map((producto) => ({
+            id: producto.id,
+            name: producto.nombre,
+            quantity: producto.cantidad,
+            price: producto.total,
+            image: urlImagen(producto.imagen),
+            cantidadDevuelta: producto.cantidad_devuelta ?? 0,
+            devolucionRechazada: Boolean(producto.devolucion_rechazada),
+            disponibleDevolver: Math.max(
+              producto.cantidad - (producto.cantidad_devuelta ?? 0),
+              0
+            ),
+            type: "producto",
+          })),
+          services: (venta.servicios ?? []).map((servicio) => ({
+            id: servicio.id,
+            name: servicio.nombre,
+            quantity: servicio.cantidad,
+            price: servicio.total,
+            image: urlImagen(servicio.imagen),
+            type: "servicio",
+          })),
+        }));
 
         setPurchases(comprasFormateadas);
 
@@ -117,7 +116,6 @@ const PurchaseHistory = () => {
 
   const formatPrice = (price) => {
     const valor = Number(price ?? 0);
-    
     return `$ ${valor.toLocaleString("es-CL")}`;
   };
 
@@ -181,6 +179,7 @@ const PurchaseHistory = () => {
     setReviewItem(null);
     setReviewRating(5);
     setReviewComment("");
+    setReviewError("");
   };
 
   const handleSubmitReview = async () => {
@@ -203,12 +202,10 @@ const PurchaseHistory = () => {
         reviewComment.trim()
       );
 
-    console.log("Reseña creada:", respuesta);
+      console.log("Reseña creada:", respuesta);
 
       setReviewSuccess("¡Tu reseña se publicó correctamente!");
-
       handleCloseReview();
-
     } catch (error) {
       console.error("Error al publicar reseña:", error);
       setReviewError(error.message);
@@ -226,83 +223,74 @@ const PurchaseHistory = () => {
         backgroundColor: "#F8F9FA",
       }}
     >
+      <CustomDialog
+        open={reviewOpen}
+        onClose={handleCloseReview}
+        title="Escribir reseña"
+        maxWidth="sm"
+        fullWidth
+        actions={
+          <CustomButton
+            variant="primary"
+            onClick={handleSubmitReview}
+            disabled={reviewLoading}
+          >
+            {reviewLoading ? "Publicando..." : "Publicar reseña"}
+          </CustomButton>
+        }
+      >
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+          <Typography>
+            {reviewItem?.tipo === "producto"
+              ? "Reseña del producto"
+              : "Reseña del servicio"}
+          </Typography>
 
-    <CustomDialog
-      open={reviewOpen}
-      onClose={handleCloseReview}
-      title="Escribir reseña"
-      maxWidth="sm"
-      fullWidth
-      actions={
-        <CustomButton
-          variant="primary"
-          onClick={handleSubmitReview}
-          disabled={reviewLoading}
-        >
-          {reviewLoading ? "Publicando..." : "Publicar reseña"}
-        </CustomButton>
-      }
-    >
-      <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-        <Typography>
-          {reviewItem?.tipo === "producto"
-            ? "Reseña del producto"
-            : "Reseña del servicio"}
-        </Typography>
-          
-        <Typography>
-          ID: {reviewItem?.id}
-        </Typography>
-          
-        <Typography sx={{ fontWeight: 600 }}>
-          Calificación
-        </Typography>
-          
-        <Box sx={{ display: "flex", gap: 1 }}>
-          {[1, 2, 3, 4, 5].map((estrella) => (
-            <CustomIconButton
-              key={estrella}
-              ariaLabel={`Calificar con ${estrella} estrellas`}
-              onClick={() => setReviewRating(estrella)}
-            >
-              <StarBorderOutlinedIcon
-                sx={{
-                  color:
-                    estrella <= reviewRating
-                      ? "#F59E0B"
-                      : "#94A3B8",
-                }}
-              />
-            </CustomIconButton>
-          ))}
+          <Typography>ID: {reviewItem?.id}</Typography>
+
+          <Typography sx={{ fontWeight: 600 }}>Calificación</Typography>
+
+          <Box sx={{ display: "flex", gap: 1 }}>
+            {[1, 2, 3, 4, 5].map((estrella) => (
+              <CustomIconButton
+                key={estrella}
+                ariaLabel={`Calificar con ${estrella} estrellas`}
+                onClick={() => setReviewRating(estrella)}
+              >
+                <StarBorderOutlinedIcon
+                  sx={{
+                    color: estrella <= reviewRating ? "#F59E0B" : "#94A3B8",
+                  }}
+                />
+              </CustomIconButton>
+            ))}
+          </Box>
+
+          <Box
+            component="textarea"
+            value={reviewComment}
+            onChange={(e) => setReviewComment(e.target.value)}
+            placeholder="Escribe tu comentario..."
+            rows={4}
+            sx={{
+              width: "100%",
+              resize: "vertical",
+              padding: 1.5,
+              border: "1px solid #CBD5E1",
+              borderRadius: "6px",
+              fontFamily: "inherit",
+              fontSize: "14px",
+              boxSizing: "border-box",
+            }}
+          />
         </Box>
-        
-        <Box
-          component="textarea"
-          value={reviewComment}
-          onChange={(e) => setReviewComment(e.target.value)}
-          placeholder="Escribe tu comentario..."
-          rows={4}
-          sx={{
-            width: "100%",
-            resize: "vertical",
-            padding: 1.5,
-            border: "1px solid #CBD5E1",
-            borderRadius: "6px",
-            fontFamily: "inherit",
-            fontSize: "14px",
-            boxSizing: "border-box",
-          }}
-        />
-      </Box>
 
-      {reviewError && (
-        <Alert severity="error" sx={{ mt: 2 }}>
-          {reviewError}
-        </Alert>
-      )}
-
-    </CustomDialog>
+        {reviewError && (
+          <Alert severity="error" sx={{ mt: 2 }}>
+            {reviewError}
+          </Alert>
+        )}
+      </CustomDialog>
 
       <Header />
 
@@ -339,7 +327,7 @@ const PurchaseHistory = () => {
             Revisa tus compras anteriores y gestiona tus pedidos.
           </Typography>
         </Box>
-        
+
         {reviewSuccess && (
           <Alert severity="success" sx={{ mt: 2, mb: 2 }}>
             {reviewSuccess}
@@ -347,7 +335,11 @@ const PurchaseHistory = () => {
         )}
 
         {receiptError && (
-          <Alert severity="error" sx={{ mt: 2, mb: 2 }} onClose={() => setReceiptError("")}>
+          <Alert
+            severity="error"
+            sx={{ mt: 2, mb: 2 }}
+            onClose={() => setReceiptError("")}
+          >
             {receiptError}
           </Alert>
         )}
@@ -385,534 +377,564 @@ const PurchaseHistory = () => {
             </Typography>
           ) : (
             purchases.map((purchase) => {
-            const isExpanded = expandedPurchase === purchase.id;
-            // Una compra anulada o cancelada no tiene boleta
-            const hasReceipt = !/anulad|cancelad/i.test(String(purchase.status));
-            const isDownloading = receiptLoadingId === purchase.id;
+              const isExpanded = expandedPurchase === purchase.id;
+              // Una compra anulada o cancelada no tiene boleta
+              const hasReceipt = !/anulad|cancelad/i.test(
+                String(purchase.status)
+              );
+              const isDownloading = receiptLoadingId === purchase.id;
 
-            return (
-              <Box
-                key={purchase.id}
-                sx={{
-                  backgroundColor: "#FFF",
-                  border: "1px solid #D9E2EC",
-                  borderRadius: "8px",
-                  overflow: "hidden",
-                }}
-              >
-                {/* CABECERA DE COMPRA */}
+              return (
                 <Box
-                  onClick={() => togglePurchase(purchase.id)}
+                  key={purchase.id}
                   sx={{
-                    px: { xs: 2, md: 3 },
-                    py: 2,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: 2,
-                    cursor: "pointer",
-                    "&:hover": {
-                      backgroundColor: "#F8FAFC",
-                    },
+                    backgroundColor: "#FFF",
+                    border: "1px solid #D9E2EC",
+                    borderRadius: "8px",
+                    overflow: "hidden",
                   }}
                 >
+                  {/* CABECERA DE COMPRA */}
                   <Box
+                    onClick={() => togglePurchase(purchase.id)}
                     sx={{
+                      px: { xs: 2, md: 3 },
+                      py: 2,
                       display: "flex",
                       alignItems: "center",
+                      justifyContent: "space-between",
                       gap: 2,
+                      cursor: "pointer",
+                      "&:hover": {
+                        backgroundColor: "#F8FAFC",
+                      },
                     }}
                   >
                     <Box
                       sx={{
-                        width: 48,
-                        height: 48,
-                        borderRadius: "50%",
-                        backgroundColor: "#F3F4F6",
                         display: "flex",
                         alignItems: "center",
-                        justifyContent: "center",
-                      }}
-                    >
-                      <ShoppingBagOutlinedIcon
-                        sx={{
-                          color: "#1F2937",
-                        }}
-                      />
-                    </Box>
-
-                    <Box>
-                      <Typography
-                        sx={{
-                          fontWeight: 700,
-                          fontSize: "17px",
-                          color: "#1F2937",
-                        }}
-                      >
-                        Pedido #{purchase.id}
-                      </Typography>
-
-                      <Typography
-                        sx={{
-                          fontSize: "14px",
-                          color: "#6B7280",
-                        }}
-                      >
-                        {purchase.date} &nbsp;•&nbsp; {purchase.status}
-                      </Typography>
-                    </Box>
-                  </Box>
-
-                  <Box
-                    sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 2,
-                    }}
-                  >
-                    <Box sx={{ textAlign: "right" }}>
-                      <Typography
-                        sx={{
-                          fontSize: "13px",
-                          color: "#6B7280",
-                        }}
-                      >
-                        Total de la compra
-                      </Typography>
-
-                      <Typography
-                        sx={{
-                          fontWeight: 700,
-                          fontSize: "17px",
-                          color: "#1F2937",
-                        }}
-                      >
-                        {formatPrice(purchase.total)}
-                      </Typography>
-                    </Box>
-
-                    {hasReceipt && (
-                      <CustomIconButton
-                        ariaLabel="Descargar boleta"
-                        title="Descargar boleta (PDF)"
-                        disabled={isDownloading}
-                        onClick={() => handleDownloadReceipt(purchase.id)}
-                      >
-                        <FileDownloadOutlinedIcon />
-                      </CustomIconButton>
-                    )}
-
-                    <CustomIconButton
-                      ariaLabel={isExpanded ? "Contraer compra" : "Expandir compra"}
-                      onClick={() => togglePurchase(purchase.id)}
-                    >
-                      {isExpanded ? (
-                        <KeyboardArrowUpIcon />
-                      ) : (
-                        <KeyboardArrowDownIcon />
-                      )}
-                    </CustomIconButton>
-                  </Box>
-                </Box>
-
-                {/* PRODUCTOS */}
-                {isExpanded && (
-                  <Box
-                    sx={{
-                      borderTop: "1px solid #E5E7EB",
-                      p: { xs: 2, md: 3 },
-                    }}
-                  >
-                    <Typography
-                      sx={{
-                        fontWeight: 700,
-                        color: "#1F2937",
-                        mb: 2,
-                      }}
-                    >
-                      Productos de la compra ({purchase.products.length})
-                    </Typography>
-
-                    <Box
-                      sx={{
-                        border: "1px solid #E5E7EB",
-                        borderRadius: "8px",
-                        overflow: "hidden",
-                      }}
-                    >
-                      {purchase.products.map((product, index) => (
-                        <Box
-                          key={product.id}
-                          role="link"
-                          tabIndex={0}
-                          aria-label={`Ver ficha de ${product.name}`}
-                          onClick={() => handleViewDetail(product)}
-                          onKeyDown={(e) => handleDetailKeyDown(e, product)}
-                          sx={{
-                            cursor: "pointer",
-                            "&:hover": { backgroundColor: "#F8FAFC" },
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 2,
-                            p: 2,
-                            borderBottom:
-                              index !== purchase.products.length - 1
-                                ? "1px solid #E5E7EB"
-                                : "none",
-                            flexWrap: { xs: "wrap", md: "nowrap" },
-                          }}
-                        >
-                          {/* IMAGEN */}
-                          <Box
-                            sx={{
-                              width: 80,
-                              height: 80,
-                              backgroundColor: "#F3F4F6",
-                              borderRadius: "8px",
-                              overflow: "hidden",
-                              flexShrink: 0,
-                            }}
-                          >
-                            <Box
-                              component="img"
-                              src={product.image}
-                              alt={product.name}
-                              sx={{
-                                width: "100%",
-                                height: "100%",
-                                objectFit: "cover",
-                              }}
-                            />
-                          </Box>
-
-                          {/* INFORMACIÓN */}
-                          <Box
-                            sx={{
-                              flex: 1,
-                              minWidth: "200px",
-                            }}
-                          >
-                            <Typography
-                              sx={{
-                                color: "#64748B",
-                                fontSize: "13px",
-                                mb: 0.3,
-                              }}
-                            >
-                              ID: {product.id}
-                            </Typography>
-
-                            <Typography
-                              sx={{
-                                fontWeight: 700,
-                                color: "#1F2937",
-                                fontSize: "16px",
-                              }}
-                            >
-                              {product.name}
-                            </Typography>
-
-                            <Typography
-                              sx={{
-                                color: "#64748B",
-                                fontSize: "14px",
-                              }}
-                            >
-                              Cantidad: {product.quantity}
-                            </Typography>
-
-                            <Typography
-                              sx={{
-                                color: "#64748B",
-                                fontSize: "14px",
-                              }}
-                            >
-                              Precio: {formatPrice(product.price)}
-                            </Typography>
-                          </Box>
-
-                          {/* ACCIONES INDIVIDUALES */}
-                          <Box
-                            onClick={(e) => e.stopPropagation()}
-                            onKeyDown={(e) => e.stopPropagation()}
-                            sx={{
-                              cursor: "default",
-                              display: "flex",
-                              gap: 1.5,
-                              alignItems: "center",
-                              flexWrap: "wrap",
-                              justifyContent: "flex-end",
-                            }}
-                          >
-                            <CustomButton
-                              variant="secondary"
-                              startIcon={<StarBorderOutlinedIcon />}
-                              onClick={() => handleReview(product.id, "producto")}
-                            >
-                              Escribir reseña
-                            </CustomButton>
-
-                            <CustomButton
-                              variant="tertiary"
-                              startIcon={<ReplayOutlinedIcon />}
-                              disabled={product.disponibleDevolver <= 0}
-                              onClick={() => handleReturn(purchase.id, product.id, product.disponibleDevolver)}
-                            >
-                              {product.disponibleDevolver <= 0
-                                ? product.devolucionRechazada
-                                  ? "Devolución rechazada"
-                                  : "Devolución solicitada"
-                                : product.cantidadDevuelta > 0
-                                  ? `Devolver producto (quedan ${product.disponibleDevolver})`
-                                  : "Devolver producto"}
-                            </CustomButton>
-                          </Box>
-                        </Box>
-                      ))}
-                    </Box>
-
-                    {/* SERVICIOS */}
-                    {purchase.services.length > 0 && (
-                      <Box sx={{ mt: 3 }}>
-                        <Typography
-                          sx={{
-                            fontWeight: 700,
-                            color: "#1F2937",
-                            mb: 2,
-                          }}
-                        >
-                          Servicios de la compra ({purchase.services.length})
-                        </Typography>
-                        
-                        <Box
-                          sx={{
-                            border: "1px solid #E5E7EB",
-                            borderRadius: "8px",
-                            overflow: "hidden",
-                          }}
-                        >
-                          {purchase.services.map((service, index) => (
-                            <Box
-                              key={service.id}
-                              role="link"
-                              tabIndex={0}
-                              aria-label={`Ver ficha de ${service.name}`}
-                              onClick={() => handleViewDetail(service)}
-                              onKeyDown={(e) => handleDetailKeyDown(e, service)}
-                              sx={{
-                                cursor: "pointer",
-                                "&:hover": { backgroundColor: "#F8FAFC" },
-                                display: "flex",
-                                alignItems: "center",
-                                gap: 2,
-                                p: 2,
-                                borderBottom:
-                                  index !== purchase.services.length - 1
-                                    ? "1px solid #E5E7EB"
-                                    : "none",
-                                flexWrap: { xs: "wrap", md: "nowrap" },
-                              }}
-                            >
-                              {/* IMAGEN */}
-                              <Box
-                                sx={{
-                                  width: 80,
-                                  height: 80,
-                                  backgroundColor: "#F3F4F6",
-                                  borderRadius: "8px",
-                                  overflow: "hidden",
-                                  flexShrink: 0,
-                                }}
-                              >
-                                {service.image && (
-                                  <Box
-                                    component="img"
-                                    src={service.image}
-                                    alt={service.name}
-                                    sx={{
-                                      width: "100%",
-                                      height: "100%",
-                                      objectFit: "cover",
-                                    }}
-                                  />
-                                )}
-                              </Box>
-                              
-                              {/* INFORMACIÓN */}
-                              <Box
-                                sx={{
-                                  flex: 1,
-                                  minWidth: "200px",
-                                }}
-                              >
-                                <Typography
-                                  sx={{
-                                    color: "#64748B",
-                                    fontSize: "13px",
-                                    mb: 0.3,
-                                  }}
-                                >
-                                  ID: {service.id}
-                                </Typography>
-                                
-                                <Typography
-                                  sx={{
-                                    fontWeight: 700,
-                                    color: "#1F2937",
-                                    fontSize: "16px",
-                                  }}
-                                >
-                                  {service.name}
-                                </Typography>
-                                
-                                <Typography
-                                  sx={{
-                                    color: "#64748B",
-                                    fontSize: "14px",
-                                  }}
-                                >
-                                  Cantidad: {service.quantity}
-                                </Typography>
-                                
-                                <Typography
-                                  sx={{
-                                    color: "#64748B",
-                                    fontSize: "14px",
-                                  }}
-                                >
-                                  Precio: {formatPrice(service.price)}
-                                </Typography>
-                              </Box>
-                                
-                              {/* ACCIONES */}
-                              <Box
-                                onClick={(e) => e.stopPropagation()}
-                                onKeyDown={(e) => e.stopPropagation()}
-                                sx={{
-                                  cursor: "default",
-                                  display: "flex",
-                                  gap: 1.5,
-                                  alignItems: "center",
-                                  flexWrap: "wrap",
-                                  justifyContent: "flex-end",
-                                }}
-                              >
-                                <CustomButton
-                                  variant="secondary"
-                                  startIcon={<StarBorderOutlinedIcon />}
-                                  onClick={() => handleReview(service.id, "servicio")}
-                                >
-                                  Escribir reseña
-                                </CustomButton>
-                              </Box>
-                            </Box>
-                          ))}
-                        </Box>
-                      </Box>
-                    )}
-
-                    {/* BOLETA */}
-                    {hasReceipt && (
-                      <Box
-                        sx={{
-                          mt: 2,
-                          display: "flex",
-                          gap: 1.5,
-                          flexWrap: "wrap",
-                          justifyContent: "flex-end",
-                        }}
-                      >
-                        {purchase.products.length > 0 && (
-                          <CustomButton
-                            variant="secondary"
-                            startIcon={<LocalShippingOutlinedIcon />}
-                            onClick={() => navigate(`/seguimiento/${purchase.id}`)}
-                          >
-                            Seguir envío
-                          </CustomButton>
-                        )}
-
-                        <CustomButton
-                          variant="secondary"
-                          startIcon={<ReceiptLongOutlinedIcon />}
-                          onClick={() => navigate(`/boleta/${purchase.id}`)}
-                        >
-                          Ver boleta
-                        </CustomButton>
-
-                        <CustomButton
-                          variant="primary"
-                          startIcon={<FileDownloadOutlinedIcon />}
-                          disabled={isDownloading}
-                          onClick={() => handleDownloadReceipt(purchase.id)}
-                        >
-                          {isDownloading ? "Generando..." : "Descargar boleta"}
-                        </CustomButton>
-                      </Box>
-                    )}
-
-                    {/* TOTAL */}
-                    <Box
-                      sx={{
-                        mt: 2,
-                        pt: 2,
-                        borderTop: "1px solid #E5E7EB",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
+                        gap: 2,
                       }}
                     >
                       <Box
                         sx={{
+                          width: 48,
+                          height: 48,
+                          borderRadius: "50%",
+                          backgroundColor: "#F3F4F6",
                           display: "flex",
                           alignItems: "center",
-                          gap: 1,
+                          justifyContent: "center",
                         }}
                       >
                         <ShoppingBagOutlinedIcon
                           sx={{
-                            color: "#475569",
+                            color: "#1F2937",
                           }}
                         />
-
-                        <Box>
-                          <Typography
-                            sx={{
-                              fontSize: "14px",
-                              color: "#64748B",
-                            }}
-                          >
-                            Total de la compra
-                          </Typography>
-
-                          <Typography
-                            sx={{
-                              fontSize: "13px",
-                              color: "#64748B",
-                            }}
-                          >
-                            {purchase.products.length + purchase.services.length} artículo
-                            {purchase.products.length + purchase.services.length !== 1 ? "s" : ""}
-                          </Typography>
-                        </Box>
                       </Box>
 
+                      <Box>
+                        <Typography
+                          sx={{
+                            fontWeight: 700,
+                            fontSize: "17px",
+                            color: "#1F2937",
+                          }}
+                        >
+                          Pedido #{purchase.id}
+                        </Typography>
+
+                        <Typography
+                          sx={{
+                            fontSize: "14px",
+                            color: "#6B7280",
+                          }}
+                        >
+                          {purchase.date} &nbsp;•&nbsp; {purchase.status}
+                        </Typography>
+                      </Box>
+                    </Box>
+
+                    <Box
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 2,
+                      }}
+                    >
+                      <Box sx={{ textAlign: "right" }}>
+                        <Typography
+                          sx={{
+                            fontSize: "13px",
+                            color: "#6B7280",
+                          }}
+                        >
+                          Total de la compra
+                        </Typography>
+
+                        <Typography
+                          sx={{
+                            fontWeight: 700,
+                            fontSize: "17px",
+                            color: "#1F2937",
+                          }}
+                        >
+                          {formatPrice(purchase.total)}
+                        </Typography>
+                      </Box>
+
+                      {hasReceipt && (
+                        <CustomIconButton
+                          ariaLabel="Descargar boleta"
+                          title="Descargar boleta (PDF)"
+                          disabled={isDownloading}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDownloadReceipt(purchase.id);
+                          }}
+                        >
+                          <FileDownloadOutlinedIcon />
+                        </CustomIconButton>
+                      )}
+
+                      <CustomIconButton
+                        ariaLabel={
+                          isExpanded ? "Contraer compra" : "Expandir compra"
+                        }
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          togglePurchase(purchase.id);
+                        }}
+                      >
+                        {isExpanded ? (
+                          <KeyboardArrowUpIcon />
+                        ) : (
+                          <KeyboardArrowDownIcon />
+                        )}
+                      </CustomIconButton>
+                    </Box>
+                  </Box>
+
+                  {/* PRODUCTOS */}
+                  {isExpanded && (
+                    <Box
+                      sx={{
+                        borderTop: "1px solid #E5E7EB",
+                        p: { xs: 2, md: 3 },
+                      }}
+                    >
                       <Typography
                         sx={{
                           fontWeight: 700,
-                          fontSize: "18px",
                           color: "#1F2937",
+                          mb: 2,
                         }}
                       >
-                        {formatPrice(purchase.total)}
+                        Productos de la compra ({purchase.products.length})
                       </Typography>
+
+                      <Box
+                        sx={{
+                          border: "1px solid #E5E7EB",
+                          borderRadius: "8px",
+                          overflow: "hidden",
+                        }}
+                      >
+                        {purchase.products.map((product, index) => (
+                          <Box
+                            key={`${product.id}-${index}`}
+                            role="link"
+                            tabIndex={0}
+                            aria-label={`Ver ficha de ${product.name}`}
+                            onClick={() => handleViewDetail(product)}
+                            onKeyDown={(e) => handleDetailKeyDown(e, product)}
+                            sx={{
+                              cursor: "pointer",
+                              "&:hover": { backgroundColor: "#F8FAFC" },
+                              display: "flex",
+                              alignItems: "center",
+                              gap: 2,
+                              p: 2,
+                              borderBottom:
+                                index !== purchase.products.length - 1
+                                  ? "1px solid #E5E7EB"
+                                  : "none",
+                              flexWrap: { xs: "wrap", md: "nowrap" },
+                            }}
+                          >
+                            {/* IMAGEN */}
+                            <Box
+                              sx={{
+                                width: 80,
+                                height: 80,
+                                backgroundColor: "#F3F4F6",
+                                borderRadius: "8px",
+                                overflow: "hidden",
+                                flexShrink: 0,
+                              }}
+                            >
+                              <Box
+                                component="img"
+                                src={product.image}
+                                alt={product.name}
+                                sx={{
+                                  width: "100%",
+                                  height: "100%",
+                                  objectFit: "cover",
+                                }}
+                              />
+                            </Box>
+
+                            {/* INFORMACIÓN */}
+                            <Box
+                              sx={{
+                                flex: 1,
+                                minWidth: "200px",
+                              }}
+                            >
+                              <Typography
+                                sx={{
+                                  color: "#64748B",
+                                  fontSize: "13px",
+                                  mb: 0.3,
+                                }}
+                              >
+                                ID: {product.id}
+                              </Typography>
+
+                              <Typography
+                                sx={{
+                                  fontWeight: 700,
+                                  color: "#1F2937",
+                                  fontSize: "16px",
+                                }}
+                              >
+                                {product.name}
+                              </Typography>
+
+                              <Typography
+                                sx={{
+                                  color: "#64748B",
+                                  fontSize: "14px",
+                                }}
+                              >
+                                Cantidad: {product.quantity}
+                              </Typography>
+
+                              <Typography
+                                sx={{
+                                  color: "#64748B",
+                                  fontSize: "14px",
+                                }}
+                              >
+                                Precio: {formatPrice(product.price)}
+                              </Typography>
+                            </Box>
+
+                            {/* ACCIONES INDIVIDUALES */}
+                            <Box
+                              onClick={(e) => e.stopPropagation()}
+                              onKeyDown={(e) => e.stopPropagation()}
+                              sx={{
+                                cursor: "default",
+                                display: "flex",
+                                gap: 1.5,
+                                alignItems: "center",
+                                flexWrap: "wrap",
+                                justifyContent: "flex-end",
+                              }}
+                            >
+                              <CustomButton
+                                variant="secondary"
+                                startIcon={<StarBorderOutlinedIcon />}
+                                onClick={() =>
+                                  handleReview(product.id, "producto")
+                                }
+                              >
+                                Escribir reseña
+                              </CustomButton>
+
+                              <CustomButton
+                                variant="tertiary"
+                                startIcon={<ReplayOutlinedIcon />}
+                                disabled={product.disponibleDevolver <= 0}
+                                onClick={() =>
+                                  handleReturn(
+                                    purchase.id,
+                                    product.id,
+                                    product.disponibleDevolver
+                                  )
+                                }
+                              >
+                                {product.disponibleDevolver <= 0
+                                  ? product.devolucionRechazada
+                                    ? "Devolución rechazada"
+                                    : "Devolución solicitada"
+                                  : product.cantidadDevuelta > 0
+                                    ? `Devolver producto (quedan ${product.disponibleDevolver})`
+                                    : "Devolver producto"}
+                              </CustomButton>
+                            </Box>
+                          </Box>
+                        ))}
+                      </Box>
+
+                      {/* SERVICIOS */}
+                      {purchase.services.length > 0 && (
+                        <Box sx={{ mt: 3 }}>
+                          <Typography
+                            sx={{
+                              fontWeight: 700,
+                              color: "#1F2937",
+                              mb: 2,
+                            }}
+                          >
+                            Servicios de la compra ({purchase.services.length})
+                          </Typography>
+
+                          <Box
+                            sx={{
+                              border: "1px solid #E5E7EB",
+                              borderRadius: "8px",
+                              overflow: "hidden",
+                            }}
+                          >
+                            {purchase.services.map((service, index) => (
+                              <Box
+                                key={`${service.id}-${index}`}
+                                role="link"
+                                tabIndex={0}
+                                aria-label={`Ver ficha de ${service.name}`}
+                                onClick={() => handleViewDetail(service)}
+                                onKeyDown={(e) =>
+                                  handleDetailKeyDown(e, service)
+                                }
+                                sx={{
+                                  cursor: "pointer",
+                                  "&:hover": { backgroundColor: "#F8FAFC" },
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: 2,
+                                  p: 2,
+                                  borderBottom:
+                                    index !== purchase.services.length - 1
+                                      ? "1px solid #E5E7EB"
+                                      : "none",
+                                  flexWrap: { xs: "wrap", md: "nowrap" },
+                                }}
+                              >
+                                {/* IMAGEN */}
+                                <Box
+                                  sx={{
+                                    width: 80,
+                                    height: 80,
+                                    backgroundColor: "#F3F4F6",
+                                    borderRadius: "8px",
+                                    overflow: "hidden",
+                                    flexShrink: 0,
+                                  }}
+                                >
+                                  {service.image && (
+                                    <Box
+                                      component="img"
+                                      src={service.image}
+                                      alt={service.name}
+                                      sx={{
+                                        width: "100%",
+                                        height: "100%",
+                                        objectFit: "cover",
+                                      }}
+                                    />
+                                  )}
+                                </Box>
+
+                                {/* INFORMACIÓN */}
+                                <Box
+                                  sx={{
+                                    flex: 1,
+                                    minWidth: "200px",
+                                  }}
+                                >
+                                  <Typography
+                                    sx={{
+                                      color: "#64748B",
+                                      fontSize: "13px",
+                                      mb: 0.3,
+                                    }}
+                                  >
+                                    ID: {service.id}
+                                  </Typography>
+
+                                  <Typography
+                                    sx={{
+                                      fontWeight: 700,
+                                      color: "#1F2937",
+                                      fontSize: "16px",
+                                    }}
+                                  >
+                                    {service.name}
+                                  </Typography>
+
+                                  <Typography
+                                    sx={{
+                                      color: "#64748B",
+                                      fontSize: "14px",
+                                    }}
+                                  >
+                                    Cantidad: {service.quantity}
+                                  </Typography>
+
+                                  <Typography
+                                    sx={{
+                                      color: "#64748B",
+                                      fontSize: "14px",
+                                    }}
+                                  >
+                                    Precio: {formatPrice(service.price)}
+                                  </Typography>
+                                </Box>
+
+                                {/* ACCIONES */}
+                                <Box
+                                  onClick={(e) => e.stopPropagation()}
+                                  onKeyDown={(e) => e.stopPropagation()}
+                                  sx={{
+                                    cursor: "default",
+                                    display: "flex",
+                                    gap: 1.5,
+                                    alignItems: "center",
+                                    flexWrap: "wrap",
+                                    justifyContent: "flex-end",
+                                  }}
+                                >
+                                  <CustomButton
+                                    variant="secondary"
+                                    startIcon={<StarBorderOutlinedIcon />}
+                                    onClick={() =>
+                                      handleReview(service.id, "servicio")
+                                    }
+                                  >
+                                    Escribir reseña
+                                  </CustomButton>
+                                </Box>
+                              </Box>
+                            ))}
+                          </Box>
+                        </Box>
+                      )}
+
+                      {/* BOLETA */}
+                      {hasReceipt && (
+                        <Box
+                          sx={{
+                            mt: 2,
+                            display: "flex",
+                            gap: 1.5,
+                            flexWrap: "wrap",
+                            justifyContent: "flex-end",
+                          }}
+                        >
+                          {purchase.products.length > 0 && (
+                            <CustomButton
+                              variant="secondary"
+                              startIcon={<LocalShippingOutlinedIcon />}
+                              onClick={() =>
+                                navigate(`/seguimiento/${purchase.id}`)
+                              }
+                            >
+                              Seguir envío
+                            </CustomButton>
+                          )}
+
+                          <CustomButton
+                            variant="secondary"
+                            startIcon={<ReceiptLongOutlinedIcon />}
+                            onClick={() => navigate(`/boleta/${purchase.id}`)}
+                          >
+                            Ver boleta
+                          </CustomButton>
+
+                          <CustomButton
+                            variant="primary"
+                            startIcon={<FileDownloadOutlinedIcon />}
+                            disabled={isDownloading}
+                            onClick={() => handleDownloadReceipt(purchase.id)}
+                          >
+                            {isDownloading ? "Generando..." : "Descargar boleta"}
+                          </CustomButton>
+                        </Box>
+                      )}
+
+                      {/* TOTAL */}
+                      <Box
+                        sx={{
+                          mt: 2,
+                          pt: 2,
+                          borderTop: "1px solid #E5E7EB",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                        }}
+                      >
+                        <Box
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 1,
+                          }}
+                        >
+                          <ShoppingBagOutlinedIcon
+                            sx={{
+                              color: "#475569",
+                            }}
+                          />
+
+                          <Box>
+                            <Typography
+                              sx={{
+                                fontSize: "14px",
+                                color: "#64748B",
+                              }}
+                            >
+                              Total de la compra
+                            </Typography>
+
+                            <Typography
+                              sx={{
+                                fontSize: "13px",
+                                color: "#64748B",
+                              }}
+                            >
+                              {purchase.products.length +
+                                purchase.services.length}{" "}
+                              artículo
+                              {purchase.products.length +
+                                purchase.services.length !==
+                              1
+                                ? "s"
+                                : ""}
+                            </Typography>
+                          </Box>
+                        </Box>
+
+                        <Typography
+                          sx={{
+                            fontWeight: 700,
+                            fontSize: "18px",
+                            color: "#1F2937",
+                          }}
+                        >
+                          {formatPrice(purchase.total)}
+                        </Typography>
+                      </Box>
                     </Box>
-                  </Box>
-                )}
-              </Box>
-            );
-          })
-        )}
+                  )}
+                </Box>
+              );
+            })
+          )}
         </Box>
       </Box>
 
