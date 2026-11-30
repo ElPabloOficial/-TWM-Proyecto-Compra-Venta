@@ -13,7 +13,7 @@ import ConfirmDialog from "../../components/molecules/ConfirmDialog/ConfirmDialo
 import { listarUsuarios, crearUsuario as crearUsuarioApi, eliminarUsuario as eliminarUsuarioApi } from "../../services/adminService";
 import { useToast } from "../../context/ToastContext";
 
-const POR_PAGINA = 5;
+const POR_PAGINA = 5; // usuarios mostrados por pagina
 
 const normalizar = (texto) =>  // texto en minusculas y sin tildes
   texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -30,11 +30,13 @@ const AdminUserAdministrationScreen = () => {
   const [cargando, setCargando] = useState(true);
   const [errorCarga, setErrorCarga] = useState("");
   const [errorAccion, setErrorAccion] = useState("");
+  //Filtros y pagina
   const [busqueda, setBusqueda] = useState("");
   const [tipo, setTipo] = useState("");
   const [estado, setEstado] = useState("");
   const [pagina, setPagina] = useState(1);
-  const [dialogoAbierto, setDialogoAbierto] = useState(false);
+
+  const [dialogoAbierto, setDialogoAbierto] = useState(false); //nuevo usuario
   const [usuarioAEliminar, setUsuarioAEliminar] = useState(null); // usuario pendiente de confirmar
 
   const cambiarFiltro = (setter) => (valor) => {
@@ -69,7 +71,7 @@ const AdminUserAdministrationScreen = () => {
     navigate(`/usuarios/${encodeURIComponent(usuario.rut)}`);
   };
 
-  // El botón solo abre el diálogo de confirmación
+  //abre el diálogo para confirmar la eliminación, solo si el usuario no tiene regustros asociados
   const eliminarUsuario = (usuario) => {
     if (usuario.tieneRegistros) {
       setErrorAccion(`No se puede eliminar a "${usuario.nombre}": tiene ventas, productos u otros registros asociados.`);
@@ -95,7 +97,8 @@ const AdminUserAdministrationScreen = () => {
 
   const texto = normalizar(busqueda.trim()); //filtros nombre, rut, tipo o estado
   const textoRut = limpiarRut(texto);
-
+  
+  // usuarios de busqueda nombre o RUT
   const filtrados = usuarios.filter((u) => {
     const coincideBusqueda =
       texto === "" ||
