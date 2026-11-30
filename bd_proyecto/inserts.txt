@@ -75,6 +75,41 @@ INSERT INTO Provincia (ID, Nombre, Superficie, ID_Region) VALUES
 (162, 'Itata', 2754, 16),
 (163, 'Punilla', 5246, 16);
 
+-- 3 clientes nuevos SIN ventas, inventario, cotizaciones ni publicaciones
+BEGIN;
+
+--INSERT USUARIO
+INSERT INTO Usuario (Rut, Nombre, Clave, FechaNacimiento, FechaCreacion, TipoUsuario, Descuentos) VALUES
+('23456781-0', 'Valentina Rojas',  '$2a$11$CTisnvkGAgXkuB8z77jm/u1HKfMd5oboNODLoB7VV0uXWPoiR/i7y', '1992-05-14', '2026-11-20', 'cliente', NULL),
+('23567892-6', 'Martín Soto',      '$2a$11$CTisnvkGAgXkuB8z77jm/u1HKfMd5oboNODLoB7VV0uXWPoiR/i7y', '1988-09-03', '2026-11-21', 'cliente', NULL),
+('23678903-9', 'Daniela Paredes',  '$2a$11$CTisnvkGAgXkuB8z77jm/u1HKfMd5oboNODLoB7VV0uXWPoiR/i7y', '1995-12-27', '2026-11-22', 'cliente', NULL);
+
+--INSERT CORREO
+INSERT INTO Correo (Correo, Id_Usuario, Id_Empresa) VALUES
+('valentina.rojas.cl@gmail.com',  '23456781-0', NULL),
+('martin.soto.cl@outlook.com',    '23567892-6', NULL),
+('daniela.paredes.cl@yahoo.com',  '23678903-9', NULL);
+
+--INSERT TELEFONO
+INSERT INTO Telefono (Numero, Id_Usuario, Id_Empresa) VALUES
+(977112233, '23456781-0', NULL),
+(966334455, '23567892-6', NULL),
+(955887766, '23678903-9', NULL);
+
+--INSERT DIRECCION (Ids 1001 a 1003: la tabla llegaba hasta el 1000)
+INSERT INTO Direccion (Id, Numero, Calle, Descripcion, Pasaje, Sector, Id_Comuna) VALUES
+(1001, 1450, 'Av. Libertad',      'Depto 12', NULL, NULL, 13101),
+(1002, 832,  'Calle OHiggins',    'Casa',     NULL, NULL, 5101),
+(1003, 2275, 'Los Olmos',         'Casa',     NULL, NULL, 8101);
+
+--INSERT REGISTRAR2 (une cada usuario con su dirección)
+INSERT INTO Registrar2 (Id_Usuario, Id_Direccion) VALUES
+('23456781-0', 1001),
+('23567892-6', 1002),
+('23678903-9', 1003);
+
+COMMIT;
+
 INSERT INTO Comuna (ID, Nombre, Superficie, ID_Provincia) VALUES
 (11302, 'O''Higgins', 7785, 113),
 (5503, 'Hijuelas', 268, 55),
