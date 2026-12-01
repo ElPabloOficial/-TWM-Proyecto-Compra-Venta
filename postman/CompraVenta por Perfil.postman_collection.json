@@ -1,11 +1,11 @@
 {
   "info": {
-    "_postman_id": "57b81100-9bc0-404d-88c0-a066a29a2f84",
+    "_postman_id": "f0c94abc-eaca-48fd-baee-c43d87f6fc1d",
     "name": "CompraVenta por Perfil",
     "description": "Colección ampliada desde el backend actualizado incluido en coleccionPostmanyBackend.zip. Conserva las pruebas iniciales de Login, Carrito, Productos y Categorías e incorpora las rutas de los demás controladores. La autorización por solicitud sigue los atributos [Authorize] y [Authorize(Roles=...)] del código actual. Ejecuta el login de cada perfil; los scripts guardan el JWT automáticamente en tokenCliente, tokenVendedor o tokenAdmin. Revisa los identificadores del entorno para apuntar a registros existentes. El endpoint POST /api/funciones/dml modifica datos: revisa su filtro antes de ejecutarlo.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "60259528",
-    "_collection_link": "https://go.postman.co/collection/60259528-57b81100-9bc0-404d-88c0-a066a29a2f84?source=collection_link"
+    "_collection_link": "https://go.postman.co/collection/60259528-f0c94abc-eaca-48fd-baee-c43d87f6fc1d?source=collection_link"
   },
   "item": [
     {
@@ -217,7 +217,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"tipo\": \"producto\",\n  \"id_item\": 100,\n  \"cantidad\": 1\n}",
+              "raw": "{\n  \"tipo\": \"producto\",\n  \"id_item\": {{idItem}},\n  \"cantidad\": 1\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -261,7 +261,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"tipo\": \"producto\",\n  \"id_item\": 100,\n  \"cantidad\": 2\n}",
+              "raw": "{\n  \"tipo\": \"producto\",\n  \"id_item\": {{idItem}},\n  \"cantidad\": 5\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1992,7 +1992,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Transportes de prueba actualizado\",\n  \"alto_max_cm\": 100,\n  \"ancho_max_cm\": 100,\n  \"fondo_max_cm\": 100,\n  \"peso_max_g\": 20000,\n  \"divisor_volumetrico\": 5000,\n  \"tarifa_por_kg\": 1000,\n  \"tarifa_minima\": 2500,\n  \"dias_entrega\": 3\n}",
+              "raw": "{\n  \"nombre\": \"Cualquier cosa\",\n  \"alto_max_cm\": 999,\n  \"ancho_max_cm\": 100,\n  \"fondo_max_cm\": 100,\n  \"peso_max_g\": 20000,\n  \"divisor_volumetrico\": 5000,\n  \"tarifa_por_kg\": 1000,\n  \"tarifa_minima\": 2500,\n  \"dias_entrega\": 3\n}",
               "options": {
                 "raw": {
                   "language": "json"
