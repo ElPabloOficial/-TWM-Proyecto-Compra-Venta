@@ -187,8 +187,8 @@ const Header = () => {
             size="small"
             aria-haspopup="true"
             aria-expanded={categoriasAbiertas}
-            onMouseEnter={() => setCategoriasAbiertas(true)}
-            onClick={() => setCategoriasAbiertas((v) => !v)}
+            //onMouseEnter={() => setCategoriasAbiertas(true)} //esta linea abre las categorias con solo pasar el maus por ensima
+            onClick={() => setCategoriasAbiertas((v) => !v)} // abre las categorias al dar click en el boton
             sx={{
               border: 'none',
               borderRadius: 0,
@@ -201,7 +201,7 @@ const Header = () => {
           <CustomButton
             variant="secondary"
             size="small"
-            onClick={() => irACatalogo('oferta')}
+            onClick={() => irACatalogo('oferta')} // abre las ofertas al dar click en el boton
             sx={{
               border: 'none',
               borderRadius: 0,
@@ -213,7 +213,7 @@ const Header = () => {
           <CustomButton
             variant="secondary"
             size="small"
-            onClick={() => irACatalogo('producto')}
+            onClick={() => irACatalogo('producto')} // abre los productos al dar click en el boton
             sx={{
               border: 'none',
               borderRadius: 0,
@@ -225,7 +225,7 @@ const Header = () => {
           <CustomButton
             variant="secondary"
             size="small"
-            onClick={() => irACatalogo('servicio')}
+            onClick={() => irACatalogo('servicio')} // abre los servicios al dar click en el boton
             sx={{
               border: 'none',
               borderRadius: 0,
