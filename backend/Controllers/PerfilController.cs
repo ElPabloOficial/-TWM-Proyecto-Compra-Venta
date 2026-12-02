@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using backend.DTOs;
 using backend.Models;
+using backend.Services;
 
 namespace backend.Controllers;
 
@@ -682,118 +683,17 @@ public class PerfilController : ControllerBase
         }
     }
 
-    // Sincroniza una lista de teléfonos (de usuario o de empresa) contra la tabla Telefono.
-    // Devuelve true si hubo conflicto 409 (número ya registrado por otro propietario).
-    private async Task<bool> SincronizarTelefonosAsync(
+    private Task<bool> SincronizarTelefonosAsync(
         List<telefono> actuales,
         List<string> telefonosTexto,
         string? idUsuario,
         string? idEmpresa,
         string rutUsuarioActual,
-        List<string> errores)
-    {
-        var hayConflicto = false;
-        var deseados = new List<int>();
-        var etiqueta = idEmpresa != null ? "empresa.telefono" : "telefono";
+        List<string> errores) =>
+        UsuarioContactoHelper.SincronizarTelefonosAsync(_context, actuales, telefonosTexto, idUsuario, idEmpresa, rutUsuarioActual, errores);
 
-        foreach (var texto in telefonosTexto)
-        {
-            var limpio = Vacio(texto);
-            if (limpio == null) continue;
-
-            var digitos = new string(limpio.Where(char.IsDigit).ToArray());
-            if (digitos.Length == 11 && digitos.StartsWith("56")) digitos = digitos.Substring(2);
-
-            if (digitos.Length != 9 || !int.TryParse(digitos, out var numeroTel))
-                errores.Add($"{etiqueta}: \"{limpio}\" debe tener 9 dígitos (ej. +56 9 1234 5678).");
-            else if (!deseados.Contains(numeroTel))
-                deseados.Add(numeroTel);
-        }
-
-        if (deseados.Count > MaximoTelefonos)
-            errores.Add($"{etiqueta}: máximo {MaximoTelefonos} números.");
-
-        // Quitar los que ya no están en la lista; si el mismo número también pertenece al otro dueño, solo desvincular.
-        foreach (var viejo in actuales.Where(x => !deseados.Contains(x.numero)))
-        {
-            if (idUsuario != null)
-            {
-                if (viejo.id_empresa != null) viejo.id_usuario = null;
-                else _context.telefonos.Remove(viejo);
-            }
-            else
-            {
-                if (viejo.id_usuario != null) viejo.id_empresa = null;
-                else _context.telefonos.Remove(viejo);
-            }
-        }
-
-        // Agregar los nuevos (o vincular si el número ya pertenece al mismo usuario sin empresa aún)
-        foreach (var numeroNuevo in deseados.Where(x => actuales.All(y => y.numero != x)))
-        {
-            var existente = await _context.telefonos.FirstOrDefaultAsync(t => t.numero == numeroNuevo);
-            if (existente != null)
-            {
-                if (idEmpresa != null && existente.id_empresa == null && existente.id_usuario == rutUsuarioActual)
-                {
-                    existente.id_empresa = idEmpresa;
-                }
-                else if (idUsuario != null && existente.id_usuario == null && existente.id_empresa != null
-                         && await _context.usuarios.AnyAsync(u => u.rut == rutUsuarioActual && u.id_empresas.Any(em => em.rut == existente.id_empresa)))
-                {
-                    existente.id_usuario = idUsuario;
-                }
-                else
-                {
-                    errores.Add($"{etiqueta}: {numeroNuevo} ya está registrado.");
-                    hayConflicto = true;
-                }
-            }
-            else
-            {
-                _context.telefonos.Add(new telefono
-                {
-                    numero = numeroNuevo,
-                    id_usuario = idUsuario,
-                    id_empresa = idEmpresa
-                });
-            }
-        }
-
-        return hayConflicto;
-    }
-
-    private async Task<direccion?> CrearDireccionSiValidaAsync(PerfilDireccionDto d, string prefijo, List<string> errores)
-    {
-        var calle = Vacio(d.calle);
-        var pasaje = Vacio(d.pasaje);
-        var descripcion = Vacio(d.descripcion);
-        var sector = Vacio(d.sector);
-
-        if (string.IsNullOrEmpty(calle)) errores.Add($"{prefijo}.calle: es obligatoria.");
-        else if (calle.Length > 100) errores.Add($"{prefijo}.calle: máximo 100 caracteres.");
-
-        if (d.numero is null or <= 0) errores.Add($"{prefijo}.numero: debe ser mayor a 0.");
-
-        if (d.id_comuna is null) errores.Add($"{prefijo}.comuna: selecciona una comuna.");
-        else if (!await _context.comunas.AnyAsync(c => c.id == d.id_comuna))
-            errores.Add($"{prefijo}.comuna: la comuna no existe.");
-
-        if ((pasaje?.Length ?? 0) > 100 || (descripcion?.Length ?? 0) > 100 || (sector?.Length ?? 0) > 100)
-            errores.Add($"{prefijo}: pasaje, descripción y sector admiten máximo 100 caracteres.");
-
-        if (errores.Count > 0) return null;
-
-        return new direccion
-        {
-            calle = calle!,
-            numero = d.numero!.Value,
-            id_comuna = d.id_comuna!.Value,
-            pasaje = pasaje,
-            descripcion = descripcion,
-            sector = sector
-        };
-    }
+    private Task<direccion?> CrearDireccionSiValidaAsync(PerfilDireccionDto d, string prefijo, List<string> errores) =>
+        UsuarioContactoHelper.CrearDireccionSiValidaAsync(_context, d, prefijo, errores);
 
     // Arma el perfil que recibe el frontend (lecturas sin seguimiento: no modifican nada)
     private async Task<object?> ConstruirPerfil(string rut)

@@ -22,4 +22,11 @@ public class AdminUsuarioUpdateDto
     [Required(ErrorMessage = "El tipo de usuario es obligatorio.")]
     [StringLength(20, ErrorMessage = "El tipo de usuario no es válido.")]
     public string tipousuario { get; set; } = null!;
+
+    // Datos extendidos opcionales (teléfonos, dirección principal y empresa principal para vendedores).
+    public List<string>? telefonos { get; set; }
+
+    public PerfilDireccionDto? direccion { get; set; }
+
+    public PerfilEmpresaDto? empresa { get; set; }
 }

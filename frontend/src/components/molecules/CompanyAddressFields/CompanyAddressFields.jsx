@@ -19,8 +19,8 @@ export const direccionLocalVacia = {
   idComuna: "",
 };
 
-// Valida la dirección del local (opcional): si se escribe algún campo, exige calle, número, región, provincia y comuna.
-export function validarYConstruirDireccionLocal(form) {
+// Valida una dirección (opcional): si se escribe algún campo, exige calle, número, región, provincia y comuna.
+export function validarYConstruirDireccionLocal(form, etiqueta = "del local") {
   const hayAlgo = Boolean(
     form.calle?.trim() ||
       form.numero ||
@@ -34,12 +34,12 @@ export function validarYConstruirDireccionLocal(form) {
 
   if (!hayAlgo) return { error: "", direccion: undefined };
 
-  if (!form.calle?.trim()) return { error: "Ingresa la calle del local.", direccion: undefined };
+  if (!form.calle?.trim()) return { error: `Ingresa la calle ${etiqueta}.`, direccion: undefined };
   if (!form.numero || Number(form.numero) <= 0)
-    return { error: "Ingresa un número de local mayor a 0.", direccion: undefined };
-  if (!form.region) return { error: "Selecciona la región del local.", direccion: undefined };
-  if (!form.provincia) return { error: "Selecciona la provincia del local.", direccion: undefined };
-  if (!form.idComuna) return { error: "Selecciona la comuna del local.", direccion: undefined };
+    return { error: `Ingresa un número ${etiqueta} mayor a 0.`, direccion: undefined };
+  if (!form.region) return { error: `Selecciona la región ${etiqueta}.`, direccion: undefined };
+  if (!form.provincia) return { error: `Selecciona la provincia ${etiqueta}.`, direccion: undefined };
+  if (!form.idComuna) return { error: `Selecciona la comuna ${etiqueta}.`, direccion: undefined };
 
   return {
     error: "",
@@ -72,7 +72,7 @@ const labelPildoraSx = { fontSize: "0.8rem", fontWeight: 600, color: "#000", mb:
 
 // Campos reutilizables para ingresar la dirección del local de una empresa (Región -> Provincia -> Comuna).
 // estilo="perfil" usa píldoras redondeadas iguales a ProfileField; estilo="dialog" usa TextField estándar.
-const CompanyAddressFields = ({ form, onChange, estilo = "dialog" }) => {
+const CompanyAddressFields = ({ form, onChange, estilo = "dialog", titulo = "Dirección del local (opcional)" }) => {
   const [todasLasComunas, setTodasLasComunas] = useState([]);
 
   useEffect(() => {
@@ -205,7 +205,7 @@ const CompanyAddressFields = ({ form, onChange, estilo = "dialog" }) => {
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5, pt: 1, borderTop: "1px solid #E5E7EB" }}>
       <Typography sx={{ fontSize: 13, fontWeight: 600, color: "#444" }}>
-        Dirección del local (opcional)
+        {titulo}
       </Typography>
       <Box sx={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: 1.5 }}>
         <TextField

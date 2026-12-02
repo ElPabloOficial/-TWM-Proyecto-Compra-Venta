@@ -129,8 +129,11 @@ public class AdminController : ControllerBase
                     d.calle,
                     d.numero,
                     d.pasaje,
+                    d.descripcion,
                     d.sector,
+                    d.id_comuna,
                     comuna = d.id_comunaNavigation.nombre,
+                    provincia = d.id_comunaNavigation.id_provinciaNavigation.nombre,
                     region = d.id_comunaNavigation.id_provinciaNavigation.id_regionNavigation.nombre
                 })
                 .ToListAsync();
@@ -139,7 +142,29 @@ public class AdminController : ControllerBase
                 .Where(u => u.rut == rut)
                 .SelectMany(u => u.id_empresas)
                 .OrderBy(e => e.rut)
-                .Select(e => new { e.rut, e.nombre, e.giro, e.paginaweb })
+                .Select(e => new
+                {
+                    e.rut,
+                    e.nombre,
+                    e.giro,
+                    e.paginaweb,
+                    telefonos = e.telefonos.OrderBy(t => t.numero).Select(t => t.numero.ToString()).ToList(),
+                    direccion = e.id_direccions
+                        .OrderBy(d => d.id)
+                        .Select(d => new
+                        {
+                            d.calle,
+                            d.numero,
+                            d.pasaje,
+                            d.descripcion,
+                            d.sector,
+                            d.id_comuna,
+                            comuna = d.id_comunaNavigation.nombre,
+                            provincia = d.id_comunaNavigation.id_provinciaNavigation.nombre,
+                            region = d.id_comunaNavigation.id_provinciaNavigation.id_regionNavigation.nombre
+                        })
+                        .FirstOrDefault()
+                })
                 .ToListAsync();
 
             // ---------- Compras y ventas ----------
@@ -322,6 +347,13 @@ public class AdminController : ControllerBase
         {
             var usuarioExistente = await _context.usuarios
                 .Include(u => u.correos)
+                .Include(u => u.telefonos)
+                .Include(u => u.id_direccions)
+                .Include(u => u.id_empresas)
+                    .ThenInclude(e => e.telefonos)
+                .Include(u => u.id_empresas)
+                    .ThenInclude(e => e.id_direccions)
+                .AsSplitQuery()
                 .FirstOrDefaultAsync(u => u.rut == rut);
 
             if (usuarioExistente == null)
@@ -373,6 +405,37 @@ public class AdminController : ControllerBase
 
             if (!string.IsNullOrEmpty(dto.clave))
                 usuarioExistente.clave = BCrypt.Net.BCrypt.HashPassword(dto.clave);
+
+            var errores = new List<string>();
+            var hayConflicto = false;
+
+            if (dto.telefonos != null)
+            {
+                if (await UsuarioContactoHelper.SincronizarTelefonosAsync(
+                        _context, usuarioExistente.telefonos.ToList(), dto.telefonos, rut, null, rut, errores))
+                    hayConflicto = true;
+            }
+
+            if (dto.direccion != null)
+            {
+                await UsuarioContactoHelper.GuardarDireccionPrincipalAsync(
+                    _context, usuarioExistente.id_direccions, dto.direccion, "direccion", errores);
+            }
+
+            if (dto.empresa != null)
+            {
+                if (tipo != "vendedor" && tipo != "ambos")
+                {
+                    errores.Add("empresa: solo los usuarios de tipo vendedor o ambos tienen empresa.");
+                }
+                else if (await UsuarioContactoHelper.GuardarEmpresaPrincipalAsync(_context, usuarioExistente, dto.empresa, errores))
+                {
+                    hayConflicto = true;
+                }
+            }
+
+            if (errores.Count > 0)
+                return StatusCode(hayConflicto ? 409 : 400, Error("No se pudo actualizar el usuario.", errores.ToArray()));
 
             await _context.SaveChangesAsync();
 

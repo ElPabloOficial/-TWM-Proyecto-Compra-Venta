@@ -43,7 +43,7 @@ export async function crearUsuario(datos) {
     return aUsuarioTabla(creado);
 }
 
-// datos: { nombre, correo, clave (opcional), fechaNacimiento (aaaa-mm-dd), tipo }
+// datos: { nombre, correo, clave (opcional), fechaNacimiento (aaaa-mm-dd), tipo, telefonos?, direccion?, empresa? }
 export async function actualizarUsuario(rut, datos) {
     const actualizado = await pedir(`/admin/usuarios/${encodeURIComponent(rut)}`, {
         method: 'PUT',
@@ -53,6 +53,9 @@ export async function actualizarUsuario(rut, datos) {
             clave: datos.clave || null,
             fechanacimiento: datos.fechaNacimiento,
             tipousuario: datos.tipo,
+            ...(datos.telefonos !== undefined ? { telefonos: datos.telefonos } : {}),
+            ...(datos.direccion !== undefined ? { direccion: datos.direccion } : {}),
+            ...(datos.empresa !== undefined ? { empresa: datos.empresa } : {}),
         },
     });
     return aUsuarioTabla(actualizado);
@@ -109,6 +112,14 @@ export async function obtenerUsuarioDetalle(rut) {
         telefonos: d.telefonos ?? [],
         direcciones: (d.direcciones ?? []).map((x) => ({
             id: x.id,
+            calle: x.calle ?? '',
+            numero: x.numero != null ? String(x.numero) : '',
+            pasaje: x.pasaje ?? '',
+            sector: x.sector ?? '',
+            descripcion: x.descripcion ?? '',
+            region: x.region ?? '',
+            provincia: x.provincia ?? '',
+            idComuna: x.id_comuna != null ? String(x.id_comuna) : '',
             texto: [`${x.calle} ${x.numero}`, x.pasaje, x.sector].filter(Boolean).join(', '),
             lugar: [x.comuna, x.region].filter(Boolean).join(', '),
         })),
@@ -117,6 +128,19 @@ export async function obtenerUsuarioDetalle(rut) {
             nombre: e.nombre,
             giro: e.giro ?? '',
             paginaWeb: e.paginaweb ?? '',
+            telefonos: e.telefonos ?? [],
+            direccion: e.direccion
+                ? {
+                      calle: e.direccion.calle ?? '',
+                      numero: e.direccion.numero != null ? String(e.direccion.numero) : '',
+                      pasaje: e.direccion.pasaje ?? '',
+                      sector: e.direccion.sector ?? '',
+                      descripcion: e.direccion.descripcion ?? '',
+                      region: e.direccion.region ?? '',
+                      provincia: e.direccion.provincia ?? '',
+                      idComuna: e.direccion.id_comuna != null ? String(e.direccion.id_comuna) : '',
+                  }
+                : null,
         })),
         compras: aResumenVentas(d.compras),
         ventas: aResumenVentas(d.ventas),
