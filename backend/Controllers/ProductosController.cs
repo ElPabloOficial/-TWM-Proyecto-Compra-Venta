@@ -116,7 +116,7 @@ public class ProductosController : ControllerBase
                     .ThenInclude(a => a.id_inventarioNavigation)
                 .FirstOrDefaultAsync(p => p.id == id);
 
-            if (producto == null)
+            if (producto == null || VisibilidadProducto.EstaEliminado(producto.caracteristicas))
                 return NotFound(new { success = false, message = "Producto no encontrado.", data = (object?)null, errors = (object?)null });
 
             // Si el producto tiene varios vendedores en ofrecer1, priorizar al que tenga stock en su inventario
@@ -252,7 +252,7 @@ public class ProductosController : ControllerBase
             var rut = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             if (string.IsNullOrEmpty(rut)) return Unauthorized(new { success = false, message = "Usuario no autenticado." });
     
-            var productos = await _context.ofrecer1s
+            var productos = (await _context.ofrecer1s
                 .Where(o => o.id_usuario == rut)
                 .Select(o => new
                 {
@@ -277,7 +277,9 @@ public class ProductosController : ControllerBase
                     fechainicio = o.id_productoNavigation.fechainicio,
                     fechafin = o.id_productoNavigation.fechafin
                 })
-                .ToListAsync();
+                .ToListAsync())
+                .Where(p => !VisibilidadProducto.EstaEliminado(p.caracteristicas))
+                .ToList();
 
             return Ok(new { success = true, message = "Mis productos obtenidos.", data = productos, errors = (object?)null });
     
@@ -364,7 +366,8 @@ public class ProductosController : ControllerBase
                 .Include(p => p.ofrecer1s)
                 .FirstOrDefaultAsync(p => p.id == id);
 
-            if (producto == null) return NotFound(new { success = false, message = "Producto no encontrado." });
+            if (producto == null || VisibilidadProducto.EstaEliminado(producto.caracteristicas))
+                return NotFound(new { success = false, message = "Producto no encontrado." });
             if (!producto.ofrecer1s.Any(o => o.id_usuario == rut)) return Forbid(); // un producto puede tener varios vendedores
 
             if (EsRutaLocal(dto.imagen))
@@ -405,10 +408,39 @@ public class ProductosController : ControllerBase
                 .Include(p => p.ofrecer1s)
                 .FirstOrDefaultAsync(p => p.id == id);
 
-            if (producto == null) return NotFound(new { success = false, message = "Producto no encontrado." });
+            if (producto == null || VisibilidadProducto.EstaEliminado(producto.caracteristicas))
+                return NotFound(new { success = false, message = "Producto no encontrado." });
             if (!producto.ofrecer1s.Any(o => o.id_usuario == rut)) return Forbid(); // un producto puede tener varios vendedores
 
-            // Si la BD tiene ON DELETE CASCADE, esto borrará también las relaciones
+            // Si ya tiene ventas, devoluciones o cotizaciones, la FK tiene ON DELETE CASCADE:
+            // borrarlo físicamente eliminaría las líneas del historial de compras y boletas.
+            var tieneHistorial =
+                await _context.generar3s.AnyAsync(g => g.id_producto == id)
+                || await _context.generar1s.AnyAsync(g => g.id_producto == id)
+                || await _context.solicitar1s.AnyAsync(s => s.id_producto == id);
+
+            if (tieneHistorial)
+            {
+                producto.caracteristicas = VisibilidadProducto.MarcarEliminado(producto.caracteristicas);
+                producto.id_oferta = null;
+                producto.fechainicio = null;
+                producto.fechafin = null;
+
+                var inventarios = await _context.almacenars.Where(a => a.id_producto == id).ToListAsync();
+                foreach (var inv in inventarios)
+                    inv.stockactual = 0;
+
+                var carritos = await _context.crear3s.Where(c => c.id_producto == id).ToListAsync();
+                _context.crear3s.RemoveRange(carritos);
+
+                var favoritos = await _context.crear1s.Where(c => c.id_producto == id).ToListAsync();
+                _context.crear1s.RemoveRange(favoritos);
+
+                await _context.SaveChangesAsync();
+                return Ok(new { success = true, message = "Producto eliminado.", data = (object?)null, errors = (object?)null });
+            }
+
+            // Sin historial: eliminación física segura
             _context.productos.Remove(producto);
             await _context.SaveChangesAsync();
 

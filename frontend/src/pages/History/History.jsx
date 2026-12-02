@@ -83,6 +83,7 @@ const PurchaseHistory = () => {
               0
             ),
             type: "producto",
+            eliminado: Boolean(producto.eliminado),
           })),
           services: (venta.servicios ?? []).map((servicio) => ({
             id: servicio.id,
@@ -91,6 +92,7 @@ const PurchaseHistory = () => {
             price: servicio.total,
             image: urlImagen(servicio.imagen),
             type: "servicio",
+            eliminado: Boolean(servicio.eliminado),
           })),
         }));
 
@@ -137,6 +139,7 @@ const PurchaseHistory = () => {
 
   // Lleva a la ficha del producto o servicio (/producto/:id o /servicio/:id)
   const handleViewDetail = (item) => {
+    if (item.eliminado) return;
     navigate(
       item.type === "servicio" ? `/servicio/${item.id}` : `/producto/${item.id}`
     );
@@ -535,151 +538,162 @@ const PurchaseHistory = () => {
                         Productos de la compra ({purchase.products.length})
                       </Typography>
 
-                      <Box
-                        sx={{
-                          border: "1px solid #E5E7EB",
-                          borderRadius: "8px",
-                          overflow: "hidden",
-                        }}
-                      >
-                        {purchase.products.map((product, index) => (
-                          <Box
-                            key={`${product.id}-${index}`}
-                            role="link"
-                            tabIndex={0}
-                            aria-label={`Ver ficha de ${product.name}`}
-                            onClick={() => handleViewDetail(product)}
-                            onKeyDown={(e) => handleDetailKeyDown(e, product)}
-                            sx={{
-                              cursor: "pointer",
-                              "&:hover": { backgroundColor: "#F8FAFC" },
-                              display: "flex",
-                              alignItems: "center",
-                              gap: 2,
-                              p: 2,
-                              borderBottom:
-                                index !== purchase.products.length - 1
-                                  ? "1px solid #E5E7EB"
-                                  : "none",
-                              flexWrap: { xs: "wrap", md: "nowrap" },
-                            }}
-                          >
-                            {/* IMAGEN */}
+                      {purchase.products.length === 0 ? (
+                        <Typography sx={{ color: "#64748B", fontSize: "14px", mb: 1 }}>
+                          {purchase.services.length === 0
+                            ? "Los artículos de esta compra fueron eliminados anteriormente."
+                            : "Sin productos físicos en esta compra."}
+                        </Typography>
+                      ) : (
+                        <Box
+                          sx={{
+                            border: "1px solid #E5E7EB",
+                            borderRadius: "8px",
+                            overflow: "hidden",
+                          }}
+                        >
+                          {purchase.products.map((product, index) => (
                             <Box
+                              key={`${product.id}-${index}`}
+                              role={product.eliminado ? undefined : "link"}
+                              tabIndex={product.eliminado ? undefined : 0}
+                              aria-label={product.eliminado ? undefined : `Ver ficha de ${product.name}`}
+                              onClick={() => handleViewDetail(product)}
+                              onKeyDown={(e) => handleDetailKeyDown(e, product)}
                               sx={{
-                                width: 80,
-                                height: 80,
-                                backgroundColor: "#F3F4F6",
-                                borderRadius: "8px",
-                                overflow: "hidden",
-                                flexShrink: 0,
-                              }}
-                            >
-                              <Box
-                                component="img"
-                                src={product.image}
-                                alt={product.name}
-                                sx={{
-                                  width: "100%",
-                                  height: "100%",
-                                  objectFit: "cover",
-                                }}
-                              />
-                            </Box>
-
-                            {/* INFORMACIÓN */}
-                            <Box
-                              sx={{
-                                flex: 1,
-                                minWidth: "200px",
-                              }}
-                            >
-                              <Typography
-                                sx={{
-                                  color: "#64748B",
-                                  fontSize: "13px",
-                                  mb: 0.3,
-                                }}
-                              >
-                                ID: {product.id}
-                              </Typography>
-
-                              <Typography
-                                sx={{
-                                  fontWeight: 700,
-                                  color: "#1F2937",
-                                  fontSize: "16px",
-                                }}
-                              >
-                                {product.name}
-                              </Typography>
-
-                              <Typography
-                                sx={{
-                                  color: "#64748B",
-                                  fontSize: "14px",
-                                }}
-                              >
-                                Cantidad: {product.quantity}
-                              </Typography>
-
-                              <Typography
-                                sx={{
-                                  color: "#64748B",
-                                  fontSize: "14px",
-                                }}
-                              >
-                                Precio: {formatPrice(product.price)}
-                              </Typography>
-                            </Box>
-
-                            {/* ACCIONES INDIVIDUALES */}
-                            <Box
-                              onClick={(e) => e.stopPropagation()}
-                              onKeyDown={(e) => e.stopPropagation()}
-                              sx={{
-                                cursor: "default",
+                                cursor: product.eliminado ? "default" : "pointer",
+                                "&:hover": product.eliminado ? undefined : { backgroundColor: "#F8FAFC" },
                                 display: "flex",
-                                gap: 1.5,
                                 alignItems: "center",
-                                flexWrap: "wrap",
-                                justifyContent: "flex-end",
+                                gap: 2,
+                                p: 2,
+                                borderBottom:
+                                  index !== purchase.products.length - 1
+                                    ? "1px solid #E5E7EB"
+                                    : "none",
+                                flexWrap: { xs: "wrap", md: "nowrap" },
                               }}
                             >
-                              <CustomButton
-                                variant="secondary"
-                                startIcon={<StarBorderOutlinedIcon />}
-                                onClick={() =>
-                                  handleReview(product.id, "producto")
-                                }
+                              {/* IMAGEN */}
+                              <Box
+                                sx={{
+                                  width: 80,
+                                  height: 80,
+                                  backgroundColor: "#F3F4F6",
+                                  borderRadius: "8px",
+                                  overflow: "hidden",
+                                  flexShrink: 0,
+                                }}
                               >
-                                Escribir reseña
-                              </CustomButton>
+                                {product.image && (
+                                  <Box
+                                    component="img"
+                                    src={product.image}
+                                    alt={product.name}
+                                    sx={{
+                                      width: "100%",
+                                      height: "100%",
+                                      objectFit: "cover",
+                                    }}
+                                  />
+                                )}
+                              </Box>
 
-                              <CustomButton
-                                variant="tertiary"
-                                startIcon={<ReplayOutlinedIcon />}
-                                disabled={product.disponibleDevolver <= 0}
-                                onClick={() =>
-                                  handleReturn(
-                                    purchase.id,
-                                    product.id,
-                                    product.disponibleDevolver
-                                  )
-                                }
+                              {/* INFORMACIÓN */}
+                              <Box
+                                sx={{
+                                  flex: 1,
+                                  minWidth: "200px",
+                                }}
                               >
-                                {product.disponibleDevolver <= 0
-                                  ? product.devolucionRechazada
-                                    ? "Devolución rechazada"
-                                    : "Devolución solicitada"
-                                  : product.cantidadDevuelta > 0
-                                    ? `Devolver producto (quedan ${product.disponibleDevolver})`
-                                    : "Devolver producto"}
-                              </CustomButton>
+                                <Typography
+                                  sx={{
+                                    color: "#64748B",
+                                    fontSize: "13px",
+                                    mb: 0.3,
+                                  }}
+                                >
+                                  ID: {product.id}
+                                  {product.eliminado && " • Ya no disponible en tienda"}
+                                </Typography>
+
+                                <Typography
+                                  sx={{
+                                    fontWeight: 700,
+                                    color: "#1F2937",
+                                    fontSize: "16px",
+                                  }}
+                                >
+                                  {product.name}
+                                </Typography>
+
+                                <Typography
+                                  sx={{
+                                    color: "#64748B",
+                                    fontSize: "14px",
+                                  }}
+                                >
+                                  Cantidad: {product.quantity}
+                                </Typography>
+
+                                <Typography
+                                  sx={{
+                                    color: "#64748B",
+                                    fontSize: "14px",
+                                  }}
+                                >
+                                  Precio: {formatPrice(product.price)}
+                                </Typography>
+                              </Box>
+
+                              {/* ACCIONES INDIVIDUALES */}
+                              <Box
+                                onClick={(e) => e.stopPropagation()}
+                                onKeyDown={(e) => e.stopPropagation()}
+                                sx={{
+                                  cursor: "default",
+                                  display: "flex",
+                                  gap: 1.5,
+                                  alignItems: "center",
+                                  flexWrap: "wrap",
+                                  justifyContent: "flex-end",
+                                }}
+                              >
+                                <CustomButton
+                                  variant="secondary"
+                                  startIcon={<StarBorderOutlinedIcon />}
+                                  onClick={() =>
+                                    handleReview(product.id, "producto")
+                                  }
+                                >
+                                  Escribir reseña
+                                </CustomButton>
+
+                                <CustomButton
+                                  variant="tertiary"
+                                  startIcon={<ReplayOutlinedIcon />}
+                                  disabled={product.disponibleDevolver <= 0}
+                                  onClick={() =>
+                                    handleReturn(
+                                      purchase.id,
+                                      product.id,
+                                      product.disponibleDevolver
+                                    )
+                                  }
+                                >
+                                  {product.disponibleDevolver <= 0
+                                    ? product.devolucionRechazada
+                                      ? "Devolución rechazada"
+                                      : "Devolución solicitada"
+                                    : product.cantidadDevuelta > 0
+                                      ? `Devolver producto (quedan ${product.disponibleDevolver})`
+                                      : "Devolver producto"}
+                                </CustomButton>
+                              </Box>
                             </Box>
-                          </Box>
-                        ))}
-                      </Box>
+                          ))}
+                        </Box>
+                      )}
 
                       {/* SERVICIOS */}
                       {purchase.services.length > 0 && (
@@ -704,16 +718,16 @@ const PurchaseHistory = () => {
                             {purchase.services.map((service, index) => (
                               <Box
                                 key={`${service.id}-${index}`}
-                                role="link"
-                                tabIndex={0}
-                                aria-label={`Ver ficha de ${service.name}`}
+                                role={service.eliminado ? undefined : "link"}
+                                tabIndex={service.eliminado ? undefined : 0}
+                                aria-label={service.eliminado ? undefined : `Ver ficha de ${service.name}`}
                                 onClick={() => handleViewDetail(service)}
                                 onKeyDown={(e) =>
                                   handleDetailKeyDown(e, service)
                                 }
                                 sx={{
-                                  cursor: "pointer",
-                                  "&:hover": { backgroundColor: "#F8FAFC" },
+                                  cursor: service.eliminado ? "default" : "pointer",
+                                  "&:hover": service.eliminado ? undefined : { backgroundColor: "#F8FAFC" },
                                   display: "flex",
                                   alignItems: "center",
                                   gap: 2,
@@ -765,6 +779,7 @@ const PurchaseHistory = () => {
                                     }}
                                   >
                                     ID: {service.id}
+                                    {service.eliminado && " • Ya no disponible en tienda"}
                                   </Typography>
 
                                   <Typography

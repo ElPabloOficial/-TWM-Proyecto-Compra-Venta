@@ -175,8 +175,8 @@ const AdminUserDetailScreen = () => {
         <div className="ud-card">
           <h2>Cuenta</h2>
           <dl className="ud-datos">
-            <dt>Ha iniciado sesión</dt>
-            <dd>{usuario.sesionIniciada ? "Sí" : "Nunca"}</dd>
+            <dt>Sesión activa</dt>
+            <dd>{usuario.sesionIniciada ? "Sí" : "No"}</dd>
             <dt>Fecha de nacimiento</dt>
             <dd>
               {fecha(usuario.fechaNacimiento)}

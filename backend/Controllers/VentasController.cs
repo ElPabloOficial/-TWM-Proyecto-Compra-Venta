@@ -507,6 +507,7 @@ public class VentasController : ControllerBase
                         cantidad = g.cantidad,
                         total = g.totalfinal,
                         imagen = g.id_productoNavigation.rutaimagen,
+                        caracteristicas = g.id_productoNavigation.caracteristicas,
                         // Unidades ya solicitadas en devolución. Cuentan todas, incluso las rechazadas:
                         // una devolución rechazada no se puede volver a pedir.
                         cantidad_devuelta = _context.generar1s
@@ -523,7 +524,8 @@ public class VentasController : ControllerBase
                         nombre = g.id_servicioNavigation.nombre,
                         cantidad = g.cantidad,
                         total = g.totalfinal,
-                        imagen = g.id_servicioNavigation.rutaimagen
+                        imagen = g.id_servicioNavigation.rutaimagen,
+                        caracteristicas = g.id_servicioNavigation.caracteristicas
                     }).ToList()
                 })
                 .ToListAsync();
@@ -541,8 +543,26 @@ public class VentasController : ControllerBase
                 ),
 
                 estado = v.estado,
-                productos = v.productos,
-                servicios = v.servicios
+                productos = v.productos.Select(p => new
+                {
+                    p.id,
+                    p.nombre,
+                    p.cantidad,
+                    p.total,
+                    p.imagen,
+                    p.cantidad_devuelta,
+                    p.devolucion_rechazada,
+                    eliminado = VisibilidadProducto.EstaEliminado(p.caracteristicas)
+                }).ToList(),
+                servicios = v.servicios.Select(s => new
+                {
+                    s.id,
+                    s.nombre,
+                    s.cantidad,
+                    s.total,
+                    s.imagen,
+                    eliminado = VisibilidadProducto.EstaEliminado(s.caracteristicas)
+                }).ToList()
             }).ToList();
 
             return Ok(new

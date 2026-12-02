@@ -46,10 +46,12 @@ public class ServiciosController : ControllerBase
     {
         try
         {
-            var serviciosDb = await _context.servicios
+            var serviciosDb = (await _context.servicios
                 .Include(s => s.id_categoria)
                 .Include(s => s.ofrecer2s)
-                .ToListAsync();
+                .ToListAsync())
+                .Where(s => !VisibilidadProducto.EstaOculto(s.caracteristicas))
+                .ToList();
 
             // Obtener los precios de todos los servicios
             var idsServicios = serviciosDb
@@ -139,7 +141,7 @@ public class ServiciosController : ControllerBase
                     .ThenInclude(o => o.id_usuarioNavigation)
                 .FirstOrDefaultAsync(s => s.id == id);
 
-            if (servicio == null)
+            if (servicio == null || VisibilidadProducto.EstaEliminado(servicio.caracteristicas))
             {
                 return NotFound(new
                 {
@@ -248,7 +250,7 @@ public class ServiciosController : ControllerBase
             if (string.IsNullOrEmpty(rut))
                 return Unauthorized(new { success = false, message = "Usuario no autenticado." });
 
-            var servicios = await _context.ofrecer2s
+            var servicios = (await _context.ofrecer2s
                 .Where(o => o.id_usuario == rut)
                 .Select(o => new
                 {
@@ -275,7 +277,9 @@ public class ServiciosController : ControllerBase
                     fechainicio = o.id_servicioNavigation.fechainicio,
                     fechafin = o.id_servicioNavigation.fechafin
                 })
-                .ToListAsync();
+                .ToListAsync())
+                .Where(s => !VisibilidadProducto.EstaEliminado(s.caracteristicas))
+                .ToList();
 
             return Ok(new { success = true, message = "Mis servicios obtenidos.", data = servicios, errors = (object?)null });
     
@@ -374,7 +378,7 @@ public class ServiciosController : ControllerBase
                 .Include(s => s.ofrecer2s)
                 .FirstOrDefaultAsync(s => s.id == id);
 
-            if (servicio == null)
+            if (servicio == null || VisibilidadProducto.EstaEliminado(servicio.caracteristicas))
                 return NotFound(new { success = false, message = "Servicio no encontrado." });
             if (!servicio.ofrecer2s.Any(o => o.id_usuario == rut))
                 return Forbid();
@@ -440,10 +444,31 @@ public class ServiciosController : ControllerBase
                 .Include(s => s.ofrecer2s)
                 .FirstOrDefaultAsync(s => s.id == id);
 
-            if (servicio == null)
+            if (servicio == null || VisibilidadProducto.EstaEliminado(servicio.caracteristicas))
                 return NotFound(new { success = false, message = "Servicio no encontrado." });
             if (!servicio.ofrecer2s.Any(o => o.id_usuario == rut))
                 return Forbid();
+
+            var tieneHistorial =
+                await _context.generar4s.AnyAsync(g => g.id_servicio == id)
+                || await _context.solicitar2s.AnyAsync(s => s.id_servicio == id);
+
+            if (tieneHistorial)
+            {
+                servicio.caracteristicas = VisibilidadProducto.MarcarEliminado(servicio.caracteristicas);
+                servicio.id_oferta = null;
+                servicio.fechainicio = null;
+                servicio.fechafin = null;
+
+                var carritos = await _context.crear4s.Where(c => c.id_servicio == id).ToListAsync();
+                _context.crear4s.RemoveRange(carritos);
+
+                var favoritos = await _context.crear2s.Where(c => c.id_servicio == id).ToListAsync();
+                _context.crear2s.RemoveRange(favoritos);
+
+                await _context.SaveChangesAsync();
+                return Ok(new { success = true, message = "Servicio eliminado.", data = (object?)null, errors = (object?)null });
+            }
 
             try
             {

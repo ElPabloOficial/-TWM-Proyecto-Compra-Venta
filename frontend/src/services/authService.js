@@ -60,9 +60,21 @@ export const authService = {
     },
 
     async logout() {
-    console.log('[authService] logout()');
+        console.log('[authService] logout()');
+        const token = localStorage.getItem('authToken');
+        if (token) {
+            try {
+                await fetch(`${API_URL}/usuarios/logout`, {
+                    method: 'POST',
+                    headers: { Authorization: `Bearer ${token}` },
+                });
+            } catch {
+                // Si la API no responde, igual se cierra la sesión local
+            }
+        }
         localStorage.removeItem('authToken');
         localStorage.removeItem('user');
+        window.dispatchEvent(new Event('sesion-cerrada'));
     },
 
     // Cierra la sesión sin que el usuario lo pida (token vencido o API sin conexión).

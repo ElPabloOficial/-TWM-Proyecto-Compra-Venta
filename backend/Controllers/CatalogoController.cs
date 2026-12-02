@@ -198,6 +198,8 @@ public class CatalogoController : ControllerBase
             // ---------- Servicios ----------
             foreach (var s in serviciosDb)
             {
+                if (VisibilidadProducto.EstaOculto(s.caracteristicas)) continue;
+
                 var json = LeerJson(s.caracteristicas);
                 var vendedor = vendedoresServicio.FirstOrDefault(v => v.id_servicio == s.id);
 

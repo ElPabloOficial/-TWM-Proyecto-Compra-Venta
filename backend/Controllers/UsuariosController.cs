@@ -332,4 +332,54 @@ public class UsuariosController : ControllerBase
             return this.ErrorInterno(ex);
         }
     }
+
+    // POST: api/usuarios/logout
+    [Authorize]
+    [HttpPost("logout")]
+    public async Task<IActionResult> Logout()
+    {
+        try
+        {
+            var rut = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(rut))
+            {
+                return Unauthorized(new
+                {
+                    success = false,
+                    message = "Usuario no autenticado.",
+                    data = (object?)null,
+                    errors = (object?)null
+                });
+            }
+
+            var usuario = await _context.usuarios
+                .FirstOrDefaultAsync(u => u.rut == rut);
+
+            if (usuario == null)
+            {
+                return NotFound(new
+                {
+                    success = false,
+                    message = "Usuario no encontrado.",
+                    data = (object?)null,
+                    errors = (object?)null
+                });
+            }
+
+            usuario.secioniniciada = false;
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                success = true,
+                message = "Sesión cerrada correctamente.",
+                data = (object?)null,
+                errors = (object?)null
+            });
+        }
+        catch (Exception ex)
+        {
+            return this.ErrorInterno(ex);
+        }
+    }
 }
