@@ -6,6 +6,7 @@ import TableRow from "@mui/material/TableRow";
 import IconButton from "@mui/material/IconButton";
 import Chip from "@mui/material/Chip";
 import VisibilityIcon from "@mui/icons-material/Visibility";
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlineOutlined";
 
 // invierte el orden en que se muestra la fecha, de anio-mes-dia a dia-mes-anio
@@ -17,13 +18,20 @@ const formatearFecha = (fechaISO) => {
 //Pone la primera letra en mayuscula
 const capitalizar = (texto) => texto.charAt(0).toUpperCase() + texto.slice(1);
 
+const etiquetasTipo = {
+  cliente: "Cliente",
+  vendedor: "Vendedor",
+  ambos: "Cliente y vendedor",
+  administrador: "Administrador",
+};
+
 //color indicativo de la etiqueta del estado del usuario activo/inactivo
 const coloresEstado = {
   activo: { backgroundColor: "#1B8A5A", color: "#FFFFFF" },
   inactivo: { backgroundColor: "#EC3333", color: "#FFFFFF" },
 };
 
-const AdminUserTable = ({ usuarios, onVer, onEliminar }) => {
+const AdminUserTable = ({ usuarios, onVer, onEditar, onEliminar }) => {
   return (
     <Table size="small">
       <TableHead>
@@ -43,7 +51,7 @@ const AdminUserTable = ({ usuarios, onVer, onEliminar }) => {
             <TableCell>{u.rut}</TableCell>
             <TableCell>{u.nombre}</TableCell>
             <TableCell>{u.correo}</TableCell>
-            <TableCell>{capitalizar(u.tipo)}</TableCell>
+            <TableCell>{etiquetasTipo[u.tipo] ?? capitalizar(u.tipo)}</TableCell>
             <TableCell>
               <Chip label={capitalizar(u.estado)} size="small" sx={coloresEstado[u.estado]} />
             </TableCell>
@@ -51,6 +59,9 @@ const AdminUserTable = ({ usuarios, onVer, onEliminar }) => {
             <TableCell align="center">
               <IconButton size="small" onClick={() => onVer(u)} title="Ver">
                 <VisibilityIcon fontSize="small" />
+              </IconButton>
+              <IconButton size="small" onClick={() => onEditar(u)} title="Editar">
+                <EditOutlinedIcon fontSize="small" />
               </IconButton>
               <IconButton size="small" onClick={() => onEliminar(u)} title={u.tieneRegistros ?
                "Tiene registros asociados" : "Eliminar"} sx={{ color: u.tieneRegistros ? "#EC3333" : "inherit" }}>

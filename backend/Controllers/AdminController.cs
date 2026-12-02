@@ -39,10 +39,11 @@ public class AdminController : ControllerBase
                 {
                     rut = u.rut,
                     nombre = u.nombre,
-                    correo = u.correos.Select(c => c.correo1).FirstOrDefault() ?? "Sin correo",
+                    correo = u.correos.OrderBy(c => c.correo1).Select(c => c.correo1).FirstOrDefault() ?? "Sin correo",
                     tipo = u.tipousuario,
                     estado = u.secioniniciada ? "Activo" : "Inactivo", // Simulación de estado
                     registro = u.fechacreacion,
+                    fechanacimiento = u.fechanacimiento,
                     tieneRegistros = 
                         _context.venta.Any(v => v.id_vendedor == u.rut || v.id_cliente == u.rut)
                         || _context.inventarios.Any(i => i.id_usuario == u.rut)
@@ -298,11 +299,112 @@ public class AdminController : ControllerBase
                     correo = correoNuevo,
                     tipo = nuevo.tipousuario,
                     estado = "Inactivo",
-                    registro = nuevo.fechacreacion
+                    registro = nuevo.fechacreacion,
+                    fechanacimiento = nuevo.fechanacimiento,
+                    tieneRegistros = false
                 },
                 errors = (object?)null
             });
     
+        }
+        catch (Exception ex)
+        {
+            return this.ErrorInterno(ex);
+        }
+    }
+
+    // PUT: api/admin/usuarios/{rut}
+    // Edita los datos de un usuario existente. El RUT no se modifica porque es la clave primaria.
+    [HttpPut("usuarios/{rut}")]
+    public async Task<IActionResult> ActualizarUsuario(string rut, [FromBody] AdminUsuarioUpdateDto dto)
+    {
+        try
+        {
+            var usuarioExistente = await _context.usuarios
+                .Include(u => u.correos)
+                .FirstOrDefaultAsync(u => u.rut == rut);
+
+            if (usuarioExistente == null)
+                return NotFound(Error("Usuario no encontrado."));
+
+            var nombre = dto.nombre?.Trim() ?? "";
+            var correoNuevo = dto.correo?.Trim() ?? "";
+            var tipo = dto.tipousuario?.Trim().ToLowerInvariant() ?? "";
+
+            if (nombre == "" || correoNuevo == "")
+                return BadRequest(Error("Nombre y correo son obligatorios."));
+
+            if (nombre.Length < 3 || nombre.Length > 100)
+                return BadRequest(Error("El nombre debe tener entre 3 y 100 caracteres."));
+
+            if (!TiposValidos.Contains(tipo))
+                return BadRequest(Error("El tipo de usuario no es válido."));
+
+            if (string.Equals(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, rut, StringComparison.OrdinalIgnoreCase)
+                && tipo != "administrador" && tipo != "admin")
+            {
+                return BadRequest(Error("No puedes quitar tu propio rol de administrador."));
+            }
+
+            // La BD exige fecha de nacimiento desde 1940 (chk_usuario_fecha_nac)
+            if (dto.fechanacimiento < new DateOnly(1940, 1, 1) || dto.fechanacimiento > DateOnly.FromDateTime(DateTime.Today))
+                return BadRequest(Error("La fecha de nacimiento debe estar entre 1940 y hoy."));
+
+            if (!string.IsNullOrEmpty(dto.clave) && (dto.clave.Length < 8 || dto.clave.Length > 72))
+                return BadRequest(Error("La contraseña debe tener entre 8 y 72 caracteres."));
+
+            var correoActual = usuarioExistente.correos.OrderBy(c => c.correo1).FirstOrDefault();
+            if (correoActual == null || correoActual.correo1 != correoNuevo)
+            {
+                if (await _context.correos.AnyAsync(c => c.correo1 == correoNuevo && c.id_usuario != rut))
+                    return Conflict(Error("El correo ya está registrado.", "correo: ya existe."));
+
+                if (!usuarioExistente.correos.Any(c => c.correo1 == correoNuevo))
+                {
+                    if (correoActual != null)
+                        _context.correos.Remove(correoActual);
+                    _context.correos.Add(new correo { correo1 = correoNuevo, id_usuario = rut });
+                }
+            }
+
+            usuarioExistente.nombre = nombre;
+            usuarioExistente.fechanacimiento = dto.fechanacimiento;
+            usuarioExistente.tipousuario = tipo;
+
+            if (!string.IsNullOrEmpty(dto.clave))
+                usuarioExistente.clave = BCrypt.Net.BCrypt.HashPassword(dto.clave);
+
+            await _context.SaveChangesAsync();
+
+            var correoFinal = usuarioExistente.correos
+                .OrderBy(c => c.correo1)
+                .Select(c => c.correo1)
+                .FirstOrDefault() ?? correoNuevo;
+
+            var tieneRegistros =
+                await _context.venta.AnyAsync(v => v.id_vendedor == rut || v.id_cliente == rut)
+                || await _context.inventarios.AnyAsync(i => i.id_usuario == rut)
+                || await _context.solicitar2s.AnyAsync(s => s.id_oferente == rut)
+                || await _context.ofrecer1s.AnyAsync(o => o.id_usuario == rut)
+                || await _context.ofrecer2s.AnyAsync(o => o.id_usuario == rut);
+
+            return Ok(new
+            {
+                success = true,
+                message = "Usuario actualizado.",
+                data = new
+                {
+                    rut = usuarioExistente.rut,
+                    nombre = usuarioExistente.nombre,
+                    correo = correoFinal,
+                    tipo = usuarioExistente.tipousuario,
+                    estado = usuarioExistente.secioniniciada ? "Activo" : "Inactivo",
+                    registro = usuarioExistente.fechacreacion,
+                    fechanacimiento = usuarioExistente.fechanacimiento,
+                    tieneRegistros
+                },
+                errors = (object?)null
+            });
         }
         catch (Exception ex)
         {

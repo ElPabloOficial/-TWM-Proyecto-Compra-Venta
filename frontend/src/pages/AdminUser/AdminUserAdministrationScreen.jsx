@@ -10,7 +10,13 @@ import UserFormDialog from "../../components/organisms/UserFormDialog/UserFormDi
 import CustomButton from "../../components/atoms/Button/CustomButton";
 import ErrorState from "../../components/molecules/ErrorState/ErrorState";
 import ConfirmDialog from "../../components/molecules/ConfirmDialog/ConfirmDialog";
-import { listarUsuarios, crearUsuario as crearUsuarioApi, eliminarUsuario as eliminarUsuarioApi } from "../../services/adminService";
+import {
+  listarUsuarios,
+  crearUsuario as crearUsuarioApi,
+  actualizarUsuario as actualizarUsuarioApi,
+  eliminarUsuario as eliminarUsuarioApi,
+} from "../../services/adminService";
+import { authService } from "../../services/authService";
 import { useToast } from "../../context/ToastContext";
 
 const POR_PAGINA = 5; // usuarios mostrados por pagina
@@ -36,7 +42,8 @@ const AdminUserAdministrationScreen = () => {
   const [estado, setEstado] = useState("");
   const [pagina, setPagina] = useState(1);
 
-  const [dialogoAbierto, setDialogoAbierto] = useState(false); //nuevo usuario
+  const [dialogoAbierto, setDialogoAbierto] = useState(false); // crear / editar usuario
+  const [usuarioAEditar, setUsuarioAEditar] = useState(null);
   const [usuarioAEliminar, setUsuarioAEliminar] = useState(null); // usuario pendiente de confirmar
 
   const cambiarFiltro = (setter) => (valor) => {
@@ -55,15 +62,46 @@ const AdminUserAdministrationScreen = () => {
 
   useEffect(cargar, []);
 
-  const crearUsuario = async (datos) => {
+  const abrirNuevo = () => {
+    setUsuarioAEditar(null);
+    setDialogoAbierto(true);
+  };
+
+  const abrirEditar = (usuario) => {
+    setUsuarioAEditar(usuario);
+    setDialogoAbierto(true);
+  };
+
+  const cerrarDialogo = () => {
+    setDialogoAbierto(false);
+    setUsuarioAEditar(null);
+  };
+
+  const guardarUsuario = async (datos) => {
+    if (usuarioAEditar) {
+      const actualizado = await actualizarUsuarioApi(usuarioAEditar.rut, datos); // si falla, el formulario muestra el error
+      setUsuarios((actuales) => actuales.map((u) => (u.id === actualizado.id ? actualizado : u)));
+      if (authService.getCurrentUser()?.rut === actualizado.rut) {
+        authService.actualizarUsuario({
+          name: actualizado.nombre,
+          fechanacimiento: actualizado.fechaNacimiento,
+          tipousuario: actualizado.tipo,
+        });
+      }
+      cerrarDialogo();
+      mostrarToast("Usuario actualizado correctamente");
+      return;
+    }
+
     const nuevo = await crearUsuarioApi(datos); // si falla, el formulario muestra el error
-    setUsuarios([...usuarios, nuevo]);
+    setUsuarios((actuales) => [...actuales, nuevo]);
     // Se limpian los filtros y se va a la última página para que se vea el usuario nuevo
     setBusqueda("");
     setTipo("");
     setEstado("");
     setPagina(Math.ceil((usuarios.length + 1) / POR_PAGINA));
-    setDialogoAbierto(false);
+    cerrarDialogo();
+    mostrarToast("Usuario creado correctamente");
   };
 
   // El ojo abre la ficha completa del usuario
@@ -125,7 +163,7 @@ const AdminUserAdministrationScreen = () => {
           </Box>
         </Box>
 
-        <CustomButton variant="primary" onClick={() => setDialogoAbierto(true)} sx={{ border: "2px solid #EC3333" }}>
+        <CustomButton variant="primary" onClick={abrirNuevo} sx={{ border: "2px solid #EC3333" }}>
           + Nuevo
         </CustomButton>
       </Box>
@@ -151,7 +189,7 @@ const AdminUserAdministrationScreen = () => {
         ) : cargando ? (
           <Box sx={{ padding: 3, textAlign: "center", color: "#666", fontSize: 13 }}>Cargando usuarios...</Box>
         ) : (
-          <AdminUserTable usuarios={visibles} onVer={verUsuario} onEliminar={eliminarUsuario} />
+          <AdminUserTable usuarios={visibles} onVer={verUsuario} onEditar={abrirEditar} onEliminar={eliminarUsuario} />
         )}
 
         <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 2, fontSize: 12 }}>
@@ -169,9 +207,10 @@ const AdminUserAdministrationScreen = () => {
 
       <UserFormDialog
         open={dialogoAbierto}
+        usuario={usuarioAEditar}
         ruts={usuarios.map((u) => u.rut)}
-        onClose={() => setDialogoAbierto(false)}
-        onGuardar={crearUsuario}
+        onClose={cerrarDialogo}
+        onGuardar={guardarUsuario}
       />
 
       <ConfirmDialog

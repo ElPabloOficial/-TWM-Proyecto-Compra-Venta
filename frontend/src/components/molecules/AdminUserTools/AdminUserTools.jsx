@@ -29,6 +29,7 @@ const AdminUserTools = ({ busqueda, onBusqueda, tipo, onTipo, estado, onEstado }
         <MenuItem value="">Tipo: Todos</MenuItem>
         <MenuItem value="vendedor">Vendedor</MenuItem>
         <MenuItem value="cliente">Cliente</MenuItem>
+        <MenuItem value="ambos">Cliente y vendedor</MenuItem>
         <MenuItem value="administrador">Administrador</MenuItem>
       </Select>
 

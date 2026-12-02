@@ -7,7 +7,7 @@ import TextField from "@mui/material/TextField";
 import MenuItem from "@mui/material/MenuItem";
 import CustomButton from "../../atoms/Button/CustomButton";
 import formatRut, { isValidRut } from "../../../services/format";
-import { limpiarRut } from "../../../services/authService";
+import { authService, limpiarRut } from "../../../services/authService";
 import { soloLetras, esNombreValido, esCorreoValido } from "../../../services/validaciones";
 
 const vacio = {
@@ -45,25 +45,48 @@ const fechaAISO = (texto) => {
   return esReal && Number(aaaa) >= 1940 ? `${aaaa}-${mm}-${dd}` : null;
 };
 
+// "1999-12-25" -> "25/12/1999". Devuelve "" si no viene fecha válida.
+const isoAFecha = (iso) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso ?? ""));
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : "";
+};
+
 const normalizarRut = (rut) => rut.trim().replace(/\./g, "").toLowerCase();
 
 
 /*
- * Formulario para crear un usuario desde el panel de administración.
- * `ruts` es la lista de RUT ya registrados, para avisar si se repite.
+ * Formulario para crear o editar un usuario desde el panel de administración.
+ * `usuario` -> null para crear uno nuevo, o el objeto del usuario para editar.
+ * `ruts` es la lista de RUT ya registrados, para avisar si se repite al crear.
  * `onGuardar` debe devolver una promesa; si se rechaza, el mensaje se muestra en el formulario.
  * No tiene campo "Estado": la API lo calcula (Activo = tiene la sesión iniciada).
  */
-const UserFormDialog = ({ open, ruts = [], onClose, onGuardar }) => {
+const UserFormDialog = ({ open, usuario = null, ruts = [], onClose, onGuardar }) => {
+  const editando = Boolean(usuario);
+  const rutSesion = authService.getCurrentUser()?.rut ?? "";
+  const editandoCuentaPropia =
+    editando && Boolean(rutSesion) && normalizarRut(rutSesion) === normalizarRut(usuario?.rut ?? "");
   const [form, setForm] = useState(vacio);
   const [error, setError] = useState("");
   const [guardando, setGuardando] = useState(false);
 
   useEffect(() => {
-    setForm(vacio);
+    if (open && usuario) {
+      const tipoNormalizado = String(usuario.tipo ?? "").trim().toLowerCase();
+      setForm({
+        rut: formatRut(usuario.rut ?? ""),
+        nombre: usuario.nombre ?? "",
+        correo: usuario.correo && usuario.correo !== "Sin correo" ? usuario.correo : "",
+        clave: "",
+        fechaNacimiento: isoAFecha(usuario.fechaNacimiento),
+        tipo: tipoNormalizado === "admin" ? "administrador" : tipoNormalizado || "cliente",
+      });
+    } else {
+      setForm(vacio);
+    }
     setError("");
     setGuardando(false);
-  }, [open]);
+  }, [open, usuario]);
 
   const handleChange = (campo) => (e) => {
     setForm({ ...form, [campo]: e.target.value });
@@ -72,11 +95,15 @@ const UserFormDialog = ({ open, ruts = [], onClose, onGuardar }) => {
   const handleGuardar = async () => {
     const rut = form.rut.trim();
 
-    if (!rut || !form.nombre.trim() || !form.correo.trim() || !form.clave || !form.fechaNacimiento) {
-      setError("Rut, nombre, correo, contraseña y fecha de nacimiento son obligatorios.");
+    if ((!editando && (!rut || !form.clave)) || !form.nombre.trim() || !form.correo.trim() || !form.fechaNacimiento) {
+      setError(
+        editando
+          ? "Nombre, correo y fecha de nacimiento son obligatorios."
+          : "Rut, nombre, correo, contraseña y fecha de nacimiento son obligatorios."
+      );
       return;
     }
-    if (!isValidRut(rut)) {
+    if (!editando && !isValidRut(rut)) {
       setError("Ingresa un RUT válido, por ejemplo 12.345.678-5.");
       return;
     }
@@ -84,7 +111,7 @@ const UserFormDialog = ({ open, ruts = [], onClose, onGuardar }) => {
       setError("El nombre solo puede tener letras y debe tener al menos 3 caracteres.");
       return;
     }
-    if (ruts.some((r) => normalizarRut(r) === normalizarRut(rut))) {
+    if (!editando && ruts.some((r) => normalizarRut(r) === normalizarRut(rut))) {
       setError("Ya existe un usuario con ese RUT.");
       return;
     }
@@ -92,8 +119,8 @@ const UserFormDialog = ({ open, ruts = [], onClose, onGuardar }) => {
       setError("El correo electrónico no es válido.");
       return;
     }
-    if (form.clave.length < 6) {
-      setError("La contraseña debe tener al menos 6 caracteres.");
+    if ((!editando || form.clave) && (form.clave.length < 8 || form.clave.length > 72)) {
+      setError("La contraseña debe tener entre 8 y 72 caracteres.");
       return;
     }
     const fechaISO = fechaAISO(form.fechaNacimiento);
@@ -106,19 +133,30 @@ const UserFormDialog = ({ open, ruts = [], onClose, onGuardar }) => {
       return;
     }
 
-    const datos = {
-      rut: limpiarRut(rut), // sin puntos y con guion, el formato que recibe la API
-      nombre: form.nombre.trim(),
-      correo: form.correo.trim(),
-      clave: form.clave,
-      fechaNacimiento: fechaISO, // formato aaaa-mm-dd, el que recibe la API
-      tipo: form.tipo,
-    };
+    const datos = editando
+      ? {
+          nombre: form.nombre.trim(),
+          correo: form.correo.trim(),
+          ...(form.clave ? { clave: form.clave } : {}),
+          fechaNacimiento: fechaISO, // formato aaaa-mm-dd, el que recibe la API
+          tipo: form.tipo,
+        }
+      : {
+          rut: limpiarRut(rut), // sin puntos y con guion, el formato que recibe la API
+          nombre: form.nombre.trim(),
+          correo: form.correo.trim(),
+          clave: form.clave,
+          fechaNacimiento: fechaISO, // formato aaaa-mm-dd, el que recibe la API
+          tipo: form.tipo,
+        };
 
     setError("");
     setGuardando(true);
-    // La contraseña nunca se imprime: solo se confirma que se capturó
-    console.log("[Usuarios] Crear usuario:", { ...datos, clave: "[oculta]" });
+    // La contraseña nunca se imprime: solo se confirma si se capturó
+    console.log(
+      editando ? "[Usuarios] Editar usuario:" : "[Usuarios] Crear usuario:",
+      { ...datos, rut: editando ? usuario.rut : datos.rut, ...(datos.clave ? { clave: "[oculta]" } : {}) }
+    );
 
     try {
       await onGuardar(datos); // la pantalla llama a la API; si falla, el mensaje se muestra aquí
@@ -129,13 +167,15 @@ const UserFormDialog = ({ open, ruts = [], onClose, onGuardar }) => {
   };
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="xs">
-      <DialogTitle>Nuevo usuario</DialogTitle>
+    <Dialog open={open} onClose={guardando ? undefined : onClose} fullWidth maxWidth="xs">
+      <DialogTitle>{editando ? "Editar usuario" : "Nuevo usuario"}</DialogTitle>
       <DialogContent sx={{ display: "flex", flexDirection: "column", gap: 2, paddingTop: "8px !important" }}>
         <TextField
           label="Rut"
           placeholder="12.345.678-5"
           size="small"
+          disabled={editando}
+          helperText={editando ? "El RUT no se puede modificar." : undefined}
           value={form.rut}
           onChange={(e) => setForm({ ...form, rut: formatRut(e.target.value) })}
           slotProps={{ htmlInput: { maxLength: 12 } }}
@@ -155,12 +195,14 @@ const UserFormDialog = ({ open, ruts = [], onClose, onGuardar }) => {
           slotProps={{ htmlInput: { maxLength: 100 } }}
         />
         <TextField
-          label="Contraseña"
+          label={editando ? "Nueva contraseña (opcional)" : "Contraseña"}
           type="password"
           size="small"
           autoComplete="new-password"
+          helperText={editando ? "Déjala vacía para mantener la contraseña actual." : "Entre 8 y 72 caracteres."}
           value={form.clave}
           onChange={handleChange("clave")}
+          slotProps={{ htmlInput: { maxLength: 72 } }}
         />
         <TextField
           label="Fecha de nacimiento"
@@ -174,9 +216,18 @@ const UserFormDialog = ({ open, ruts = [], onClose, onGuardar }) => {
           }}
         />
 
-        <TextField select label="Tipo de usuario" size="small" value={form.tipo} onChange={handleChange("tipo")}>
+        <TextField
+          select
+          label="Tipo de usuario"
+          size="small"
+          disabled={editandoCuentaPropia}
+          helperText={editandoCuentaPropia ? "No puedes cambiar tu propio rol de administrador." : undefined}
+          value={form.tipo}
+          onChange={handleChange("tipo")}
+        >
           <MenuItem value="cliente">Cliente</MenuItem>
           <MenuItem value="vendedor">Vendedor</MenuItem>
+          <MenuItem value="ambos">Cliente y vendedor</MenuItem>
           <MenuItem value="administrador">Administrador</MenuItem>
         </TextField>
 
@@ -187,7 +238,7 @@ const UserFormDialog = ({ open, ruts = [], onClose, onGuardar }) => {
           Cancelar
         </CustomButton>
         <CustomButton variant="primary" size="small" onClick={handleGuardar} disabled={guardando} sx={{ border: "2px solid #EC3333" }}>
-          {guardando ? "Guardando..." : "Guardar"}
+          {guardando ? "Guardando..." : editando ? "Guardar cambios" : "Guardar"}
         </CustomButton>
       </DialogActions>
     </Dialog>

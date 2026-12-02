@@ -17,6 +17,7 @@ const aUsuarioTabla = (u) => {
         tipo: tipo === 'admin' ? 'administrador' : tipo,
         estado: String(u.estado ?? '').toLowerCase(),
         registro: String(u.registro).slice(0, 10), // aaaa-mm-dd
+        fechaNacimiento: u.fechanacimiento ? String(u.fechanacimiento).slice(0, 10) : '', // aaaa-mm-dd
         tieneRegistros: Boolean(u.tieneRegistros), //tiene ventas, inventario u otras publicaciones
     };
 };
@@ -40,6 +41,21 @@ export async function crearUsuario(datos) {
         },
     });
     return aUsuarioTabla(creado);
+}
+
+// datos: { nombre, correo, clave (opcional), fechaNacimiento (aaaa-mm-dd), tipo }
+export async function actualizarUsuario(rut, datos) {
+    const actualizado = await pedir(`/admin/usuarios/${encodeURIComponent(rut)}`, {
+        method: 'PUT',
+        body: {
+            nombre: datos.nombre,
+            correo: datos.correo,
+            clave: datos.clave || null,
+            fechanacimiento: datos.fechaNacimiento,
+            tipousuario: datos.tipo,
+        },
+    });
+    return aUsuarioTabla(actualizado);
 }
 
 export async function eliminarUsuario(rut) {
