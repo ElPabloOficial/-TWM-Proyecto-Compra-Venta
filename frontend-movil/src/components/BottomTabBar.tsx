@@ -1,0 +1,141 @@
+import React, { type ComponentProps } from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { TabKey } from '../types';
+import { COLORS } from '../theme/colors';
+
+type IoniconName = ComponentProps<typeof Ionicons>['name'];
+
+interface TabDef {
+  key: TabKey;
+  label: string;
+  icon: IoniconName;
+  activeIcon: IoniconName;
+}
+
+const TABS: TabDef[] = [
+  { key: 'inicio', label: 'Inicio', icon: 'home-outline', activeIcon: 'home' },
+  { key: 'categorias', label: 'Categorías', icon: 'grid-outline', activeIcon: 'grid' },
+  { key: 'favoritos', label: 'Favoritos', icon: 'heart-outline', activeIcon: 'heart' },
+  { key: 'carrito', label: 'Carrito', icon: 'cart-outline', activeIcon: 'cart' },
+  { key: 'mas', label: 'Más', icon: 'menu-outline', activeIcon: 'menu' },
+];
+
+interface BottomTabBarProps {
+  activeTab: TabKey;
+  onSelectTab: (tab: TabKey) => void;
+  cartCount?: number;
+}
+
+export default function BottomTabBar({
+  activeTab,
+  onSelectTab,
+  cartCount = 0,
+}: BottomTabBarProps) {
+  const insets = useSafeAreaInsets();
+
+  return (
+    <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 8) }]}>
+      {TABS.map((tab) => {
+        const isActive = activeTab === tab.key;
+        const iconName = isActive ? tab.activeIcon : tab.icon;
+        const showBadge = tab.key === 'carrito' && cartCount > 0;
+
+        return (
+          <TouchableOpacity
+            key={tab.key}
+            activeOpacity={0.75}
+            style={styles.tabItem}
+            onPress={() => onSelectTab(tab.key)}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: isActive }}
+            accessibilityLabel={tab.label}
+          >
+            {isActive && <View style={styles.activeIndicator} />}
+
+            <View style={styles.iconBox}>
+              <Ionicons
+                name={iconName}
+                size={21}
+                color={isActive ? COLORS.primary : COLORS.iconInactive}
+              />
+              {showBadge && (
+                <View style={styles.badge}>
+                  <Text style={styles.badgeText}>
+                    {cartCount > 99 ? '99+' : cartCount}
+                  </Text>
+                </View>
+              )}
+            </View>
+
+            <Text
+              style={[styles.label, isActive && styles.labelActive]}
+              numberOfLines={1}
+            >
+              {tab.label}
+            </Text>
+          </TouchableOpacity>
+        );
+      })}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  bar: {
+    flexDirection: 'row',
+    backgroundColor: COLORS.white,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.border,
+    paddingHorizontal: 4,
+  },
+  tabItem: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingTop: 7,
+    position: 'relative',
+  },
+  activeIndicator: {
+    position: 'absolute',
+    top: -1,
+    width: 28,
+    height: 2,
+    backgroundColor: COLORS.primary,
+  },
+  iconBox: {
+    width: 34,
+    height: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+    marginBottom: 2,
+  },
+  badge: {
+    position: 'absolute',
+    top: -3,
+    right: -3,
+    minWidth: 16,
+    height: 16,
+    borderRadius: 8,
+    backgroundColor: COLORS.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 3,
+  },
+  badgeText: {
+    fontSize: 9.5,
+    fontWeight: '700',
+    color: COLORS.white,
+  },
+  label: {
+    fontSize: 10.5,
+    fontWeight: '500',
+    color: COLORS.iconInactive,
+  },
+  labelActive: {
+    color: COLORS.primary,
+    fontWeight: '600',
+  },
+});
