@@ -1,20 +1,10 @@
-import React, { type ComponentProps } from 'react';
+import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { TabKey } from '../types';
 import { COLORS } from '../theme/colors';
 
-type IoniconName = ComponentProps<typeof Ionicons>['name'];
-
-interface TabDef {
-  key: TabKey;
-  label: string;
-  icon: IoniconName;
-  activeIcon: IoniconName;
-}
-
-const TABS: TabDef[] = [
+const TABS = [
   { key: 'inicio', label: 'Inicio', icon: 'home-outline', activeIcon: 'home' },
   { key: 'categorias', label: 'Categorías', icon: 'grid-outline', activeIcon: 'grid' },
   { key: 'favoritos', label: 'Favoritos', icon: 'heart-outline', activeIcon: 'heart' },
@@ -22,17 +12,7 @@ const TABS: TabDef[] = [
   { key: 'mas', label: 'Más', icon: 'menu-outline', activeIcon: 'menu' },
 ];
 
-interface BottomTabBarProps {
-  activeTab: TabKey;
-  onSelectTab: (tab: TabKey) => void;
-  cartCount?: number;
-}
-
-export default function BottomTabBar({
-  activeTab,
-  onSelectTab,
-  cartCount = 0,
-}: BottomTabBarProps) {
+export default function BottomTabBar({ activeTab, onSelectTab, cartCount = 0 }) {
   const insets = useSafeAreaInsets();
 
   return (

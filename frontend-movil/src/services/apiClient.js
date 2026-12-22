@@ -2,7 +2,7 @@ import { Platform } from 'react-native';
 
 // BACKEND: URL base de la API REST en ASP.NET Core (/backend).
 // En emulador Android se usa 10.0.2.2 para apuntar al PC host.
-// En teléfono físico con Expo Go se lee EXPO_PUBLIC_API_URL desde frontend-movil/.env (o .env.local).
+// En teléfono físico con Expo Go se lee EXPO_PUBLIC_API_URL desde .env (o .env.local).
 const HOST_POR_DEFECTO =
   Platform.OS === 'android' ? 'http://10.0.2.2:5097' : 'http://localhost:5097';
 
@@ -11,46 +11,24 @@ export const API_URL =
 
 const TIMEOUT_MS = 15000;
 
-let tokenActual: string | null = null;
-let onUnauthorizedCallback: (() => void) | null = null;
+let tokenActual = null;
+let onUnauthorizedCallback = null;
 
-export interface ApiError extends Error {
-  status?: number;
-}
-
-export interface PedirOptions {
-  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
-  body?: unknown;
-  token?: string | null;
-  timeoutMs?: number;
-}
-
-interface ApiEnvelope<T> {
-  success?: boolean;
-  message?: string;
-  title?: string;
-  data?: T;
-  errors?: string[] | null;
-}
-
-export function setAuthToken(token: string | null | undefined): void {
+export function setAuthToken(token) {
   tokenActual = token || null;
 }
 
-export function getAuthToken(): string | null {
+export function getAuthToken() {
   return tokenActual;
 }
 
-export function setOnUnauthorized(callback: (() => void) | null): void {
+export function setOnUnauthorized(callback) {
   onUnauthorizedCallback = callback;
 }
 
 // BACKEND: helper único para las peticiones HTTP hacia API_URL.
 // Adjunta el JWT en Authorization: Bearer <token> y maneja errores 401/403.
-export async function pedir<T = unknown>(
-  ruta: string,
-  { method = 'GET', body, token, timeoutMs = TIMEOUT_MS }: PedirOptions = {}
-): Promise<T | undefined> {
+export async function pedir(ruta, { method = 'GET', body, token, timeoutMs = TIMEOUT_MS } = {}) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
   const bearer = token ?? tokenActual;
@@ -70,25 +48,25 @@ export async function pedir<T = unknown>(
       if (bearer && onUnauthorizedCallback) {
         onUnauthorizedCallback();
       }
-      const err: ApiError = new Error('Tu sesión no es válida. Vuelve a iniciar sesión.');
+      const err = new Error('Tu sesión no es válida. Vuelve a iniciar sesión.');
       err.status = 401;
       throw err;
     }
 
     if (respuesta.status === 403) {
-      const err: ApiError = new Error('No tienes permiso para realizar esta acción.');
+      const err = new Error('No tienes permiso para realizar esta acción.');
       err.status = 403;
       throw err;
     }
 
-    const cuerpo = (await respuesta.json().catch(() => null)) as ApiEnvelope<T> | null;
+    const cuerpo = await respuesta.json().catch(() => null);
 
     if (!respuesta.ok) {
       const detalle =
         Array.isArray(cuerpo?.errors) && cuerpo.errors.length
           ? ` (${cuerpo.errors.join(', ')})`
           : '';
-      const err: ApiError = new Error(
+      const err = new Error(
         (cuerpo?.message ?? cuerpo?.title ?? 'Error en el servidor.') + detalle
       );
       err.status = respuesta.status;
@@ -96,8 +74,8 @@ export async function pedir<T = unknown>(
     }
 
     return cuerpo?.data;
-  } catch (e: unknown) {
-    if (e instanceof Error && e.name === 'AbortError') {
+  } catch (e) {
+    if (e?.name === 'AbortError') {
       throw new Error('Tiempo de espera agotado al conectar con la API.');
     }
     throw e;
@@ -107,7 +85,7 @@ export async function pedir<T = unknown>(
 }
 
 // Arma la URL pública de imágenes servidas por wwwroot del backend
-export const urlImagen = (ruta: string | null | undefined): string | null => {
+export const urlImagen = (ruta) => {
   if (!ruta || typeof ruta !== 'string') return null;
   if (/^(https?:|data:|blob:)/i.test(ruta)) return ruta;
   if (/^(file:|[a-zA-Z]:[\\/]|\\\\)/i.test(ruta.trim())) return null;

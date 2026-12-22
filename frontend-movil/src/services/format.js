@@ -1,4 +1,4 @@
-export const formatoCLP = (valor: number | string | null | undefined): string => {
+export const formatoCLP = (valor) => {
   if (valor === null || valor === undefined || Number.isNaN(Number(valor))) {
     return 'Consultar precio';
   }
@@ -9,10 +9,10 @@ export const formatoCLP = (valor: number | string | null | undefined): string =>
   return `$${conPuntos}`;
 };
 
-export const limpiarRut = (rut: string | null | undefined): string =>
+export const limpiarRut = (rut) =>
   String(rut ?? '').replace(/[.\s]/g, '').toUpperCase();
 
-export const formatearRut = (valor: string | null | undefined): string => {
+export const formatearRut = (valor) => {
   let out = String(valor ?? '')
     .replace(/[^0-9kK]/g, '')
     .replace(/[kK](?=.)/g, '')

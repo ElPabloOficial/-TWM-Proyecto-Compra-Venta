@@ -1,25 +1,10 @@
-import type { CartItem, ItemTipo } from '../types';
 import { pedir } from './apiClient';
-
-interface ApiCarritoFila {
-  id_carrito?: number;
-  tipo: ItemTipo;
-  id_item: number;
-  nombre?: string | null;
-  cantidad?: number | null;
-  total?: number | null;
-}
-
-interface ApiCarritoResponse {
-  productos?: ApiCarritoFila[];
-  servicios?: ApiCarritoFila[];
-}
 
 // Todos estos endpoints requieren sesión JWT (CarritoController [Authorize]).
 
 // BACKEND: GET /api/carrito
-export async function obtenerCarrito(): Promise<CartItem[]> {
-  const datos = await pedir<ApiCarritoResponse>('/carrito');
+export async function obtenerCarrito() {
+  const datos = await pedir('/carrito');
   return [
     ...(datos?.productos ?? []),
     ...(datos?.servicios ?? []),
@@ -34,11 +19,7 @@ export async function obtenerCarrito(): Promise<CartItem[]> {
 }
 
 // BACKEND: POST /api/carrito/agregar
-export async function agregarAlCarrito(
-  tipo: ItemTipo,
-  id: number,
-  cantidad = 1
-): Promise<unknown> {
+export async function agregarAlCarrito(tipo, id, cantidad = 1) {
   return pedir('/carrito/agregar', {
     method: 'POST',
     body: {
@@ -50,11 +31,7 @@ export async function agregarAlCarrito(
 }
 
 // BACKEND: PUT /api/carrito/actualizar
-export async function actualizarCantidadCarrito(
-  tipo: ItemTipo,
-  id: number,
-  cantidad: number
-): Promise<unknown> {
+export async function actualizarCantidadCarrito(tipo, id, cantidad) {
   return pedir('/carrito/actualizar', {
     method: 'PUT',
     body: {
@@ -66,7 +43,7 @@ export async function actualizarCantidadCarrito(
 }
 
 // BACKEND: DELETE /api/carrito/eliminar/{tipo}/{id}
-export async function quitarDelCarrito(tipo: ItemTipo, id: number): Promise<unknown> {
+export async function quitarDelCarrito(tipo, id) {
   return pedir(`/carrito/eliminar/${tipo}/${id}`, {
     method: 'DELETE',
   });

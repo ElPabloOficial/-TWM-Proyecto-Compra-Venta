@@ -2,7 +2,6 @@ import React, { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import type { NavigateTabOptions, TabKey } from './src/types';
 import { StoreProvider, useStore } from './src/context/StoreContext';
 import HomeScreen from './src/screens/HomeScreen';
 import PlaceholderScreen from './src/screens/PlaceholderScreen';
@@ -12,11 +11,11 @@ import ToastBanner from './src/components/ToastBanner';
 import { COLORS } from './src/theme/colors';
 
 function MainApp() {
-  const [activeTab, setActiveTab] = useState<TabKey>('inicio');
-  const [openAuthOnMas, setOpenAuthOnMas] = useState<boolean>(false);
+  const [activeTab, setActiveTab] = useState('inicio');
+  const [openAuthOnMas, setOpenAuthOnMas] = useState(false);
   const { cartCount, toast, hideToast } = useStore();
 
-  const handleNavigateTab = useCallback((tab: TabKey, options?: NavigateTabOptions) => {
+  const handleNavigateTab = useCallback((tab, options) => {
     if (tab === 'mas' && options?.openAuth) {
       setOpenAuthOnMas(true);
     }

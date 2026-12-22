@@ -1,32 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import type { User } from '../types';
 import { API_URL, pedir, setAuthToken } from './apiClient';
 import { limpiarRut } from './format';
 
 const KEY_TOKEN = 'ahorraton_auth_token';
 const KEY_USER = 'ahorraton_auth_user';
 
-interface ApiUsuario {
-  rut: string;
-  nombre: string;
-  tipousuario: string;
-  fechanacimiento?: string | null;
-}
-
-interface LoginResponseBody {
-  message?: string;
-  data?: {
-    token?: string;
-    usuario?: ApiUsuario;
-  };
-}
-
-export interface SessionData {
-  token: string | null;
-  user: User | null;
-}
-
-const adaptarUsuario = (u: ApiUsuario): User => ({
+const adaptarUsuario = (u) => ({
   id: u.rut,
   name: u.nombre,
   rut: u.rut,
@@ -36,7 +15,7 @@ const adaptarUsuario = (u: ApiUsuario): User => ({
 });
 
 // Restaura JWT y datos básicos guardados en el dispositivo
-export async function cargarSesionGuardada(): Promise<SessionData> {
+export async function cargarSesionGuardada() {
   try {
     const [token, userJson] = await Promise.all([
       AsyncStorage.getItem(KEY_TOKEN),
@@ -46,7 +25,7 @@ export async function cargarSesionGuardada(): Promise<SessionData> {
       setAuthToken(null);
       return { token: null, user: null };
     }
-    const user = JSON.parse(userJson) as User;
+    const user = JSON.parse(userJson);
     setAuthToken(token);
     return { token, user };
   } catch {
@@ -57,13 +36,10 @@ export async function cargarSesionGuardada(): Promise<SessionData> {
 
 // BACKEND: POST /api/usuarios/login (UsuariosController.Login)
 // Envía { rut, clave } y recibe { token, usuario }. El token dura 2 horas.
-export async function iniciarSesion(
-  rut: string,
-  clave: string
-): Promise<{ token: string; user: User }> {
+export async function iniciarSesion(rut, clave) {
   const rutLimpio = limpiarRut(rut);
 
-  let respuesta: Response;
+  let respuesta;
   try {
     respuesta = await fetch(`${API_URL}/usuarios/login`, {
       method: 'POST',
@@ -76,13 +52,13 @@ export async function iniciarSesion(
     );
   }
 
-  const cuerpo = (await respuesta.json().catch(() => null)) as LoginResponseBody | null;
+  const cuerpo = await respuesta.json().catch(() => null);
 
   if (respuesta.status === 401) {
     throw new Error('RUT o contraseña inválida.');
   }
 
-  if (!respuesta.ok || !cuerpo?.data?.token || !cuerpo.data.usuario) {
+  if (!respuesta.ok || !cuerpo?.data?.token) {
     throw new Error(cuerpo?.message ?? 'No se pudo iniciar sesión.');
   }
 
@@ -99,7 +75,7 @@ export async function iniciarSesion(
 }
 
 // BACKEND: POST /api/usuarios/logout (requiere JWT)
-export async function cerrarSesion(token: string | null): Promise<void> {
+export async function cerrarSesion(token) {
   if (token) {
     await pedir('/usuarios/logout', { method: 'POST', token }).catch(() => null);
   }
@@ -110,7 +86,7 @@ export async function cerrarSesion(token: string | null): Promise<void> {
   ]);
 }
 
-export async function limpiarSesionLocal(): Promise<void> {
+export async function limpiarSesionLocal() {
   setAuthToken(null);
   await Promise.all([
     AsyncStorage.removeItem(KEY_TOKEN),

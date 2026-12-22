@@ -13,21 +13,13 @@ import { COLORS } from '../theme/colors';
 
 const LOGO = require('../../assets/logo.png');
 
-interface HomeHeaderProps {
-  searchValue: string;
-  onSearchChange: (text: string) => void;
-  onSearchSubmit: () => void;
-  onNotificationsPress: () => void;
-  unreadCount?: number;
-}
-
 export default function HomeHeader({
   searchValue,
   onSearchChange,
   onSearchSubmit,
   onNotificationsPress,
   unreadCount = 0,
-}: HomeHeaderProps) {
+}) {
   const insets = useSafeAreaInsets();
 
   return (

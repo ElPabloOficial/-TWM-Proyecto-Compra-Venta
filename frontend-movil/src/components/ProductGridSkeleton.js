@@ -2,15 +2,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { COLORS } from '../theme/colors';
 
-interface ProductGridSkeletonProps {
-  count?: number;
-  cardWidth?: number;
-}
-
-export default function ProductGridSkeleton({
-  count = 4,
-  cardWidth,
-}: ProductGridSkeletonProps) {
+export default function ProductGridSkeleton({ count = 4, cardWidth }) {
   return (
     <View style={styles.grid}>
       {Array.from({ length: count }).map((_, index) => (

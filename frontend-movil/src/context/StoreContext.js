@@ -6,17 +6,7 @@ import React, {
   useMemo,
   useRef,
   useState,
-  type ReactNode,
 } from 'react';
-import type {
-  ActionResult,
-  CartItem,
-  CatalogItem,
-  NotificationItem,
-  ToastState,
-  ToastType,
-  User,
-} from '../types';
 import { setOnUnauthorized } from '../services/apiClient';
 import {
   cargarSesionGuardada,
@@ -39,42 +29,21 @@ import {
   obtenerLeidas,
 } from '../services/notificationService';
 
-interface StoreContextValue {
-  user: User | null;
-  token: string | null;
-  authReady: boolean;
-  cartItems: CartItem[];
-  cartCount: number;
-  favoriteKeys: string[];
-  notifications: NotificationItem[];
-  unreadNotificationsCount: number;
-  toast: ToastState | null;
-  login: (rut: string, clave: string) => Promise<User>;
-  logout: () => Promise<void>;
-  addToCart: (item: CatalogItem) => Promise<ActionResult>;
-  toggleFavorite: (item: CatalogItem) => Promise<ActionResult>;
-  isFavorite: (clave: string) => boolean;
-  markAllNotificationsRead: () => Promise<void>;
-  refreshUserData: () => Promise<void>;
-  showToast: (message: string, type?: ToastType) => void;
-  hideToast: () => void;
-}
+const StoreContext = createContext(null);
 
-const StoreContext = createContext<StoreContextValue | null>(null);
+export function StoreProvider({ children }) {
+  const [user, setUser] = useState(null);
+  const [token, setToken] = useState(null);
+  const [authReady, setAuthReady] = useState(false);
 
-export function StoreProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [token, setToken] = useState<string | null>(null);
-  const [authReady, setAuthReady] = useState<boolean>(false);
+  const [cartItems, setCartItems] = useState([]);
+  const [favoriteKeys, setFavoriteKeys] = useState([]);
+  const [notifications, setNotifications] = useState([]);
+  const [readNotifIds, setReadNotifIds] = useState(new Set());
+  const [toast, setToast] = useState(null);
+  const timerRef = useRef(null);
 
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
-  const [favoriteKeys, setFavoriteKeys] = useState<string[]>([]);
-  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
-  const [readNotifIds, setReadNotifIds] = useState<Set<string>>(() => new Set());
-  const [toast, setToast] = useState<ToastState | null>(null);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const showToast = useCallback((message: string, type: ToastType = 'success') => {
+  const showToast = useCallback((message, type = 'success') => {
     if (timerRef.current) clearTimeout(timerRef.current);
     setToast({ message, type, id: Date.now() });
     timerRef.current = setTimeout(() => setToast(null), 2800);
@@ -96,7 +65,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   // BACKEND: sincroniza carrito (GET /api/carrito), favoritos (GET /api/wishlist)
   // y notificaciones (GET /api/notificaciones) usando el JWT guardado en apiClient
-  const syncUserData = useCallback(async (rut: string) => {
+  const syncUserData = useCallback(async (rut) => {
     const [carritoRes, wishlistRes, notifsRes, leidasSet] = await Promise.allSettled([
       obtenerCarrito(),
       obtenerMiWishlist(),
@@ -154,7 +123,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   // BACKEND: llama a POST /api/usuarios/login y luego sincroniza datos del usuario
   const login = useCallback(
-    async (rut: string, clave: string): Promise<User> => {
+    async (rut, clave) => {
       const res = await iniciarSesion(rut, clave);
       setToken(res.token);
       setUser(res.user);
@@ -175,7 +144,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   // BACKEND: agrega al carrito con POST /api/carrito/agregar y vuelve a leer GET /api/carrito
   const addToCart = useCallback(
-    async (item: CatalogItem): Promise<ActionResult> => {
+    async (item) => {
       if (!user || !token) {
         showToast('Inicia sesión para agregar productos al carrito', 'info');
         return { requiresAuth: true };
@@ -187,10 +156,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setCartItems(actualizado);
         showToast(`${item.nombre} se agregó al carro`);
         return { ok: true };
-      } catch (e: unknown) {
-        const msg = e instanceof Error ? e.message : 'No se pudo agregar al carro.';
-        showToast(msg, 'error');
-        return { ok: false, error: msg };
+      } catch (e) {
+        showToast(e.message ?? 'No se pudo agregar al carro.', 'error');
+        return { ok: false, error: e.message };
       }
     },
     [showToast, token, user]
@@ -198,7 +166,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   // BACKEND: alterna favorito en POST /api/wishlist/agregar o DELETE /api/wishlist/eliminar/{tipo}/{id}
   const toggleFavorite = useCallback(
-    async (item: CatalogItem): Promise<ActionResult> => {
+    async (item) => {
       if (!user || !token) {
         showToast('Inicia sesión para guardar favoritos', 'info');
         return { requiresAuth: true };
@@ -218,10 +186,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           showToast(`${item.nombre} se guardó en favoritos`);
         }
         return { ok: true };
-      } catch (e: unknown) {
-        const msg = e instanceof Error ? e.message : 'No se pudo actualizar favoritos.';
-        showToast(msg, 'error');
-        return { ok: false, error: msg };
+      } catch (e) {
+        showToast(e.message ?? 'No se pudo actualizar favoritos.', 'error');
+        return { ok: false, error: e.message };
       }
     },
     [favoriteKeys, showToast, token, user]
@@ -235,7 +202,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [notifications, user]);
 
   const isFavorite = useCallback(
-    (clave: string) => favoriteKeys.includes(clave),
+    (clave) => favoriteKeys.includes(clave),
     [favoriteKeys]
   );
 
@@ -255,7 +222,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
   }, [syncUserData, token, user]);
 
-  const value = useMemo<StoreContextValue>(
+  const value = useMemo(
     () => ({
       user,
       token,
@@ -301,7 +268,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
 
-export function useStore(): StoreContextValue {
+export function useStore() {
   const ctx = useContext(StoreContext);
   if (!ctx) throw new Error('useStore debe usarse dentro de StoreProvider');
   return ctx;

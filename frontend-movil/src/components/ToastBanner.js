@@ -2,15 +2,9 @@ import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { ToastState } from '../types';
 import { COLORS } from '../theme/colors';
 
-interface ToastBannerProps {
-  toast: ToastState | null;
-  onDismiss: () => void;
-}
-
-export default function ToastBanner({ toast, onDismiss }: ToastBannerProps) {
+export default function ToastBanner({ toast, onDismiss }) {
   const insets = useSafeAreaInsets();
   if (!toast) return null;
 

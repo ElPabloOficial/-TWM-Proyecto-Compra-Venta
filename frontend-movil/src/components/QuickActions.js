@@ -1,30 +1,16 @@
-import React, { type ComponentProps } from 'react';
+import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS } from '../theme/colors';
 
-export type QuickActionKey = 'categorias' | 'ofertas' | 'productos' | 'servicios';
-
-type IoniconName = ComponentProps<typeof Ionicons>['name'];
-
-interface QuickActionDef {
-  key: QuickActionKey;
-  label: string;
-  icon: IoniconName;
-}
-
-const ACCIONES: QuickActionDef[] = [
+const ACCIONES = [
   { key: 'categorias', label: 'Categorías', icon: 'grid-outline' },
   { key: 'ofertas', label: 'Ofertas', icon: 'pricetag-outline' },
   { key: 'productos', label: 'Productos', icon: 'cube-outline' },
   { key: 'servicios', label: 'Servicios', icon: 'construct-outline' },
 ];
 
-interface QuickActionsProps {
-  onPressAction?: (key: QuickActionKey) => void;
-}
-
-export default function QuickActions({ onPressAction }: QuickActionsProps) {
+export default function QuickActions({ onPressAction }) {
   return (
     <View style={styles.row}>
       {ACCIONES.map((accion) => (

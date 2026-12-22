@@ -17,12 +17,7 @@ import { API_URL } from '../services/apiClient';
 import { formatearRut } from '../services/format';
 import { COLORS } from '../theme/colors';
 
-interface ProfileScreenProps {
-  onGoHome?: () => void;
-  onBack?: () => void;
-}
-
-export default function ProfileScreen({ onGoHome, onBack }: ProfileScreenProps) {
+export default function ProfileScreen({ onGoHome, onBack }) {
   const insets = useSafeAreaInsets();
   const {
     user,
@@ -33,11 +28,11 @@ export default function ProfileScreen({ onGoHome, onBack }: ProfileScreenProps) 
     logout,
   } = useStore();
 
-  const [rut, setRut] = useState<string>('');
-  const [clave, setClave] = useState<string>('');
-  const [mostrarClave, setMostrarClave] = useState<boolean>(false);
-  const [enviando, setEnviando] = useState<boolean>(false);
-  const [error, setError] = useState<string>('');
+  const [rut, setRut] = useState('');
+  const [clave, setClave] = useState('');
+  const [mostrarClave, setMostrarClave] = useState(false);
+  const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState('');
 
   // BACKEND: envía credenciales a POST /api/usuarios/login mediante StoreContext.login
   const handleLogin = async () => {
@@ -52,8 +47,8 @@ export default function ProfileScreen({ onGoHome, onBack }: ProfileScreenProps) 
       await login(rut, clave);
       setClave('');
       onGoHome?.();
-    } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : 'No se pudo iniciar sesión.');
+    } catch (e) {
+      setError(e?.message ?? 'No se pudo iniciar sesión.');
     } finally {
       setEnviando(false);
     }

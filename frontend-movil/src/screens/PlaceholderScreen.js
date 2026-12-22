@@ -1,20 +1,11 @@
-import React, { type ComponentProps } from 'react';
+import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { TabKey } from '../types';
 import { useStore } from '../context/StoreContext';
 import { COLORS } from '../theme/colors';
 
-type IoniconName = ComponentProps<typeof Ionicons>['name'];
-
-interface TabMeta {
-  title: string;
-  icon: IoniconName;
-  description: string;
-}
-
-const META: Record<Exclude<TabKey, 'inicio'>, TabMeta> = {
+const META = {
   categorias: {
     title: 'Categorías',
     icon: 'grid-outline',
@@ -37,15 +28,7 @@ const META: Record<Exclude<TabKey, 'inicio'>, TabMeta> = {
   },
 };
 
-interface PlaceholderScreenProps {
-  tabKey: Exclude<TabKey, 'inicio'>;
-  onGoHome: () => void;
-}
-
-export default function PlaceholderScreen({
-  tabKey,
-  onGoHome,
-}: PlaceholderScreenProps) {
+export default function PlaceholderScreen({ tabKey, onGoHome }) {
   const insets = useSafeAreaInsets();
   const { cartCount, favoriteKeys } = useStore();
   const info = META[tabKey] ?? META.categorias;

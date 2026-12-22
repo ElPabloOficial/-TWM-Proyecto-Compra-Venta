@@ -1,18 +1,8 @@
 import React from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import type { CatalogItem } from '../types';
 import { COLORS } from '../theme/colors';
 import { formatoCLP } from '../services/format';
-
-interface ProductCardProps {
-  item: CatalogItem;
-  isFavorite: boolean;
-  onToggleFavorite?: (item: CatalogItem) => void;
-  onAddToCart?: (item: CatalogItem) => void;
-  onPressItem?: (item: CatalogItem) => void;
-  cardWidth?: number;
-}
 
 // Tarjeta de producto/servicio con los campos entregados por GET /api/catalogo
 export default function ProductCard({
@@ -22,7 +12,7 @@ export default function ProductCard({
   onAddToCart,
   onPressItem,
   cardWidth,
-}: ProductCardProps) {
+}) {
   const imageSource = item.imagenUrl ? { uri: item.imagenUrl } : null;
   const hasPrice = item.precio !== null && item.precio !== undefined;
   const hasOffer = hasPrice && item.precioAnterior !== null && item.descuentoPct > 0;

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, type ComponentProps } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -8,30 +8,11 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { NavigateTabOptions, TabKey } from '../types';
 import { useStore } from '../context/StoreContext';
 import ProfileScreen from './ProfileScreen';
 import { COLORS } from '../theme/colors';
 
-type IoniconName = ComponentProps<typeof Ionicons>['name'];
-
-interface MenuItemDef {
-  key: string;
-  label: string;
-  icon: IoniconName;
-  badge?: number;
-  onPress: () => void;
-}
-
-interface MenuRowProps {
-  icon: IoniconName;
-  label: string;
-  badge?: number;
-  onPress: () => void;
-  isLast: boolean;
-}
-
-function MenuRow({ icon, label, badge = 0, onPress, isLast }: MenuRowProps) {
+function MenuRow({ icon, label, badge, onPress, isLast }) {
   return (
     <TouchableOpacity
       activeOpacity={0.65}
@@ -61,12 +42,7 @@ function MenuRow({ icon, label, badge = 0, onPress, isLast }: MenuRowProps) {
   );
 }
 
-interface MenuSectionProps {
-  title: string;
-  items: MenuItemDef[];
-}
-
-function MenuSection({ title, items }: MenuSectionProps) {
+function MenuSection({ title, items }) {
   if (!items.length) return null;
   return (
     <View style={styles.section}>
@@ -87,17 +63,11 @@ function MenuSection({ title, items }: MenuSectionProps) {
   );
 }
 
-interface MoreScreenProps {
-  onNavigateTab?: (tab: TabKey, options?: NavigateTabOptions) => void;
-  initialShowAuth?: boolean;
-  onClearInitialAuth?: () => void;
-}
-
 export default function MoreScreen({
   onNavigateTab,
   initialShowAuth = false,
   onClearInitialAuth,
-}: MoreScreenProps) {
+}) {
   const insets = useSafeAreaInsets();
   const {
     user,
@@ -108,7 +78,7 @@ export default function MoreScreen({
     showToast,
   } = useStore();
 
-  const [mostrarPerfil, setMostrarPerfil] = useState<boolean>(initialShowAuth);
+  const [mostrarPerfil, setMostrarPerfil] = useState(initialShowAuth);
 
   useEffect(() => {
     if (initialShowAuth) {
@@ -135,7 +105,7 @@ export default function MoreScreen({
   const esVendedor = ['vendedor', 'ambos'].includes(tipoUsuario);
   const esAdmin = ['admin', 'administrador'].includes(tipoUsuario);
 
-  const abrirFuncion = (nombre: string, requiereSesion = true) => {
+  const abrirFuncion = (nombre, requiereSesion = true) => {
     if (requiereSesion && !user) {
       showToast(`Inicia sesión para ver ${nombre.toLowerCase()}`, 'info');
       setMostrarPerfil(true);
@@ -146,14 +116,14 @@ export default function MoreScreen({
 
   const inicial = user?.name ? user.name.trim().charAt(0).toUpperCase() : '?';
 
-  const explorarItems: MenuItemDef[] = [
+  const explorarItems = [
     { key: 'inicio', label: 'Inicio', icon: 'home-outline', onPress: () => onNavigateTab?.('inicio') },
     { key: 'categorias', label: 'Categorías', icon: 'grid-outline', onPress: () => onNavigateTab?.('categorias') },
     { key: 'favoritos', label: 'Favoritos', icon: 'heart-outline', badge: favoriteKeys.length, onPress: () => onNavigateTab?.('favoritos') },
     { key: 'carrito', label: 'Carrito', icon: 'cart-outline', badge: cartCount, onPress: () => onNavigateTab?.('carrito') },
   ];
 
-  const actividadItems: MenuItemDef[] = [
+  const actividadItems = [
     { key: 'notificaciones', label: 'Notificaciones', icon: 'notifications-outline', badge: unreadNotificationsCount, onPress: () => abrirFuncion('Notificaciones') },
     { key: 'pedidos', label: 'Mis pedidos', icon: 'bag-check-outline', onPress: () => abrirFuncion('Mis pedidos') },
     { key: 'envios', label: 'Seguimiento de envíos', icon: 'cube-outline', onPress: () => abrirFuncion('Seguimiento de envíos') },
@@ -163,13 +133,13 @@ export default function MoreScreen({
     { key: 'devoluciones', label: 'Devoluciones', icon: 'return-up-back-outline', onPress: () => abrirFuncion('Devoluciones') },
   ];
 
-  const cuentaItems: MenuItemDef[] = [
+  const cuentaItems = [
     { key: 'perfil', label: 'Mi perfil', icon: 'person-outline', onPress: () => setMostrarPerfil(true) },
     { key: 'direcciones', label: 'Mis direcciones', icon: 'location-outline', onPress: () => abrirFuncion('Mis direcciones') },
     { key: 'historial', label: 'Historial de compras', icon: 'time-outline', onPress: () => abrirFuncion('Historial') },
   ];
 
-  const vendedorItems: MenuItemDef[] = esVendedor
+  const vendedorItems = esVendedor
     ? [
         { key: 'inventario', label: 'Inventario', icon: 'layers-outline', onPress: () => abrirFuncion('Inventario') },
         { key: 'servicios', label: 'Mis servicios', icon: 'construct-outline', onPress: () => abrirFuncion('Mis servicios') },
@@ -179,7 +149,7 @@ export default function MoreScreen({
       ]
     : [];
 
-  const adminItems: MenuItemDef[] = esAdmin
+  const adminItems = esAdmin
     ? [
         { key: 'admin', label: 'Panel de administración', icon: 'shield-checkmark-outline', onPress: () => abrirFuncion('Panel de administración') },
         { key: 'admin-users', label: 'Gestión de usuarios', icon: 'people-outline', onPress: () => abrirFuncion('Gestión de usuarios') },

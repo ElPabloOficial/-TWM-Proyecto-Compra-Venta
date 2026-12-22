@@ -1,22 +1,11 @@
 import React from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import type { CatalogItem } from '../types';
 import { COLORS } from '../theme/colors';
 import { formatoCLP } from '../services/format';
 
-interface OfferBannerProps {
-  oferta: CatalogItem | null;
-  onPressOffer?: (oferta: CatalogItem) => void;
-  onPressSeeOffers?: () => void;
-}
-
 // Banner principal alimentado por la oferta con mayor descuento de GET /api/catalogo
-export default function OfferBanner({
-  oferta,
-  onPressOffer,
-  onPressSeeOffers,
-}: OfferBannerProps) {
+export default function OfferBanner({ oferta, onPressOffer, onPressSeeOffers }) {
   const imageSource = oferta?.imagenUrl ? { uri: oferta.imagenUrl } : null;
 
   return (

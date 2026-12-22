@@ -9,10 +9,9 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import type { CatalogItem, ItemTipo, NavigateTabOptions, TabKey } from '../types';
 import HomeHeader from '../components/HomeHeader';
 import OfferBanner from '../components/OfferBanner';
-import QuickActions, { type QuickActionKey } from '../components/QuickActions';
+import QuickActions from '../components/QuickActions';
 import ProductCard from '../components/ProductCard';
 import ProductGridSkeleton from '../components/ProductGridSkeleton';
 import { useStore } from '../context/StoreContext';
@@ -24,21 +23,14 @@ const CANTIDAD_DESTACADOS = 4;
 const PADDING_H = 14;
 const CARD_GAP = 10;
 
-type FiltroActivo = null | 'oferta' | 'producto' | 'servicio' | 'busqueda';
-
 // Mismo criterio que HomeScreen.jsx en la web: primero ofertas con mayor descuento
-const destacados = (items: CatalogItem[], tipo: ItemTipo): CatalogItem[] =>
+const destacados = (items, tipo) =>
   items
     .filter((i) => i.tipo === tipo)
     .sort((a, b) => b.descuentoPct - a.descuentoPct)
     .slice(0, CANTIDAD_DESTACADOS);
 
-interface HomeScreenProps {
-  onNavigateTab?: (tab: TabKey, options?: NavigateTabOptions) => void;
-  onOpenSection?: (item: CatalogItem) => void;
-}
-
-export default function HomeScreen({ onNavigateTab, onOpenSection }: HomeScreenProps) {
+export default function HomeScreen({ onNavigateTab, onOpenSection }) {
   const { width } = useWindowDimensions();
   const {
     user,
@@ -52,12 +44,12 @@ export default function HomeScreen({ onNavigateTab, onOpenSection }: HomeScreenP
     showToast,
   } = useStore();
 
-  const [catalogo, setCatalogo] = useState<CatalogItem[]>([]);
-  const [cargando, setCargando] = useState<boolean>(true);
-  const [refrescando, setRefrescando] = useState<boolean>(false);
-  const [errorApi, setErrorApi] = useState<string>('');
-  const [busqueda, setBusqueda] = useState<string>('');
-  const [filtroActivo, setFiltroActivo] = useState<FiltroActivo>(null);
+  const [catalogo, setCatalogo] = useState([]);
+  const [cargando, setCargando] = useState(true);
+  const [refrescando, setRefrescando] = useState(false);
+  const [errorApi, setErrorApi] = useState('');
+  const [busqueda, setBusqueda] = useState('');
+  const [filtroActivo, setFiltroActivo] = useState(null); // null | 'oferta' | 'producto' | 'servicio' | 'busqueda'
 
   const cardWidth = Math.floor((width - PADDING_H * 2 - CARD_GAP) / 2);
 
@@ -78,10 +70,10 @@ export default function HomeScreen({ onNavigateTab, onOpenSection }: HomeScreenP
         if (esRefresh) {
           await refreshUserData();
         }
-      } catch (e: unknown) {
-        const msg =
-          e instanceof Error ? e.message : `No se pudo conectar con la API (${API_URL}).`;
-        setErrorApi(msg);
+      } catch (e) {
+        setErrorApi(
+          e?.message || `No se pudo conectar con la API (${API_URL}).`
+        );
       } finally {
         if (esRefresh) {
           setRefrescando(false);
@@ -97,7 +89,7 @@ export default function HomeScreen({ onNavigateTab, onOpenSection }: HomeScreenP
     cargarCatalogo(false);
   }, [cargarCatalogo]);
 
-  const ofertaDelDia = useMemo<CatalogItem | null>(
+  const ofertaDelDia = useMemo(
     () =>
       [...catalogo]
         .filter(
@@ -144,7 +136,7 @@ export default function HomeScreen({ onNavigateTab, onOpenSection }: HomeScreenP
     return base.slice(0, 30);
   }, [catalogo, filtroActivo, busqueda]);
 
-  const handleSearchChange = (text: string) => {
+  const handleSearchChange = (text) => {
     setBusqueda(text);
     if (!text.trim() && filtroActivo === 'busqueda') {
       setFiltroActivo(null);
@@ -155,7 +147,7 @@ export default function HomeScreen({ onNavigateTab, onOpenSection }: HomeScreenP
     setFiltroActivo(busqueda.trim() ? 'busqueda' : null);
   };
 
-  const handleQuickAction = (key: QuickActionKey) => {
+  const handleQuickAction = (key) => {
     if (key === 'categorias') {
       onNavigateTab?.('categorias');
       return;
@@ -166,17 +158,17 @@ export default function HomeScreen({ onNavigateTab, onOpenSection }: HomeScreenP
   };
 
   // BACKEND: POST /api/carrito/agregar (redirige al login si no hay JWT)
-  const handleAddToCart = async (item: CatalogItem) => {
+  const handleAddToCart = async (item) => {
     const res = await addToCart(item);
-    if (res.requiresAuth) {
+    if (res?.requiresAuth) {
       onNavigateTab?.('mas', { openAuth: true });
     }
   };
 
   // BACKEND: POST /api/wishlist/agregar o DELETE /api/wishlist/eliminar/{tipo}/{id}
-  const handleToggleFavorite = async (item: CatalogItem) => {
+  const handleToggleFavorite = async (item) => {
     const res = await toggleFavorite(item);
-    if (res.requiresAuth) {
+    if (res?.requiresAuth) {
       onNavigateTab?.('mas', { openAuth: true });
     }
   };
@@ -197,7 +189,7 @@ export default function HomeScreen({ onNavigateTab, onOpenSection }: HomeScreenP
     showToast(`${primera.titulo}: ${primera.descripcion}`, 'info');
   };
 
-  const handlePressItem = (item: CatalogItem) => {
+  const handlePressItem = (item) => {
     showToast(item.nombre, 'info');
     onOpenSection?.(item);
   };
@@ -211,7 +203,7 @@ export default function HomeScreen({ onNavigateTab, onOpenSection }: HomeScreenP
           ? 'Servicios'
           : `Resultados: "${busqueda.trim()}"`;
 
-  const renderGrid = (items: CatalogItem[], textoVacio: string) => {
+  const renderGrid = (items, textoVacio) => {
     if (cargando) {
       return <ProductGridSkeleton count={CANTIDAD_DESTACADOS} cardWidth={cardWidth} />;
     }
