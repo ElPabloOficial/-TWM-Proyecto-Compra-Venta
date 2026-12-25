@@ -4,21 +4,21 @@
 // coinciden con los alias de la consulta del servicio (SELECT col AS "Propiedad").
 namespace backend.DTOs.Funciones;
 
-/// <summary>Fila devuelta por <c>f_consolidacion_2</c>.</summary>
+// Fila devuelta por f_consolidacion_2.
 public class ClientesPorProductoRow
 {
     public string? Rut { get; set; }
     public string? Nombre { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_consolidacion_4</c>.</summary>
+// Fila devuelta por f_consolidacion_4.
 public class ClientesPorServicioRow
 {
     public string? Rut { get; set; }
     public string? Nombre { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_consolidacion_5</c>.</summary>
+// Fila devuelta por f_consolidacion_5.
 public class ResumenClienteRow
 {
     public string? Rut { get; set; }
@@ -27,7 +27,7 @@ public class ResumenClienteRow
     public bool? CalificaDescuento { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_consolidacion_6</c>.</summary>
+// Fila devuelta por f_consolidacion_6.
 public class VentasPorArticuloVendedorRow
 {
     public string? RutVendedor { get; set; }
@@ -36,7 +36,7 @@ public class VentasPorArticuloVendedorRow
     public decimal? TotalVendido { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_consolidacion_7</c>.</summary>
+// Fila devuelta por f_consolidacion_7.
 public class VentasFinDeSemanaVsHabilesRow
 {
     public string? TipoDia { get; set; }
@@ -44,7 +44,7 @@ public class VentasFinDeSemanaVsHabilesRow
     public decimal? TotalVendido { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_consolidacion_8</c>.</summary>
+// Fila devuelta por f_consolidacion_8.
 public class VariacionIngresosRow
 {
     public decimal? IngresoMesActual { get; set; }
@@ -52,7 +52,7 @@ public class VariacionIngresosRow
     public decimal? VariacionPorcentual { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_consolidacion_9</c>.</summary>
+// Fila devuelta por f_consolidacion_9.
 public class VentasConDescuentoRow
 {
     public int? IdVenta { get; set; }
@@ -62,40 +62,40 @@ public class VentasConDescuentoRow
     public decimal? PrecioOferta { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_georreferenciacion_1</c>.</summary>
+// Fila devuelta por f_georreferenciacion_1.
 public class CiudadesPorServicioRow
 {
     public string? Ciudad { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_georreferenciacion_2</c>.</summary>
+// Fila devuelta por f_georreferenciacion_2.
 public class CiudadesPorProductoRow
 {
     public string? Ciudad { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_georreferenciacion_3</c>.</summary>
+// Fila devuelta por f_georreferenciacion_3.
 public class VendedoresProductosRow
 {
     public string? Vendedor { get; set; }
     public string? Producto { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_georreferenciacion_4</c>.</summary>
+// Fila devuelta por f_georreferenciacion_4.
 public class PromedioDiasPorEmpresaRow
 {
     public string? EmpresaTransporte { get; set; }
     public decimal? PromedioDias { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_georreferenciacion_5</c>.</summary>
+// Fila devuelta por f_georreferenciacion_5.
 public class VolumenPorRegionRow
 {
     public string? Region { get; set; }
     public long? Volumen { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_georreferenciacion_7</c>.</summary>
+// Fila devuelta por f_georreferenciacion_7.
 public class DireccionesRow
 {
     public string? Comuna { get; set; }
@@ -103,7 +103,7 @@ public class DireccionesRow
     public int? Numero { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_fidelizacion_1</c>.</summary>
+// Fila devuelta por f_fidelizacion_1.
 public class ProductoMasVendidoRow
 {
     public int? IdProducto { get; set; }
@@ -111,7 +111,7 @@ public class ProductoMasVendidoRow
     public long? CantidadVentas { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_fidelizacion_2</c>.</summary>
+// Fila devuelta por f_fidelizacion_2.
 public class ServicioMasVendidoRow
 {
     public int? IdServicio { get; set; }
@@ -119,7 +119,7 @@ public class ServicioMasVendidoRow
     public long? CantidadVentas { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_fidelizacion_4</c>.</summary>
+// Fila devuelta por f_fidelizacion_4.
 public class ProductosMejorCalificadosRow
 {
     public int? IdProducto { get; set; }
@@ -127,21 +127,21 @@ public class ProductosMejorCalificadosRow
     public decimal? PromedioCalificacion { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_fidelizacion_5</c>.</summary>
+// Fila devuelta por f_fidelizacion_5.
 public class VendedoresBajaCalificacionRow
 {
     public string? Rut { get; set; }
     public string? Nombre { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_fidelizacion_6</c>.</summary>
+// Fila devuelta por f_fidelizacion_6.
 public class VendedoresServiciosSinCalificacionesRow
 {
     public string? Rut { get; set; }
     public string? Nombre { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_fidelizacion_7</c>.</summary>
+// Fila devuelta por f_fidelizacion_7.
 public class ComentariosPorPalabraRow
 {
     public string? RutVendedor { get; set; }
@@ -152,7 +152,7 @@ public class ComentariosPorPalabraRow
     public string? Comentario { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_fidelizacion_8</c>.</summary>
+// Fila devuelta por f_fidelizacion_8.
 public class UsuariosMasActivosCalificandoRow
 {
     public string? Rut { get; set; }
@@ -160,7 +160,7 @@ public class UsuariosMasActivosCalificandoRow
     public long? TotalCalificaciones { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_fidelizacion_10</c>.</summary>
+// Fila devuelta por f_fidelizacion_10.
 public class MensajesSinResponder48hRow
 {
     public int? IdMensaje { get; set; }
@@ -171,7 +171,7 @@ public class MensajesSinResponder48hRow
     public int? IdVenta { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_json_1</c>.</summary>
+// Fila devuelta por f_json_1.
 public class ValorCaracteristicaRow
 {
     public int? Id { get; set; }
@@ -179,7 +179,7 @@ public class ValorCaracteristicaRow
     public string? Valor { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_json_2</c>.</summary>
+// Fila devuelta por f_json_2.
 public class ServiciosPorModalidadRow
 {
     public int? Id { get; set; }
@@ -187,21 +187,21 @@ public class ServiciosPorModalidadRow
     public string? Modalidad { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_json_3</c>.</summary>
+// Fila devuelta por f_json_3.
 public class PesoPromedioInventarioRow
 {
     public int? IdInventario { get; set; }
     public decimal? PesoPromedio { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_json_4</c>.</summary>
+// Fila devuelta por f_json_4.
 public class ProductosSinCaracteristicaRow
 {
     public int? IdProducto { get; set; }
     public string? Nombre { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_json_5</c>.</summary>
+// Fila devuelta por f_json_5.
 public class VariantesColorTallaRow
 {
     public int? IdProducto { get; set; }
@@ -212,21 +212,21 @@ public class VariantesColorTallaRow
     public string? Ancho { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_json_6</c>.</summary>
+// Fila devuelta por f_json_6.
 public class ProductosConDimensionesRow
 {
     public int? Id { get; set; }
     public string? Nombre { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_exclusion_1</c>.</summary>
+// Fila devuelta por f_exclusion_1.
 public class ServiciosNoContratadosRow
 {
     public int? IdServicio { get; set; }
     public string? Nombre { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_exclusion_2</c>.</summary>
+// Fila devuelta por f_exclusion_2.
 public class PedidosPorVendedorCategoriaRow
 {
     public string? RutVendedor { get; set; }
@@ -235,7 +235,7 @@ public class PedidosPorVendedorCategoriaRow
     public int? TotalPedidos { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_exclusion_3</c>.</summary>
+// Fila devuelta por f_exclusion_3.
 public class ClientesDeVendedorRow
 {
     public string? RutCliente { get; set; }
@@ -243,7 +243,7 @@ public class ClientesDeVendedorRow
     public long? Compras { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_exclusion_4</c>.</summary>
+// Fila devuelta por f_exclusion_4.
 public class UsuariosRolDualRow
 {
     public string? Rut { get; set; }
@@ -254,7 +254,7 @@ public class UsuariosRolDualRow
     public long? ServiciosOfrecidos { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_exclusion_5</c>.</summary>
+// Fila devuelta por f_exclusion_5.
 public class ClientesActivosSinComprasRow
 {
     public string? RutCliente { get; set; }
@@ -262,14 +262,14 @@ public class ClientesActivosSinComprasRow
     public string? Tipo { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_exclusion_6</c>.</summary>
+// Fila devuelta por f_exclusion_6.
 public class CategoriasVaciasRow
 {
     public int? IdCategoria { get; set; }
     public string? NombreCategoria { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_exclusion_7</c>.</summary>
+// Fila devuelta por f_exclusion_7.
 public class ClientesTodasCategoriasRow
 {
     public string? RutCliente { get; set; }
@@ -279,7 +279,7 @@ public class ClientesTodasCategoriasRow
     public bool? Cumple { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_exclusion_8</c>.</summary>
+// Fila devuelta por f_exclusion_8.
 public class ServiciosMultiRegionRow
 {
     public long? IdServicio { get; set; }
@@ -287,7 +287,7 @@ public class ServiciosMultiRegionRow
     public long? Regiones { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_exclusion_9</c>.</summary>
+// Fila devuelta por f_exclusion_9.
 public class ProductosCompradosJuntosRow
 {
     public string? ProductoA { get; set; }
@@ -295,7 +295,7 @@ public class ProductosCompradosJuntosRow
     public long? VecesCompradosJuntos { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_inventario_1</c>.</summary>
+// Fila devuelta por f_inventario_1.
 public class DevolucionesPorClienteRow
 {
     public string? Cliente { get; set; }
@@ -303,7 +303,7 @@ public class DevolucionesPorClienteRow
     public string? Motivo { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_inventario_2</c>.</summary>
+// Fila devuelta por f_inventario_2.
 public class ProductosEnOfertaRow
 {
     public int? IdProducto { get; set; }
@@ -316,7 +316,7 @@ public class ProductosEnOfertaRow
     public bool? EstadoOferta { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_inventario_4</c>.</summary>
+// Fila devuelta por f_inventario_4.
 public class DeseosConOfertaRow
 {
     public string? Rut { get; set; }
@@ -327,7 +327,7 @@ public class DeseosConOfertaRow
     public DateOnly? FechaFin { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_inventario_5</c>.</summary>
+// Fila devuelta por f_inventario_5.
 public class TasaDevolucionesEmprendedorRow
 {
     public string? Emprendedor { get; set; }
@@ -336,7 +336,7 @@ public class TasaDevolucionesEmprendedorRow
     public decimal? PorcentajeDevoluciones { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_inventario_6</c>.</summary>
+// Fila devuelta por f_inventario_6.
 public class ProductosStockColoresRow
 {
     public string? NombreProducto { get; set; }
@@ -344,7 +344,7 @@ public class ProductosStockColoresRow
     public decimal? InventarioTotal { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_inventario_7</c>.</summary>
+// Fila devuelta por f_inventario_7.
 public class VentasAnuladasRow
 {
     public int? IdVenta { get; set; }
@@ -354,7 +354,7 @@ public class VentasAnuladasRow
     public string? CodigoTransferencia { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_inventario_8</c>.</summary>
+// Fila devuelta por f_inventario_8.
 public class ConversionListaDeseosRow
 {
     public int? IdProducto { get; set; }
@@ -364,7 +364,7 @@ public class ConversionListaDeseosRow
     public decimal? TasaConversion { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_validacion_1</c>.</summary>
+// Fila devuelta por f_validacion_1.
 public class EdadClientesRow
 {
     public string? RutUsuario { get; set; }
@@ -374,14 +374,14 @@ public class EdadClientesRow
     public int? EdadAnios { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_validacion_3</c>.</summary>
+// Fila devuelta por f_validacion_3.
 public class GruposEtariosRow
 {
     public int? GrupoEtario { get; set; }
     public long? CantidadClientes { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_validacion_5</c>.</summary>
+// Fila devuelta por f_validacion_5.
 public class EmprendedoresEmpresaRow
 {
     public string? RutEmprendedor { get; set; }
@@ -391,7 +391,7 @@ public class EmprendedoresEmpresaRow
     public string? PaginaWeb { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_validacion_6</c>.</summary>
+// Fila devuelta por f_validacion_6.
 public class DireccionesDespachoRow
 {
     public int? Id { get; set; }
@@ -403,7 +403,7 @@ public class DireccionesDespachoRow
     public int? IdComuna { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_validacion_7</c>.</summary>
+// Fila devuelta por f_validacion_7.
 public class EmprendedoresMayores60Row
 {
     public string? Rut { get; set; }
@@ -414,7 +414,7 @@ public class EmprendedoresMayores60Row
     public string? Categoria { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_validacion_8</c>.</summary>
+// Fila devuelta por f_validacion_8.
 public class MediosPagoRow
 {
     public int? Id { get; set; }
@@ -423,7 +423,7 @@ public class MediosPagoRow
     public int? CodigoTransferencia { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_logicas_1</c>.</summary>
+// Fila devuelta por f_logicas_1.
 public class FacturaRow
 {
     public int? FolioFactura { get; set; }
@@ -438,7 +438,7 @@ public class FacturaRow
     public decimal? TotalAPagar { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_logicas_3</c>.</summary>
+// Fila devuelta por f_logicas_3.
 public class RendimientoVendedorRow
 {
     public string? IdVendedor { get; set; }
@@ -448,7 +448,7 @@ public class RendimientoVendedorRow
     public string? CategoriaRendimiento { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_logicas_4</c>.</summary>
+// Fila devuelta por f_logicas_4.
 public class LtvClientesRow
 {
     public string? RutCliente { get; set; }
@@ -461,7 +461,7 @@ public class LtvClientesRow
     public int? AntiguedadDias { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_logicas_5</c>.</summary>
+// Fila devuelta por f_logicas_5.
 public class JerarquiaCategoriasRow
 {
     public int? IdCat { get; set; }
@@ -470,13 +470,13 @@ public class JerarquiaCategoriasRow
     public int? Nivel { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_logicas_6</c>.</summary>
+// Fila devuelta por f_logicas_6.
 public class UtilidadProyectadaRow
 {
     public decimal? UtilidadProyectada { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_logicas_7</c>.</summary>
+// Fila devuelta por f_logicas_7.
 public class EmpresasPorGiroRow
 {
     public string? GiroEmpresa { get; set; }
@@ -485,13 +485,13 @@ public class EmpresasPorGiroRow
     public decimal? SuperficieTotalKm2 { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_logicas_8</c>.</summary>
+// Fila devuelta por f_logicas_8.
 public class PromedioNuevosClientesRow
 {
     public decimal? PromedioDiarioNuevosClientes { get; set; }
 }
 
-/// <summary>Fila devuelta por <c>f_logicas_10</c>.</summary>
+// Fila devuelta por f_logicas_10.
 public class CatalogoUnificadoRow
 {
     public string? TipoBien { get; set; }
@@ -506,14 +506,14 @@ public class CatalogoUnificadoRow
     public string? DisponibilidadBien { get; set; }
 }
 
-/// <summary>Cuerpo para <c>f_dml</c> (INSERT / UPDATE / DELETE genérico).</summary>
+// Cuerpo para f_dml (INSERT / UPDATE / DELETE genérico).
 public class DmlRequestDto
 {
     public string Tabla { get; set; } = "";
-    /// <summary>INSERT | UPDATE | DELETE (o INSERTAR | ACTUALIZAR | ELIMINAR).</summary>
+    // INSERT | UPDATE | DELETE (o INSERTAR | ACTUALIZAR | ELIMINAR).
     public string Operacion { get; set; } = "";
-    /// <summary>Objeto JSON { "columna": valor, ... }.</summary>
+    // Objeto JSON { "columna": valor, ... }.
     public System.Text.Json.JsonElement? Datos { get; set; }
-    /// <summary>Objeto JSON opcional para identificar filas en UPDATE/DELETE.</summary>
+    // Objeto JSON opcional para identificar filas en UPDATE/DELETE.
     public System.Text.Json.JsonElement? Filtro { get; set; }
 }

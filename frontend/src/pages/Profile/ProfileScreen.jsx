@@ -103,8 +103,12 @@ const ProfileScreen = () => {
         mostrarToast("Para cambiar la contraseña ingresa la actual y la nueva.", "error");
         return;
       }
-      if (form.passwordNueva.length < CLAVE_MINIMA) {
-        mostrarToast(`La nueva contraseña debe tener al menos ${CLAVE_MINIMA} caracteres.`, "error");
+      if (/\s/.test(form.passwordNueva)) {
+        mostrarToast("La nueva contraseña no puede contener espacios.", "error");
+        return;
+      }
+      if (form.passwordNueva.length < CLAVE_MINIMA || form.passwordNueva.length > 72) {
+        mostrarToast(`La nueva contraseña debe tener entre ${CLAVE_MINIMA} y 72 caracteres.`, "error");
         return;
       }
       if (form.passwordNueva !== form.passwordConfirmar) {

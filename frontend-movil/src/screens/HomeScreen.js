@@ -30,7 +30,7 @@ const destacados = (items, tipo) =>
     .sort((a, b) => b.descuentoPct - a.descuentoPct)
     .slice(0, CANTIDAD_DESTACADOS);
 
-export default function HomeScreen({ onNavigateTab, onOpenSection }) {
+export default function HomeScreen({ onNavigateTab, onOpenSection, onOpenCatalog }) {
   const { width } = useWindowDimensions();
   const {
     user,
@@ -144,12 +144,23 @@ export default function HomeScreen({ onNavigateTab, onOpenSection }) {
   };
 
   const handleSearchSubmit = () => {
-    setFiltroActivo(busqueda.trim() ? 'busqueda' : null);
+    const q = busqueda.trim();
+    if (onOpenCatalog) {
+      onOpenCatalog(q ? { q } : {});
+      return;
+    }
+    setFiltroActivo(q ? 'busqueda' : null);
   };
 
   const handleQuickAction = (key) => {
     if (key === 'categorias') {
       onNavigateTab?.('categorias');
+      return;
+    }
+    if (onOpenCatalog) {
+      if (key === 'ofertas') onOpenCatalog({ oferta: true });
+      else if (key === 'productos') onOpenCatalog({ estado: 'producto' });
+      else if (key === 'servicios') onOpenCatalog({ estado: 'servicio' });
       return;
     }
     if (key === 'ofertas') setFiltroActivo('oferta');
@@ -190,7 +201,6 @@ export default function HomeScreen({ onNavigateTab, onOpenSection }) {
   };
 
   const handlePressItem = (item) => {
-    showToast(item.nombre, 'info');
     onOpenSection?.(item);
   };
 
@@ -279,7 +289,11 @@ export default function HomeScreen({ onNavigateTab, onOpenSection }) {
             <OfferBanner
               oferta={ofertaDelDia}
               onPressOffer={handlePressItem}
-              onPressSeeOffers={() => setFiltroActivo('oferta')}
+              onPressSeeOffers={() =>
+                onOpenCatalog
+                  ? onOpenCatalog({ oferta: Boolean(ofertaDelDia) })
+                  : setFiltroActivo('oferta')
+              }
             />
 
             <QuickActions onPressAction={handleQuickAction} />
@@ -290,7 +304,11 @@ export default function HomeScreen({ onNavigateTab, onOpenSection }) {
                 <TouchableOpacity
                   activeOpacity={0.7}
                   style={styles.seeAllButton}
-                  onPress={() => setFiltroActivo('producto')}
+                  onPress={() =>
+                    onOpenCatalog
+                      ? onOpenCatalog({ estado: 'producto' })
+                      : setFiltroActivo('producto')
+                  }
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 4 }}
                 >
                   <Text style={styles.seeAllText}>Ver todo</Text>
@@ -310,7 +328,11 @@ export default function HomeScreen({ onNavigateTab, onOpenSection }) {
                 <TouchableOpacity
                   activeOpacity={0.7}
                   style={styles.seeAllButton}
-                  onPress={() => setFiltroActivo('servicio')}
+                  onPress={() =>
+                    onOpenCatalog
+                      ? onOpenCatalog({ estado: 'servicio' })
+                      : setFiltroActivo('servicio')
+                  }
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 4 }}
                 >
                   <Text style={styles.seeAllText}>Ver todo</Text>

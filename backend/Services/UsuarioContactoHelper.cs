@@ -53,8 +53,8 @@ public static class UsuarioContactoHelper
             var digitos = new string(limpio.Where(char.IsDigit).ToArray());
             if (digitos.Length == 11 && digitos.StartsWith("56")) digitos = digitos.Substring(2);
 
-            if (digitos.Length != 9 || !int.TryParse(digitos, out var numeroTel))
-                errores.Add($"{etiqueta}: \"{limpio}\" debe tener 9 dígitos (ej. +56 9 1234 5678).");
+            if (digitos.Length != 9 || digitos[0] == '0' || !int.TryParse(digitos, out var numeroTel) || numeroTel < 100000000)
+                errores.Add($"{etiqueta}: \"{limpio}\" debe ser un número chileno de 9 dígitos (ej. +56 9 1234 5678).");
             else if (!deseados.Contains(numeroTel))
                 deseados.Add(numeroTel);
         }

@@ -74,14 +74,25 @@ public class VentasController : ControllerBase
         return (int)Math.Round(precio, MidpointRounding.AwayFromZero);
     }
 
-    // Precio de un servicio: lo pone cada vendedor en la tabla Valorar.
-    private static int PrecioServicio(servicio s, List<valorar> precios)
+    // Precio de un servicio: lo pone cada vendedor en la tabla Valorar, menos el descuento de la oferta vigente
+    // (misma regla que el trigger fn_calcular_total_generar4).
+    private static int PrecioServicio(servicio s, List<valorar> precios, string? vendedorRut = null)
     {
-        var vendedor = s.ofrecer2s.FirstOrDefault()?.id_usuario;
+        var vendedor = vendedorRut ?? s.ofrecer2s.FirstOrDefault()?.id_usuario;
         var propio = precios.FirstOrDefault(v => v.id_servicio == s.id && v.id_usuario == vendedor);
-        if (propio != null) return propio.precio;
+        decimal precio = propio?.precio ?? precios.FirstOrDefault(v => v.id_servicio == s.id)?.precio ?? 0;
 
-        return precios.FirstOrDefault(v => v.id_servicio == s.id)?.precio ?? 0;
+        var hoy = DateOnly.FromDateTime(DateTime.Today);
+        var oferta = s.id_ofertaNavigation;
+        var vigente = oferta != null
+            && oferta.estado == true
+            && (s.fechainicio == null || s.fechainicio <= hoy)
+            && (s.fechafin == null || hoy <= s.fechafin);
+
+        if (vigente)
+            precio *= 1 - (decimal)oferta!.preciooferta;
+
+        return (int)Math.Round(precio, MidpointRounding.AwayFromZero);
     }
 
     // POST: api/ventas (Checkout)
@@ -106,6 +117,7 @@ public class VentasController : ControllerBase
                 .ToListAsync();
 
             var itemsServicios = await _context.crear4s
+                .Include(c => c.id_servicioNavigation).ThenInclude(s => s.id_ofertaNavigation)
                 .Include(c => c.id_servicioNavigation).ThenInclude(s => s.ofrecer2s)
                 .Where(c => c.id_usuario == rutCliente)
                 .ToListAsync();
@@ -151,32 +163,79 @@ public class VentasController : ControllerBase
                 .Where(v => idsServicios.Contains(v.id_servicio))
                 .ToListAsync();
 
-            // Envío: la empresa la elige el comprador y su precio se cobra junto con el pedido
-            var (envio, paquete, errorEnvio) = await PrepararEnvioAsync(
-                dto, itemsProductos.Select(i => ((string?)i.id_productoNavigation.caracteristicas, i.cantidad)).ToList());
-            if (errorEnvio != null) return errorEnvio;
+            // Validar stock antes de iniciar la transacción para responder 400 con un mensaje claro
+            if (itemsProductos.Count > 0)
+            {
+                var idsProductosCarrito = itemsProductos.Select(i => i.id_producto).Distinct().ToList();
+                var stockActual = await _context.almacenars
+                    .AsNoTracking()
+                    .Where(a => idsProductosCarrito.Contains(a.id_producto))
+                    .GroupBy(a => a.id_producto)
+                    .Select(g => new { id = g.Key, total = g.Sum(a => a.stockactual) })
+                    .ToListAsync();
+
+                var sinStock = itemsProductos
+                    .Select(i => new
+                    {
+                        nombre = i.id_productoNavigation.nombre,
+                        pedido = i.cantidad,
+                        disponible = stockActual.FirstOrDefault(s => s.id == i.id_producto)?.total ?? 0
+                    })
+                    .Where(x => x.disponible < x.pedido)
+                    .ToList();
+
+                if (sinStock.Count > 0)
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "No hay stock suficiente: "
+                            + string.Join("; ", sinStock.Select(x => $"«{x.nombre}» (pediste {x.pedido}, quedan {x.disponible})"))
+                            + "."
+                    });
+            }
+
+            // Agrupar el carrito por vendedor (como en un marketplace: una orden/boleta por vendedor).
+            // Además, los triggers de la BD (trg_calcular_total_generar4 y fn_validar_consistencia_venta)
+            // exigen que cada Venta pertenezca al vendedor de todos sus ítems.
+            var vendedoresOrdenados = itemsProductos
+                .Select(i => i.id_productoNavigation.ofrecer1s.First().id_usuario)
+                .Concat(itemsServicios.Select(i => i.id_servicioNavigation.ofrecer2s.First().id_usuario))
+                .Distinct()
+                .ToList();
+
+            var gruposPorVendedor = new List<(
+                string Vendedor,
+                List<crear3> Productos,
+                List<crear4> Servicios,
+                OpcionEnvio? Envio,
+                PaqueteEnvio? Paquete)>();
+
+            foreach (var vendedorRut in vendedoresOrdenados)
+            {
+                var prodsGrupo = itemsProductos
+                    .Where(i => i.id_productoNavigation.ofrecer1s.First().id_usuario == vendedorRut)
+                    .ToList();
+                var servsGrupo = itemsServicios
+                    .Where(i => i.id_servicioNavigation.ofrecer2s.First().id_usuario == vendedorRut)
+                    .ToList();
+
+                // Envío por vendedor (solo si requiere despacho y ese vendedor tiene productos físicos)
+                var (envioGrupo, paqueteGrupo, errorEnvio) = await PrepararEnvioAsync(
+                    dto,
+                    prodsGrupo.Select(i => ((string?)i.id_productoNavigation.caracteristicas, i.cantidad)).ToList());
+                if (errorEnvio != null) return errorEnvio;
+
+                gruposPorVendedor.Add((vendedorRut, prodsGrupo, servsGrupo, envioGrupo, paqueteGrupo));
+            }
 
             using var transaction = await _context.Database.BeginTransactionAsync();
 
             try
             {
-                // 2. Calcular Totales con el mismo precio que muestra el catálogo (con la oferta vigente aplicada)
-                int netoTotal = 0;
-
-                foreach (var item in itemsProductos)
-                    netoTotal += PrecioProducto(item.id_productoNavigation) * item.cantidad;
-
-                foreach (var item in itemsServicios)
-                    netoTotal += PrecioServicio(item.id_servicioNavigation, preciosServicio) * item.cantidad;
-
-                // El envío va dentro del Neto (la base valida: Neto = productos + servicios + costo_envio)
-                netoTotal += envio?.Costo ?? 0;
-
                 // El IVA en Chile es 19% (0.19). El precio asumimos que es NETO.
                 decimal ivaDecimal = 0.19m;
-                // Si el precio del frontend ya incluye IVA, esta formula cambia. Asumiremos que es Neto.
 
-                // 3. Crear el Pago
+                // 3. Crear un único registro de Pago compartido para toda la compra
                 var nuevoPago = new pago
                 {
                     mediopago = dto.mediopago,
@@ -186,78 +245,106 @@ public class VentasController : ControllerBase
                 _context.pagos.Add(nuevoPago);
                 await _context.SaveChangesAsync(); // Obtenemos el ID del pago
 
-                // 4. Crear la Venta
-                var nuevaVenta = new ventum
-                {
-                    neto = netoTotal,
-                    iva = ivaDecimal,
-                    fecha = DateTime.Today,
-                    requieredespacho = dto.requieredespacho,
-                    estado = "Pagado",
-                    id_vendedor = itemsProductos.FirstOrDefault()?.id_productoNavigation.ofrecer1s.FirstOrDefault()?.id_usuario 
-                                  ?? itemsServicios.FirstOrDefault()?.id_servicioNavigation.ofrecer2s.FirstOrDefault()?.id_usuario 
-                                  ?? rutCliente, // Fallback por si acaso
-                    id_cliente = rutCliente,
-                    nota = dto.nota
-                };
-                _context.venta.Add(nuevaVenta);
-                await _context.SaveChangesAsync(); // Obtenemos el ID de la venta
+                var ventasCreadas = new List<object>();
+                int primerIdVenta = 0;
+                int costoEnvioTotal = 0;
+                decimal totalPagadoGlobal = 0;
 
-                // 5. Mover Productos a Generar3
-                foreach (var item in itemsProductos)
+                // 4. Crear una Venta por cada vendedor (productos, servicios y su propio despacho)
+                foreach (var grupo in gruposPorVendedor)
                 {
-                    var precio = PrecioProducto(item.id_productoNavigation);
+                    int netoGrupo = 0;
 
-                    var detalle = new generar3
+                    foreach (var item in grupo.Productos)
+                        netoGrupo += PrecioProducto(item.id_productoNavigation) * item.cantidad;
+
+                    foreach (var item in grupo.Servicios)
+                        netoGrupo += PrecioServicio(item.id_servicioNavigation, preciosServicio, grupo.Vendedor) * item.cantidad;
+
+                    bool grupoRequiereDespacho = dto.requieredespacho && dto.id_direccion.HasValue && grupo.Productos.Count > 0;
+                    int costoEnvioGrupo = grupoRequiereDespacho ? (grupo.Envio?.Costo ?? 0) : 0;
+
+                    // El envío va dentro del Neto (la base valida: Neto = productos + servicios + costo_envio)
+                    netoGrupo += costoEnvioGrupo;
+
+                    var nuevaVenta = new ventum
+                    {
+                        neto = netoGrupo,
+                        iva = ivaDecimal,
+                        fecha = DateTime.Now,
+                        requieredespacho = grupoRequiereDespacho,
+                        estado = "Pagado",
+                        id_vendedor = grupo.Vendedor,
+                        id_cliente = rutCliente,
+                        nota = dto.nota
+                    };
+                    _context.venta.Add(nuevaVenta);
+                    await _context.SaveChangesAsync(); // Obtenemos el ID de la venta
+
+                    // 5. Mover Productos del vendedor a Generar3
+                    foreach (var item in grupo.Productos)
+                    {
+                        var precio = PrecioProducto(item.id_productoNavigation);
+                        _context.generar3s.Add(new generar3
+                        {
+                            id_venta = nuevaVenta.id,
+                            id_producto = item.id_producto,
+                            cantidad = item.cantidad,
+                            totalfinal = precio * item.cantidad,
+                            id_pago = nuevoPago.id
+                        });
+                    }
+
+                    // 6. Mover Servicios del vendedor a Generar4
+                    foreach (var item in grupo.Servicios)
+                    {
+                        var precio = PrecioServicio(item.id_servicioNavigation, preciosServicio, grupo.Vendedor);
+                        _context.generar4s.Add(new generar4
+                        {
+                            id_venta = nuevaVenta.id,
+                            id_servicio = item.id_servicio,
+                            cantidad = item.cantidad,
+                            totalfinal = precio * item.cantidad,
+                            id_pago = nuevoPago.id
+                        });
+                    }
+
+                    // 7. Crear Despacho propio si este vendedor envía productos físicos
+                    if (grupoRequiereDespacho)
+                    {
+                        var nuevoDespacho = new despacho
+                        {
+                            estado = "En Preparación",
+                            id_direccion = dto.id_direccion!.Value,
+                            // Peso y medidas del paquete y empresa elegida: el trigger de la base calcula costo_envio
+                            datoslogisticos = grupo.Envio != null ? EnvioService.DatosLogisticos(grupo.Paquete!, grupo.Envio.Id) : "{}"
+                        };
+                        _context.despachos.Add(nuevoDespacho);
+                        await _context.SaveChangesAsync();
+
+                        if (grupo.Envio != null)
+                            _context.despachar2s.Add(new despachar2 { id_empresad = grupo.Envio.Id, id_despacho = nuevoDespacho.id });
+
+                        _context.generar2s.Add(new generar2
+                        {
+                            id_usuario = rutCliente,
+                            id_despacho = nuevoDespacho.id,
+                            id_venta = nuevaVenta.id
+                        });
+                    }
+
+                    decimal totalGrupo = netoGrupo + (netoGrupo * ivaDecimal);
+                    if (primerIdVenta == 0) primerIdVenta = nuevaVenta.id;
+                    costoEnvioTotal += costoEnvioGrupo;
+                    totalPagadoGlobal += totalGrupo;
+
+                    ventasCreadas.Add(new
                     {
                         id_venta = nuevaVenta.id,
-                        id_producto = item.id_producto,
-                        cantidad = item.cantidad,
-                        totalfinal = precio * item.cantidad,
-                        id_pago = nuevoPago.id
-                    };
-                    _context.generar3s.Add(detalle);
-                }
-
-                // 6. Mover Servicios a Generar4
-                foreach (var item in itemsServicios)
-                {
-                    var precio = PrecioServicio(item.id_servicioNavigation, preciosServicio);
-
-                    var detalle = new generar4
-                    {
-                        id_venta = nuevaVenta.id,
-                        id_servicio = item.id_servicio,
-                        cantidad = item.cantidad,
-                        totalfinal = precio * item.cantidad,
-                        id_pago = nuevoPago.id
-                    };
-                    _context.generar4s.Add(detalle);
-                }
-
-                // 7. Crear Despacho si se requiere
-                if (dto.requieredespacho && dto.id_direccion.HasValue)
-                {
-                    var nuevoDespacho = new despacho
-                    {
-                        estado = "En Preparación",
-                        id_direccion = dto.id_direccion.Value,
-                        // Peso y medidas del paquete y empresa elegida: el trigger de la base calcula costo_envio
-                        datoslogisticos = envio != null ? EnvioService.DatosLogisticos(paquete!, envio.Id) : "{}"
-                    };
-                    _context.despachos.Add(nuevoDespacho);
-                    await _context.SaveChangesAsync();
-
-                    if (envio != null)
-                        _context.despachar2s.Add(new despachar2 { id_empresad = envio.Id, id_despacho = nuevoDespacho.id });
-
-                    var generar2 = new generar2
-                    {
-                        id_usuario = rutCliente,
-                        id_despacho = nuevoDespacho.id,
-                        id_venta = nuevaVenta.id
-                    };
-                    _context.generar2s.Add(generar2);
+                        id_vendedor = grupo.Vendedor,
+                        costo_envio = costoEnvioGrupo,
+                        total_pagado = totalGrupo
+                    });
                 }
 
                 // 8. Limpiar el Carrito
@@ -268,11 +355,22 @@ public class VentasController : ControllerBase
                 await _context.SaveChangesAsync();
                 await transaction.CommitAsync();
 
-                return Ok(new { 
-                    success = true, 
-                    message = "Venta realizada con éxito.", 
-                    data = new { id_venta = nuevaVenta.id, costo_envio = envio?.Costo ?? 0, total_pagado = netoTotal + (netoTotal * 0.19m) }, 
-                    errors = (object?)null 
+                var mensajeExito = ventasCreadas.Count > 1
+                    ? $"Compra realizada con éxito. Se generaron {ventasCreadas.Count} órdenes (una por vendedor)."
+                    : "Venta realizada con éxito.";
+
+                return Ok(new
+                {
+                    success = true,
+                    message = mensajeExito,
+                    data = new
+                    {
+                        id_venta = primerIdVenta,
+                        costo_envio = costoEnvioTotal,
+                        total_pagado = totalPagadoGlobal,
+                        ventas = ventasCreadas
+                    },
+                    errors = (object?)null
                 });
             }
             catch (Exception ex)
@@ -400,7 +498,7 @@ public class VentasController : ControllerBase
             {
                 neto = netoTotal,
                 iva = 0.19m,
-                fecha = DateTime.Today,
+                fecha = DateTime.Now,
                 requieredespacho = dto.requieredespacho,
                 estado = "Pagado",
                 id_vendedor = vendedor,

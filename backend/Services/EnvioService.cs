@@ -4,17 +4,15 @@ using Microsoft.EntityFrameworkCore;
 
 namespace backend.Services;
 
-/// <summary>Paquete estimado de un pedido: una sola caja con el peso y las medidas de todo lo que se envía.</summary>
+// Paquete estimado de un pedido: una sola caja con el peso y las medidas de todo lo que se envía.
 public record PaqueteEnvio(decimal PesoKg, int AnchoCm, int AltoCm, int FondoCm);
 
-/// <summary>Una empresa de despacho que puede llevar el paquete, con su precio y plazo.</summary>
+// Una empresa de despacho que puede llevar el paquete, con su precio y plazo.
 public record OpcionEnvio(int Id, string Nombre, int Costo, int? DiasEntrega);
 
-/// <summary>
-/// Envío de un pedido: arma el paquete a partir de los productos, busca las empresas de despacho que pueden
-/// transportarlo (según los límites de EmpresaDespacho.EstandaresVolumetricos) y calcula el precio de cada una
-/// con la función de la base fn_costo_envio (bd_proyecto/envio_por_empresa.sql).
-/// </summary>
+// Envío de un pedido: arma el paquete a partir de los productos, busca las empresas de despacho que pueden
+// transportarlo (según los límites de EmpresaDespacho.EstandaresVolumetricos) y calcula el precio de cada una
+// con la función de la base fn_costo_envio (bd_proyecto/envio_por_empresa.sql).
 public class EnvioService
 {
     // Valores que se usan cuando un producto no tiene el dato en su JSON de características
@@ -43,11 +41,9 @@ public class EnvioService
         catch (JsonException) { return JsonDocument.Parse("{}").RootElement; }
     }
 
-    /// <summary>
-    /// Une los productos en un solo paquete: el peso es la suma, y las medidas forman una caja del mismo
-    /// volumen total (el lado más largo y el segundo más largo son los de los productos más grandes, y el
-    /// fondo crece según la cantidad).
-    /// </summary>
+    // Une los productos en un solo paquete: el peso es la suma, y las medidas forman una caja del mismo
+    // volumen total (el lado más largo y el segundo más largo son los de los productos más grandes, y el
+    // fondo crece según la cantidad).
     public static PaqueteEnvio ArmarPaquete(IEnumerable<(string? caracteristicas, int cantidad)> productos)
     {
         decimal pesoG = 0;
@@ -97,7 +93,7 @@ public class EnvioService
         return p.PesoKg * 1000m <= (Numero(limites, "peso_max_g") ?? 0);
     }
 
-    /// <summary>Empresas que pueden llevar el paquete, de la más barata a la más cara.</summary>
+    // Empresas que pueden llevar el paquete, de la más barata a la más cara.
     public async Task<List<OpcionEnvio>> OpcionesAsync(PaqueteEnvio paquete, CancellationToken ct = default)
     {
         var empresas = await _db.empresadespachos.AsNoTracking().OrderBy(e => e.nombre)
@@ -118,14 +114,12 @@ public class EnvioService
         return opciones.OrderBy(o => o.Costo).ThenBy(o => o.Nombre).ToList();
     }
 
-    /// <summary>La opción de una empresa concreta, o null si esa empresa no puede llevar el paquete.</summary>
+    // La opción de una empresa concreta, o null si esa empresa no puede llevar el paquete.
     public async Task<OpcionEnvio?> CotizarAsync(PaqueteEnvio paquete, int idEmpresa, CancellationToken ct = default) =>
         (await OpcionesAsync(paquete, ct)).FirstOrDefault(o => o.Id == idEmpresa);
 
-    /// <summary>
-    /// JSON que se guarda en Despacho.DatosLogisticos al comprar. El trigger de la base le agrega
-    /// "costo_envio" con la misma función (fn_costo_envio) que se usó para cobrar.
-    /// </summary>
+    // JSON que se guarda en Despacho.DatosLogisticos al comprar. El trigger de la base le agrega
+    // "costo_envio" con la misma función (fn_costo_envio) que se usó para cobrar.
     public static string DatosLogisticos(PaqueteEnvio p, int idEmpresa) =>
         JsonSerializer.Serialize(new
         {
@@ -136,7 +130,7 @@ public class EnvioService
             id_empresad = idEmpresa
         });
 
-    /// <summary>Productos del carrito de un usuario (los servicios no se envían).</summary>
+    // Productos del carrito de un usuario (los servicios no se envían).
     public async Task<List<(string? caracteristicas, int cantidad)>> ProductosDelCarritoAsync(string rut, CancellationToken ct = default) =>
         (await _db.crear3s.AsNoTracking()
             .Where(c => c.id_usuario == rut)
@@ -144,7 +138,32 @@ public class EnvioService
             .ToListAsync(ct))
         .Select(c => ((string?)c.caracteristicas, c.cantidad)).ToList();
 
-    /// <summary>Productos de una cotización del usuario.</summary>
+    // Productos del carrito agrupados por vendedor (para cotizar el envío real por cada orden).
+    public async Task<List<(string RutVendedor, string NombreVendedor, List<(string? caracteristicas, int cantidad)> Productos)>> ProductosDelCarritoPorVendedorAsync(string rut, CancellationToken ct = default)
+    {
+        var filas = await _db.crear3s.AsNoTracking()
+            .Where(c => c.id_usuario == rut)
+            .Select(c => new
+            {
+                c.id_productoNavigation.caracteristicas,
+                c.cantidad,
+                vendedor = c.id_productoNavigation.ofrecer1s
+                    .Select(o => new { o.id_usuario, o.id_usuarioNavigation.nombre })
+                    .FirstOrDefault()
+            })
+            .ToListAsync(ct);
+
+        return filas
+            .GroupBy(f => f.vendedor?.id_usuario ?? "")
+            .Select(g => (
+                RutVendedor: g.Key,
+                NombreVendedor: g.First().vendedor?.nombre ?? "Vendedor",
+                Productos: g.Select(x => ((string?)x.caracteristicas, x.cantidad)).ToList()
+            ))
+            .ToList();
+    }
+
+    // Productos de una cotización del usuario.
     public async Task<List<(string? caracteristicas, int cantidad)>> ProductosDeCotizacionAsync(int idCotizacion, string rut, CancellationToken ct = default) =>
         (await _db.solicitar1s.AsNoTracking()
             .Where(s => s.id_cotizacion == idCotizacion && s.id_usuario == rut)

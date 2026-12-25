@@ -121,12 +121,14 @@ export async function obtenerOpcionesEnvio(idCotizacion) {
     const datos = await pedir(idCotizacion ? `/despachos/opciones?cotizacion=${idCotizacion}` : "/despachos/opciones");
     return {
         requiereDespacho: Boolean(datos?.requiere_despacho),
+        cantidadEnvios: Number(datos?.cantidad_envios ?? 1),
         paquete: datos?.paquete ?? null,
         opciones: (datos?.opciones ?? []).map((o) => ({
             id: o.id,
             nombre: o.nombre,
             costo: o.costo,
             dias: o.dias_entrega,
+            detalleVendedores: Array.isArray(o.detalle_vendedores) ? o.detalle_vendedores : [],
         })),
     };
 }

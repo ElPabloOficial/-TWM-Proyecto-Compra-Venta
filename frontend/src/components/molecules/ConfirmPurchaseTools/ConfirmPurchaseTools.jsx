@@ -21,6 +21,7 @@ const ConfirmPurchaseTools = ({
   onElegirDireccion,
   cargando,
   opciones = [],
+  cantidadEnvios = 1,
   empresaId = "",
   onElegirEmpresa = () => {},
   cargandoOpciones = false,
@@ -100,6 +101,23 @@ const ConfirmPurchaseTools = ({
     <Box sx={tarjeta}>
       <Box sx={{ fontSize: 13 }}>Empresa de despacho</Box>
 
+      {cantidadEnvios > 1 && (
+        <Box
+          sx={{
+            marginTop: 1,
+            padding: 1.25,
+            borderRadius: 1,
+            border: "1px solid #F3D1CE",
+            backgroundColor: "#FEF5F4",
+            fontSize: 12,
+            color: "#7A271A",
+          }}
+        >
+          Tu compra incluye productos de <strong>{cantidadEnvios} vendedores</strong>. Se generará una orden y un envío por
+          cada vendedor; los precios mostrados ya corresponden a la suma total.
+        </Box>
+      )}
+
       {cargandoOpciones ? (
         <Box sx={{ fontSize: 12, color: "#666", marginTop: 1 }}>Buscando empresas que puedan llevar tu pedido...</Box>
       ) : errorOpciones ? (
@@ -139,6 +157,13 @@ const ConfirmPurchaseTools = ({
                   {o.dias != null && (
                     <Box sx={{ fontSize: 12, color: "#666" }}>
                       Llega en {o.dias} {o.dias === 1 ? "día" : "días"} aprox.
+                    </Box>
+                  )}
+                  {o.detalleVendedores?.length > 1 && (
+                    <Box sx={{ fontSize: 11.5, color: "#666", marginTop: 0.5 }}>
+                      {o.detalleVendedores
+                        .map((d) => `${d.nombre}: ${formatearPrecio(d.costo)}`)
+                        .join(" · ")}
                     </Box>
                   )}
                 </Box>

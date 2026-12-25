@@ -10,6 +10,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../context/StoreContext';
 import ProfileScreen from './ProfileScreen';
+import AddressesScreen from './AddressesScreen';
 import { COLORS } from '../theme/colors';
 
 function MenuRow({ icon, label, badge, onPress, isLast }) {
@@ -65,6 +66,7 @@ function MenuSection({ title, items }) {
 
 export default function MoreScreen({
   onNavigateTab,
+  onOpenCatalog,
   initialShowAuth = false,
   onClearInitialAuth,
 }) {
@@ -79,9 +81,11 @@ export default function MoreScreen({
   } = useStore();
 
   const [mostrarPerfil, setMostrarPerfil] = useState(initialShowAuth);
+  const [mostrarDirecciones, setMostrarDirecciones] = useState(false);
 
   useEffect(() => {
     if (initialShowAuth) {
+      setMostrarDirecciones(false);
       setMostrarPerfil(true);
       onClearInitialAuth?.();
     }
@@ -95,6 +99,19 @@ export default function MoreScreen({
           setMostrarPerfil(false);
           onNavigateTab?.('inicio');
         }}
+      />
+    );
+  }
+
+  if (mostrarDirecciones && user) {
+    return (
+      <AddressesScreen
+        onBack={() => setMostrarDirecciones(false)}
+        onSearchCatalog={(filters) => {
+          setMostrarDirecciones(false);
+          onOpenCatalog?.(filters);
+        }}
+        onNavigateTab={onNavigateTab}
       />
     );
   }
@@ -135,7 +152,19 @@ export default function MoreScreen({
 
   const cuentaItems = [
     { key: 'perfil', label: 'Mi perfil', icon: 'person-outline', onPress: () => setMostrarPerfil(true) },
-    { key: 'direcciones', label: 'Mis direcciones', icon: 'location-outline', onPress: () => abrirFuncion('Mis direcciones') },
+    {
+      key: 'direcciones',
+      label: 'Mis direcciones',
+      icon: 'location-outline',
+      onPress: () => {
+        if (!user) {
+          showToast('Inicia sesión para ver tus direcciones', 'info');
+          setMostrarPerfil(true);
+          return;
+        }
+        setMostrarDirecciones(true);
+      },
+    },
     { key: 'historial', label: 'Historial de compras', icon: 'time-outline', onPress: () => abrirFuncion('Historial') },
   ];
 

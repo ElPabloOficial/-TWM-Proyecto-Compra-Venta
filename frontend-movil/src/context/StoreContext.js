@@ -123,8 +123,8 @@ export function StoreProvider({ children }) {
 
   // BACKEND: llama a POST /api/usuarios/login y luego sincroniza datos del usuario
   const login = useCallback(
-    async (rut, clave) => {
-      const res = await iniciarSesion(rut, clave);
+    async (rut, clave, remember = true) => {
+      const res = await iniciarSesion(rut, clave, remember);
       setToken(res.token);
       setUser(res.user);
       await syncUserData(res.user.rut);
@@ -144,14 +144,14 @@ export function StoreProvider({ children }) {
 
   // BACKEND: agrega al carrito con POST /api/carrito/agregar y vuelve a leer GET /api/carrito
   const addToCart = useCallback(
-    async (item) => {
+    async (item, cantidad = 1) => {
       if (!user || !token) {
         showToast('Inicia sesión para agregar productos al carrito', 'info');
         return { requiresAuth: true };
       }
 
       try {
-        await agregarAlCarrito(item.tipo, item.id, 1);
+        await agregarAlCarrito(item.tipo, item.id, cantidad);
         const actualizado = await obtenerCarrito();
         setCartItems(actualizado);
         showToast(`${item.nombre} se agregó al carro`);

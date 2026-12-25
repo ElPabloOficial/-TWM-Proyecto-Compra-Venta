@@ -47,6 +47,7 @@ const ConfirmPurchaseScreen = () => {
   const [cargandoDirecciones, setCargandoDirecciones] = useState(true);
   // Empresas de despacho que pueden llevar el pedido (las elige el comprador y paga su precio)
   const [opciones, setOpciones] = useState([]);
+  const [cantidadEnvios, setCantidadEnvios] = useState(1);
   const [empresaId, setEmpresaId] = useState("");
   const [cargandoOpciones, setCargandoOpciones] = useState(true);
   const [errorOpciones, setErrorOpciones] = useState("");
@@ -117,9 +118,10 @@ const ConfirmPurchaseScreen = () => {
     setCargandoOpciones(true);
     setErrorOpciones("");
     obtenerOpcionesEnvio(idCotizacion)
-      .then(({ opciones: lista }) => {
+      .then(({ opciones: lista, cantidadEnvios: nEnvios }) => {
         if (!activo) return;
         setOpciones(lista);
+        setCantidadEnvios(nEnvios || 1);
         // Queda marcada la más barata; el comprador puede cambiarla
         setEmpresaId((actual) => (lista.some((o) => String(o.id) === actual) ? actual : lista[0] ? String(lista[0].id) : ""));
       })
@@ -189,7 +191,7 @@ const ConfirmPurchaseScreen = () => {
 
     try {
       // Pago simulado: no hay pasarela, solo se registra el medio de pago y sus datos de referencia
-      await crearVenta({
+      const respuesta = await crearVenta({
         mediopago: medioPago,
         ult4digitostarjeta: medioPago === "Tarjeta" ? Number(ultimos4) : null,
         codigotransferencia: medioPago === "Transferencia" ? Number(codigo) : null,
@@ -200,10 +202,13 @@ const ConfirmPurchaseScreen = () => {
         id_cotizacion: idCotizacion ? Number(idCotizacion) : null,
       });
       if (!idCotizacion) clearCart(); // la API ya vació el carrito (con una cotización no se toca)
+      const numOrdenes = respuesta?.ventas?.length ?? 1;
       mostrarToast(
         cotizacion?.status === "Respondida"
           ? "Cotización aceptada y compra realizada correctamente"
-          : "Compra realizada correctamente",
+          : numOrdenes > 1
+            ? `Compra realizada correctamente. Se generaron ${numOrdenes} órdenes (una por vendedor).`
+            : "Compra realizada correctamente",
       );
       navigate("/historial");
     } catch (e) {
@@ -298,6 +303,7 @@ const ConfirmPurchaseScreen = () => {
               onElegirDireccion={setDireccionId}
               cargando={cargandoDirecciones}
               opciones={opciones}
+              cantidadEnvios={cantidadEnvios}
               empresaId={empresaId}
               onElegirEmpresa={setEmpresaId}
               cargandoOpciones={cargandoOpciones}

@@ -216,6 +216,18 @@ public class DevolucionesController : ControllerBase
     
             if (dto.cantidad <= 0)
                 return BadRequest(new { success = false, message = "La cantidad debe ser mayor a 0." });
+
+            var motivoLimpio = (dto.motivo ?? "").Trim();
+            if (string.IsNullOrEmpty(motivoLimpio))
+                return BadRequest(new { success = false, message = "Debes indicar el motivo de la devolución." });
+            if (motivoLimpio.Length > 200)
+                return BadRequest(new { success = false, message = "El motivo no puede superar los 200 caracteres." });
+
+            var tipoDevolucionLimpio = (dto.tipodevolucion ?? "").Trim();
+            if (string.IsNullOrEmpty(tipoDevolucionLimpio))
+                return BadRequest(new { success = false, message = "Debes indicar el tipo de devolución." });
+            if (tipoDevolucionLimpio.Length > 30)
+                return BadRequest(new { success = false, message = "El tipo de devolución no puede superar los 30 caracteres." });
     
             // Validar venta
             var venta = await _context.venta.FindAsync(dto.id_venta);
@@ -288,10 +300,10 @@ public class DevolucionesController : ControllerBase
                 // Crear devolución
                 var nuevaDevolucion = new devolucion
                 {
-                    motivo = dto.motivo,
+                    motivo = motivoLimpio,
                     fechasolicitud = DateOnly.FromDateTime(DateTime.Now),
                     estado = "En Proceso",
-                    tipodevolucion = dto.tipodevolucion,
+                    tipodevolucion = tipoDevolucionLimpio,
                     montoreintegrado = 0,
                     rutaimagen = rutaImagen
                 };

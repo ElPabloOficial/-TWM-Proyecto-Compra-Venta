@@ -91,12 +91,29 @@ export const filasDeCaracteristicas = (caracteristicas) =>
     })
     .sort((a, b) => a.posicion - b.posicion || a.indice - b.indice);
 
+// "04:30:00" -> "4 h 30 min", "02:00:00" -> "2 h", "00:45:00" -> "45 min"
+const formatearDuracion = (duracion) => {
+  if (!duracion) return "";
+  const match = String(duracion).match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+  if (!match) return String(duracion);
+  const h = Number(match[1]);
+  const m = Number(match[2]);
+  if (h > 0 && m > 0) return `${h} h ${m} min`;
+  if (h > 0) return `${h} h`;
+  if (m > 0) return `${m} min`;
+  return "";
+};
+
 export default function ProductDescription({
   product,
   type = "product",
 }) {
   const isService = type === "service";
-  const filas = filasDeCaracteristicas(product.caracteristicas);
+  const duracionTexto = isService ? formatearDuracion(product.duracion) : "";
+  const filasBase = filasDeCaracteristicas(product.caracteristicas);
+  const filas = duracionTexto
+    ? [{ clave: "duracion_servicio", etiqueta: "Duración estimada", valor: duracionTexto }, ...filasBase]
+    : filasBase;
   const sinContenido = !product.descripcion && filas.length === 0;
 
   return (

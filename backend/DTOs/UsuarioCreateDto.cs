@@ -21,6 +21,7 @@ public class UsuarioCreateDto : IValidatableObject
     // BCrypt solo considera los primeros 72 bytes de la contraseña
     [Required(ErrorMessage = "La contraseña es obligatoria.")]
     [StringLength(72, MinimumLength = 8, ErrorMessage = "La contraseña debe tener entre 8 y 72 caracteres.")]
+    [RegularExpression(@"^\S+$", ErrorMessage = "La contraseña no puede contener espacios.")]
     public string clave { get; set; } = null!;
 
     public DateOnly fechanacimiento { get; set; }

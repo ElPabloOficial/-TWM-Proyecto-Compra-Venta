@@ -1,6 +1,6 @@
 import { pedir, urlImagen } from './apiClient';
 
-// Normaliza la respuesta de /api/catalogo al formato que usan Home y ProductCard
+// Normaliza la respuesta de /api/catalogo al formato que usan Home y Catálogo
 const adaptar = (i) => {
   const clave = `${i.tipo}-${i.id}`;
   const descuentoPct = i.descuento ? Math.round(i.descuento * 100) : 0;
@@ -29,4 +29,17 @@ const adaptar = (i) => {
 export async function listarCatalogo() {
   const datos = await pedir('/catalogo');
   return (datos ?? []).map(adaptar);
+}
+
+// BACKEND: GET /api/categorias (CategoriasController - público)
+// Devuelve [{ id, nombre, padreId, cantidadProductos, cantidadServicios }]
+export async function listarCategorias() {
+  const lista = await pedir('/categorias');
+  return (lista ?? []).map((c) => ({
+    id: c.id,
+    nombre: c.nombre,
+    padreId: c.id_categoria_padre ?? null,
+    cantidadProductos: c.cantidad_productos ?? 0,
+    cantidadServicios: c.cantidad_servicios ?? 0,
+  }));
 }

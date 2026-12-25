@@ -55,58 +55,92 @@ public class OfertasController : ControllerBase
             if (string.IsNullOrEmpty(rut))
                 return Unauthorized(new { success = false, message = "Usuario no autenticado." });
     
-            if (dto.preciooferta < 0 || dto.preciooferta >= 1)
-                return BadRequest(new { success = false, message = "El precio de oferta debe estar entre 0 y 1 (ej: 0.15 = 15% off)." });
-    
+            if (dto.preciooferta <= 0 || dto.preciooferta >= 1)
+                return BadRequest(new { success = false, message = "El descuento de oferta debe ser mayor a 0 y menor a 1 (ej: 0.15 = 15% off)." });
+
+            if (dto.id_producto.HasValue == dto.id_servicio.HasValue)
+                return BadRequest(new { success = false, message = "Debe indicar únicamente id_producto o id_servicio." });
+
             // Asignar fechas por defecto si no vienen
-            var fechaInicio = dto.fechainicio ?? DateOnly.FromDateTime(DateTime.Now);
-            var fechaFin = dto.fechafin ?? DateOnly.FromDateTime(DateTime.Now.AddDays(30));
-    
+            var hoy = DateOnly.FromDateTime(DateTime.Today);
+            var fechaInicio = dto.fechainicio ?? hoy;
+            var fechaFin = dto.fechafin ?? hoy.AddDays(30);
+
+            // La BD exige FechaInicio >= 1995-01-01 y <= CURRENT_DATE
+            if (fechaInicio < new DateOnly(1995, 1, 1) || fechaInicio > hoy)
+                return BadRequest(new { success = false, message = "La fecha de inicio debe estar entre 1995-01-01 y hoy." });
+
             if (fechaFin <= fechaInicio)
                 return BadRequest(new { success = false, message = "La fecha de fin debe ser posterior a la de inicio." });
-    
-            var nuevaOferta = new ofertum
-            {
-                preciooferta = dto.preciooferta,
-                estado = dto.estado
-            };
-            _context.oferta.Add(nuevaOferta);
-            await _context.SaveChangesAsync();
-    
+
+            // Verificar existencia y propiedad ANTES de crear la oferta para no dejar ofertas huérfanas
+            producto? producto = null;
+            servicio? servicio = null;
+
             if (dto.id_producto.HasValue)
             {
-                var producto = await _context.productos
+                producto = await _context.productos
                     .Include(p => p.ofrecer1s)
                     .FirstOrDefaultAsync(p => p.id == dto.id_producto.Value);
-    
-                if (producto == null || !producto.ofrecer1s.Any(o => o.id_usuario == rut))
+
+                if (producto == null)
+                    return NotFound(new { success = false, message = "Producto no encontrado." });
+
+                if (!User.IsInRole("Administrador") && !producto.ofrecer1s.Any(o => o.id_usuario == rut))
                     return Forbid();
-    
-                producto.id_oferta = nuevaOferta.id;
-                producto.fechainicio = fechaInicio;
-                producto.fechafin = fechaFin;
-            }
-            else if (dto.id_servicio.HasValue)
-            {
-                var servicio = await _context.servicios
-                    .Include(s => s.ofrecer2s)
-                    .FirstOrDefaultAsync(s => s.id == dto.id_servicio.Value);
-    
-                if (servicio == null || !servicio.ofrecer2s.Any(o => o.id_usuario == rut))
-                    return Forbid();
-    
-                servicio.id_oferta = nuevaOferta.id;
-                servicio.fechainicio = fechaInicio;
-                servicio.fechafin = fechaFin;
             }
             else
             {
-                return BadRequest(new { success = false, message = "Debe indicar id_producto o id_servicio." });
+                servicio = await _context.servicios
+                    .Include(s => s.ofrecer2s)
+                    .FirstOrDefaultAsync(s => s.id == dto.id_servicio!.Value);
+
+                if (servicio == null)
+                    return NotFound(new { success = false, message = "Servicio no encontrado." });
+
+                if (!User.IsInRole("Administrador") && !servicio.ofrecer2s.Any(o => o.id_usuario == rut))
+                    return Forbid();
             }
-    
-            await _context.SaveChangesAsync();
-    
-            return Ok(new { success = true, message = "Oferta creada.", data = new { id = nuevaOferta.id }, errors = (object?)null });
+
+            using var transaction = await _context.Database.BeginTransactionAsync();
+            try
+            {
+                var nuevaOferta = new ofertum
+                {
+                    preciooferta = dto.preciooferta,
+                    estado = dto.estado
+                };
+                _context.oferta.Add(nuevaOferta);
+                await _context.SaveChangesAsync();
+
+                if (producto != null)
+                {
+                    producto.id_oferta = nuevaOferta.id;
+                    producto.fechainicio = fechaInicio;
+                    producto.fechafin = fechaFin;
+                }
+                else if (servicio != null)
+                {
+                    servicio.id_oferta = nuevaOferta.id;
+                    servicio.fechainicio = fechaInicio;
+                    servicio.fechafin = fechaFin;
+                }
+
+                await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
+
+                return Ok(new { success = true, message = "Oferta creada.", data = new { id = nuevaOferta.id }, errors = (object?)null });
+            }
+            catch (Exception ex) when (ex.InnerException is Npgsql.PostgresException { SqlState: "P0001" } pg)
+            {
+                await transaction.RollbackAsync();
+                return BadRequest(new { success = false, message = pg.MessageText });
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
     
         }
         catch (Exception ex)

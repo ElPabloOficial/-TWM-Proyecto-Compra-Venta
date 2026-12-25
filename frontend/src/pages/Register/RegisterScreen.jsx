@@ -25,6 +25,7 @@ import formatRut, { isValidRut } from '../../services/format';
 import {
   soloLetras,
   soloDigitos,
+  telefonoADigitos,
   esNombreValido,
   esCorreoValido as isValidEmail,
   esTelefonoValido,
@@ -265,7 +266,9 @@ export default function RegisterScreen() {
     if (!f.provincia) e.provincia = 'Selecciona una provincia.';
     if (!f.comuna) e.comuna = 'Selecciona una comuna.';
 
-    if (f.contrasena.length < 8) e.contrasena = 'Usa al menos 8 caracteres.';
+    if (/\s/.test(f.contrasena)) e.contrasena = 'La contraseña no puede contener espacios.';
+    else if (f.contrasena.length < 8 || f.contrasena.length > 72)
+      e.contrasena = 'Usa entre 8 y 72 caracteres.';
     if (f.contrasena !== f.confirmaContrasena)
       e.confirmaContrasena = 'Las contraseñas no coinciden.';
     if (!f.terminosAceptados) e.terminosAceptados = 'Debes aceptar los términos para continuar.';
@@ -503,10 +506,13 @@ export default function RegisterScreen() {
             {field('telefono', 'Teléfono', {
               required: true,
               type: 'tel',
-              placeholder: '912345678',
-              onChange: handleDigitsChange(9),
+              placeholder: '9 1234 5678',
+              onChange: (event) => update(event.target.name, telefonoADigitos(event.target.value)),
               autoComplete: 'tel-national',
-              inputProps: { inputMode: 'numeric' },
+              inputProps: { inputMode: 'numeric', maxLength: 15 },
+              InputProps: {
+                startAdornment: <InputAdornment position="start">+56</InputAdornment>,
+              },
             })}
             <div>
               <DateTextField
@@ -578,9 +584,13 @@ export default function RegisterScreen() {
                     inputProps: { maxLength: 100 },
                   })}
                   {field('telefonoEmpresa', 'Teléfono de Empresa (opcional)', {
-                    placeholder: '912345678',
-                    onChange: handleDigitsChange(9),
-                    inputProps: { inputMode: 'numeric', maxLength: 9 },
+                    type: 'tel',
+                    placeholder: '9 1234 5678',
+                    onChange: (event) => update(event.target.name, telefonoADigitos(event.target.value)),
+                    inputProps: { inputMode: 'numeric', maxLength: 15 },
+                    InputProps: {
+                      startAdornment: <InputAdornment position="start">+56</InputAdornment>,
+                    },
                   })}
                   <div className="register-full-width">
                     <Typography sx={{ fontWeight: 600, fontSize: '0.85rem', color: '#444', mt: 1 }}>

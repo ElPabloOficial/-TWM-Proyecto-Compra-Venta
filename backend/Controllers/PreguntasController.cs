@@ -198,6 +198,14 @@ public class PreguntasController : ControllerBase
             if (string.IsNullOrWhiteSpace(dto.pregunta))
                 return BadRequest(new { success = false, message = "La pregunta no puede estar vacía." });
 
+            var preguntaLimpia = dto.pregunta.Trim();
+            if (preguntaLimpia.Length > 200)
+                return BadRequest(new { success = false, message = "La pregunta no puede superar los 200 caracteres." });
+
+            var tipo = (dto.tipo ?? "").Trim().ToLowerInvariant();
+            if (tipo != "producto" && tipo != "servicio")
+                return BadRequest(new { success = false, message = "Tipo inválido. Use 'producto' o 'servicio'." });
+
             using var transaction = await _context.Database.BeginTransactionAsync();
 
             try
@@ -205,14 +213,14 @@ public class PreguntasController : ControllerBase
                 // 1. Crear la pregunta base
                 var nuevaPregunta = new pregunta
                 {
-                    pregunta1 = dto.pregunta,
-                    fechacreacion = DateTime.Today
+                    pregunta1 = preguntaLimpia,
+                    fechacreacion = DateTime.Now
                 };
                 _context.preguntas.Add(nuevaPregunta);
                 await _context.SaveChangesAsync();
 
                 // 2. Vincular al producto o servicio
-                if (dto.tipo.ToLower() == "producto")
+                if (tipo == "producto")
                 {
                     var productoExiste = await _context.productos.AnyAsync(p => p.id == dto.id_item);
                     if (!productoExiste) return NotFound(new { success = false, message = "Producto no encontrado." });
@@ -225,7 +233,7 @@ public class PreguntasController : ControllerBase
                     };
                     _context.hacer1s.Add(hacer1);
                 }
-                else if (dto.tipo.ToLower() == "servicio")
+                else if (tipo == "servicio")
                 {
                     var servicioExiste = await _context.servicios.AnyAsync(s => s.id == dto.id_item);
                     if (!servicioExiste) return NotFound(new { success = false, message = "Servicio no encontrado." });
@@ -299,7 +307,7 @@ public class PreguntasController : ControllerBase
                 return BadRequest(new { success = false, message = "Esta pregunta ya fue respondida." });
 
             preguntaDb.respuesta = dto.respuesta;
-            preguntaDb.fecharespuesta = DateTime.Today;
+            preguntaDb.fecharespuesta = DateTime.Now;
 
             await _context.SaveChangesAsync();
 

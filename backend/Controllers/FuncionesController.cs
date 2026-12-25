@@ -23,7 +23,7 @@ public class FuncionesController : ControllerBase
     private IActionResult Fallo(PostgresException ex) =>
         BadRequest(new { success = false, message = "Error en la base de datos.", data = (object?)null, errors = new[] { ex.MessageText } });
 
-    /// <summary>Cantidad de clientes que compraron un producto en un período. (<c>f_consolidacion_1</c>)</summary>
+    // Cantidad de clientes que compraron un producto en un período. (f_consolidacion_1)
     [HttpGet("consolidacion/clientes-por-producto/cantidad")]
     public async Task<IActionResult> ClientesPorProductoCantidad(string producto, DateOnly inicio, DateOnly fin, CancellationToken ct = default)
     {
@@ -39,7 +39,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Clientes que compraron un producto en un período. (<c>f_consolidacion_2</c>)</summary>
+    // Clientes que compraron un producto en un período. (f_consolidacion_2)
     [HttpGet("consolidacion/clientes-por-producto")]
     public async Task<IActionResult> ClientesPorProducto(string producto, DateOnly inicio, DateOnly fin, CancellationToken ct = default)
     {
@@ -55,7 +55,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Cantidad de clientes que contrataron un servicio en un período. (<c>f_consolidacion_3</c>)</summary>
+    // Cantidad de clientes que contrataron un servicio en un período. (f_consolidacion_3)
     [HttpGet("consolidacion/clientes-por-servicio/cantidad")]
     public async Task<IActionResult> ClientesPorServicioCantidad(string servicio, DateOnly inicio, DateOnly fin, CancellationToken ct = default)
     {
@@ -71,7 +71,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Clientes que contrataron un servicio en un período. (<c>f_consolidacion_4</c>)</summary>
+    // Clientes que contrataron un servicio en un período. (f_consolidacion_4)
     [HttpGet("consolidacion/clientes-por-servicio")]
     public async Task<IActionResult> ClientesPorServicio(string servicio, DateOnly inicio, DateOnly fin, CancellationToken ct = default)
     {
@@ -87,7 +87,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Total de compras y total pagado por un cliente en un período. (<c>f_consolidacion_5</c>)</summary>
+    // Total de compras y total pagado por un cliente en un período. (f_consolidacion_5)
     [HttpGet("consolidacion/resumen-cliente")]
     public async Task<IActionResult> ResumenCliente(string rut, DateOnly inicio, DateOnly fin, CancellationToken ct = default)
     {
@@ -103,7 +103,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Total de ventas por artículo y vendedor en un período. (<c>f_consolidacion_6</c>)</summary>
+    // Total de ventas por artículo y vendedor en un período. (f_consolidacion_6)
     [HttpGet("consolidacion/ventas-por-articulo-vendedor")]
     public async Task<IActionResult> VentasPorArticuloVendedor(DateOnly inicio, DateOnly fin, CancellationToken ct = default)
     {
@@ -119,7 +119,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Volumen de ventas: fines de semana vs. días hábiles. (<c>f_consolidacion_7</c>)</summary>
+    // Volumen de ventas: fines de semana vs. días hábiles. (f_consolidacion_7)
     [HttpGet("consolidacion/ventas-fin-de-semana-vs-habiles")]
     public async Task<IActionResult> VentasFinDeSemanaVsHabiles(DateOnly inicio, DateOnly fin, CancellationToken ct = default)
     {
@@ -135,7 +135,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Variación porcentual de ingresos: mes de la fecha vs. mes anterior. (<c>f_consolidacion_8</c>)</summary>
+    // Variación porcentual de ingresos: mes de la fecha vs. mes anterior. (f_consolidacion_8)
     [HttpGet("consolidacion/variacion-ingresos")]
     public async Task<IActionResult> VariacionIngresos(DateOnly fecha, CancellationToken ct = default)
     {
@@ -151,7 +151,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Ventas con descuento aplicado en un año. (<c>f_consolidacion_9</c>)</summary>
+    // Ventas con descuento aplicado en un año. (f_consolidacion_9)
     [HttpGet("consolidacion/ventas-con-descuento")]
     public async Task<IActionResult> VentasConDescuento(int anio, CancellationToken ct = default)
     {
@@ -167,7 +167,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Ciudades donde se ha contratado un servicio. (<c>f_georreferenciacion_1</c>)</summary>
+    // Ciudades donde se ha contratado un servicio. (f_georreferenciacion_1)
     [HttpGet("georreferenciacion/ciudades-por-servicio")]
     public async Task<IActionResult> CiudadesPorServicio(string servicio, CancellationToken ct = default)
     {
@@ -183,7 +183,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Ciudades donde se ha comprado un producto. (<c>f_georreferenciacion_2</c>)</summary>
+    // Ciudades donde se ha comprado un producto. (f_georreferenciacion_2)
     [HttpGet("georreferenciacion/ciudades-por-producto")]
     public async Task<IActionResult> CiudadesPorProducto(string producto, CancellationToken ct = default)
     {
@@ -199,7 +199,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Vendedores y sus productos (opcionalmente de un vendedor). (<c>f_georreferenciacion_3</c>)</summary>
+    // Vendedores y sus productos (opcionalmente de un vendedor). (f_georreferenciacion_3)
     [HttpGet("georreferenciacion/vendedores-productos")]
     public async Task<IActionResult> VendedoresProductos(string? rutVendedor = null, CancellationToken ct = default)
     {
@@ -215,7 +215,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Promedio de días de despacho por empresa de transporte. (<c>f_georreferenciacion_4</c>)</summary>
+    // Promedio de días de despacho por empresa de transporte. (f_georreferenciacion_4)
     [HttpGet("georreferenciacion/promedio-dias-por-empresa")]
     public async Task<IActionResult> PromedioDiasPorEmpresa(CancellationToken ct = default)
     {
@@ -231,7 +231,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Volumen de despachos por región según peso mínimo. (<c>f_georreferenciacion_5</c>)</summary>
+    // Volumen de despachos por región según peso mínimo. (f_georreferenciacion_5)
     [HttpGet("georreferenciacion/volumen-por-region")]
     public async Task<IActionResult> VolumenPorRegion(decimal pesoMinimo = 10m, CancellationToken ct = default)
     {
@@ -247,7 +247,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Listado de comunas y direcciones. (<c>f_georreferenciacion_7</c>)</summary>
+    // Listado de comunas y direcciones. (f_georreferenciacion_7)
     [HttpGet("georreferenciacion/direcciones")]
     public async Task<IActionResult> Direcciones(CancellationToken ct = default)
     {
@@ -263,7 +263,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Producto más vendido de un vendedor. (<c>f_fidelizacion_1</c>)</summary>
+    // Producto más vendido de un vendedor. (f_fidelizacion_1)
     [HttpGet("fidelizacion/producto-mas-vendido")]
     public async Task<IActionResult> ProductoMasVendido(string rutVendedor, CancellationToken ct = default)
     {
@@ -279,7 +279,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Servicio más vendido de un vendedor. (<c>f_fidelizacion_2</c>)</summary>
+    // Servicio más vendido de un vendedor. (f_fidelizacion_2)
     [HttpGet("fidelizacion/servicio-mas-vendido")]
     public async Task<IActionResult> ServicioMasVendido(string rutVendedor, CancellationToken ct = default)
     {
@@ -295,7 +295,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Cantidad de preguntas sin responder de un producto. (<c>f_fidelizacion_3</c>)</summary>
+    // Cantidad de preguntas sin responder de un producto. (f_fidelizacion_3)
     [HttpGet("fidelizacion/preguntas-sin-responder")]
     public async Task<IActionResult> PreguntasSinResponder(int idProducto, CancellationToken ct = default)
     {
@@ -311,7 +311,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Productos de un vendedor con promedio de calificación >= 4. (<c>f_fidelizacion_4</c>)</summary>
+    // Productos de un vendedor con promedio de calificación >= 4. (f_fidelizacion_4)
     [HttpGet("fidelizacion/productos-mejor-calificados")]
     public async Task<IActionResult> ProductosMejorCalificados(string rutVendedor, CancellationToken ct = default)
     {
@@ -327,7 +327,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Vendedores con productos o servicios con promedio < 3. (<c>f_fidelizacion_5</c>)</summary>
+    // Vendedores con productos o servicios con promedio < 3. (f_fidelizacion_5)
     [HttpGet("fidelizacion/vendedores-baja-calificacion")]
     public async Task<IActionResult> VendedoresBajaCalificacion(CancellationToken ct = default)
     {
@@ -343,7 +343,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Vendedores de servicios sin calificaciones en los últimos 6 meses. (<c>f_fidelizacion_6</c>)</summary>
+    // Vendedores de servicios sin calificaciones en los últimos 6 meses. (f_fidelizacion_6)
     [HttpGet("fidelizacion/vendedores-servicios-sin-calificaciones")]
     public async Task<IActionResult> VendedoresServiciosSinCalificaciones(CancellationToken ct = default)
     {
@@ -359,7 +359,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Calificaciones cuyo comentario contiene una palabra. (<c>f_fidelizacion_7</c>)</summary>
+    // Calificaciones cuyo comentario contiene una palabra. (f_fidelizacion_7)
     [HttpGet("fidelizacion/comentarios-por-palabra")]
     public async Task<IActionResult> ComentariosPorPalabra(string palabra, CancellationToken ct = default)
     {
@@ -375,7 +375,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Usuarios con más de 10 calificaciones escritas. (<c>f_fidelizacion_8</c>)</summary>
+    // Usuarios con más de 10 calificaciones escritas. (f_fidelizacion_8)
     [HttpGet("fidelizacion/usuarios-mas-activos-calificando")]
     public async Task<IActionResult> UsuariosMasActivosCalificando(CancellationToken ct = default)
     {
@@ -391,7 +391,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Tiempo promedio de respuesta a preguntas de un vendedor. (<c>f_fidelizacion_9</c>)</summary>
+    // Tiempo promedio de respuesta a preguntas de un vendedor. (f_fidelizacion_9)
     [HttpGet("fidelizacion/tiempo-promedio-respuesta")]
     public async Task<IActionResult> TiempoPromedioRespuesta(string rutVendedor, CancellationToken ct = default)
     {
@@ -407,7 +407,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Mensajes sin respuesta con más de 48 horas. (<c>f_fidelizacion_10</c>)</summary>
+    // Mensajes sin respuesta con más de 48 horas. (f_fidelizacion_10)
     [HttpGet("fidelizacion/mensajes-sin-responder-48h")]
     public async Task<IActionResult> MensajesSinResponder48h(CancellationToken ct = default)
     {
@@ -423,7 +423,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Valor de una característica JSON de los productos de una categoría. (<c>f_json_1</c>)</summary>
+    // Valor de una característica JSON de los productos de una categoría. (f_json_1)
     [HttpGet("json/valor-caracteristica")]
     public async Task<IActionResult> ValorCaracteristica(string caracteristica, string categoria, CancellationToken ct = default)
     {
@@ -439,7 +439,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Servicios filtrados por modalidad (ej. Remoto). (<c>f_json_2</c>)</summary>
+    // Servicios filtrados por modalidad (ej. Remoto). (f_json_2)
     [HttpGet("json/servicios-por-modalidad")]
     public async Task<IActionResult> ServiciosPorModalidad(string modalidad, CancellationToken ct = default)
     {
@@ -455,7 +455,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Peso promedio de productos en inventario. (<c>f_json_3</c>)</summary>
+    // Peso promedio de productos en inventario. (f_json_3)
     [HttpGet("json/peso-promedio-inventario")]
     public async Task<IActionResult> PesoPromedioInventario(CancellationToken ct = default)
     {
@@ -471,7 +471,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Productos de una categoría (y subcategorías) sin cierta llave JSON. (<c>f_json_4</c>)</summary>
+    // Productos de una categoría (y subcategorías) sin cierta llave JSON. (f_json_4)
     [HttpGet("json/productos-sin-caracteristica")]
     public async Task<IActionResult> ProductosSinCaracteristica(string categoria, string llave, CancellationToken ct = default)
     {
@@ -487,7 +487,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Variantes de color/talla/dimensiones desnormalizadas. (<c>f_json_5</c>)</summary>
+    // Variantes de color/talla/dimensiones desnormalizadas. (f_json_5)
     [HttpGet("json/variantes-color-talla")]
     public async Task<IActionResult> VariantesColorTalla(CancellationToken ct = default)
     {
@@ -503,7 +503,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Productos con dimensiones declaradas en el JSON. (<c>f_json_6</c>)</summary>
+    // Productos con dimensiones declaradas en el JSON. (f_json_6)
     [HttpGet("json/productos-con-dimensiones")]
     public async Task<IActionResult> ProductosConDimensiones(CancellationToken ct = default)
     {
@@ -519,7 +519,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Servicios no contratados en el período. (<c>f_exclusion_1</c>)</summary>
+    // Servicios no contratados en el período. (f_exclusion_1)
     [HttpGet("exclusion/servicios-no-contratados")]
     public async Task<IActionResult> ServiciosNoContratados(DateOnly inicio, DateOnly fin, CancellationToken ct = default)
     {
@@ -535,7 +535,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Total de pedidos de un vendedor por categoría. (<c>f_exclusion_2</c>)</summary>
+    // Total de pedidos de un vendedor por categoría. (f_exclusion_2)
     [HttpGet("exclusion/pedidos-por-vendedor-categoria")]
     public async Task<IActionResult> PedidosPorVendedorCategoria(string rutVendedor, string categoria, CancellationToken ct = default)
     {
@@ -551,7 +551,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Clientes a los que un vendedor ha realizado un negocio. (<c>f_exclusion_3</c>)</summary>
+    // Clientes a los que un vendedor ha realizado un negocio. (f_exclusion_3)
     [HttpGet("exclusion/clientes-de-vendedor")]
     public async Task<IActionResult> ClientesDeVendedor(string rutVendedor, CancellationToken ct = default)
     {
@@ -567,7 +567,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Usuarios que son clientes y emprendedores a la vez. (<c>f_exclusion_4</c>)</summary>
+    // Usuarios que son clientes y emprendedores a la vez. (f_exclusion_4)
     [HttpGet("exclusion/usuarios-rol-dual")]
     public async Task<IActionResult> UsuariosRolDual(CancellationToken ct = default)
     {
@@ -583,7 +583,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Clientes activos con productos en lista de deseos que no han comprado (NOT IN). (<c>f_exclusion_5</c>)</summary>
+    // Clientes activos con productos en lista de deseos que no han comprado (NOT IN). (f_exclusion_5)
     [HttpGet("exclusion/clientes-activos-sin-compras")]
     public async Task<IActionResult> ClientesActivosSinCompras(CancellationToken ct = default)
     {
@@ -599,7 +599,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Categorías sin subcategorías ni productos. (<c>f_exclusion_6</c>)</summary>
+    // Categorías sin subcategorías ni productos. (f_exclusion_6)
     [HttpGet("exclusion/categorias-vacias")]
     public async Task<IActionResult> CategoriasVacias(CancellationToken ct = default)
     {
@@ -615,7 +615,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>División relacional: clientes que compraron en todas las subcategorías de una categoría. (<c>f_exclusion_7</c>)</summary>
+    // División relacional: clientes que compraron en todas las subcategorías de una categoría. (f_exclusion_7)
     [HttpGet("exclusion/clientes-todas-categorias")]
     public async Task<IActionResult> ClientesTodasCategorias(int idCategoriaPrincipal, bool soloCumplen = true, CancellationToken ct = default)
     {
@@ -631,7 +631,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Servicios ofrecidos en múltiples regiones. (<c>f_exclusion_8</c>)</summary>
+    // Servicios ofrecidos en múltiples regiones. (f_exclusion_8)
     [HttpGet("exclusion/servicios-multi-region")]
     public async Task<IActionResult> ServiciosMultiRegion(int idCategoria, int minRegiones = 2, CancellationToken ct = default)
     {
@@ -647,7 +647,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Productos comprados frecuentemente en una misma orden. (<c>f_exclusion_9</c>)</summary>
+    // Productos comprados frecuentemente en una misma orden. (f_exclusion_9)
     [HttpGet("exclusion/productos-comprados-juntos")]
     public async Task<IActionResult> ProductosCompradosJuntos(int minVeces = 1, CancellationToken ct = default)
     {
@@ -663,7 +663,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Devoluciones por cliente (o de un cliente si se indica su rut). (<c>f_inventario_1</c>)</summary>
+    // Devoluciones por cliente (o de un cliente si se indica su rut). (f_inventario_1)
     [HttpGet("inventario/devoluciones-por-cliente")]
     public async Task<IActionResult> DevolucionesPorCliente(string? rut = null, CancellationToken ct = default)
     {
@@ -679,7 +679,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Productos en oferta según estado de la oferta. (<c>f_inventario_2</c>)</summary>
+    // Productos en oferta según estado de la oferta. (f_inventario_2)
     [HttpGet("inventario/productos-en-oferta")]
     public async Task<IActionResult> ProductosEnOferta(bool estado = true, CancellationToken ct = default)
     {
@@ -695,7 +695,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Capital total reintegrado por devoluciones en un año. (<c>f_inventario_3</c>)</summary>
+    // Capital total reintegrado por devoluciones en un año. (f_inventario_3)
     [HttpGet("inventario/capital-reintegrado")]
     public async Task<IActionResult> CapitalReintegrado(int anio, CancellationToken ct = default)
     {
@@ -711,7 +711,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Listas de deseos con ofertas vigentes hasta la fecha indicada. (<c>f_inventario_4</c>)</summary>
+    // Listas de deseos con ofertas vigentes hasta la fecha indicada. (f_inventario_4)
     [HttpGet("inventario/deseos-con-oferta")]
     public async Task<IActionResult> DeseosConOferta(DateOnly fecha, CancellationToken ct = default)
     {
@@ -727,7 +727,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Tasa porcentual de devoluciones por emprendedor. (<c>f_inventario_5</c>)</summary>
+    // Tasa porcentual de devoluciones por emprendedor. (f_inventario_5)
     [HttpGet("inventario/tasa-devoluciones-emprendedor")]
     public async Task<IActionResult> TasaDevolucionesEmprendedor(CancellationToken ct = default)
     {
@@ -743,7 +743,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Productos con más variantes de color y stock que los umbrales. (<c>f_inventario_6</c>)</summary>
+    // Productos con más variantes de color y stock que los umbrales. (f_inventario_6)
     [HttpGet("inventario/productos-stock-colores")]
     public async Task<IActionResult> ProductosStockColores(int minColores = 1, long minStock = 10, CancellationToken ct = default)
     {
@@ -759,7 +759,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Ventas anuladas según medio de pago. (<c>f_inventario_7</c>)</summary>
+    // Ventas anuladas según medio de pago. (f_inventario_7)
     [HttpGet("inventario/ventas-anuladas")]
     public async Task<IActionResult> VentasAnuladas(string medioPago, CancellationToken ct = default)
     {
@@ -775,7 +775,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Tasa de conversión de lista de deseos a ventas (todos los productos o uno). (<c>f_inventario_8</c>)</summary>
+    // Tasa de conversión de lista de deseos a ventas (todos los productos o uno). (f_inventario_8)
     [HttpGet("inventario/conversion-lista-deseos")]
     public async Task<IActionResult> ConversionListaDeseos(int? idProducto = null, CancellationToken ct = default)
     {
@@ -791,7 +791,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Edad de los usuarios, filtrando menores/mayores de un límite. (<c>f_validacion_1</c>)</summary>
+    // Edad de los usuarios, filtrando menores/mayores de un límite. (f_validacion_1)
     [HttpGet("validacion/edad-clientes")]
     public async Task<IActionResult> EdadClientes(int edadLimite = 18, bool soloMenores = true, CancellationToken ct = default)
     {
@@ -807,7 +807,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Clientes agrupados por tramos de edad. (<c>f_validacion_3</c>)</summary>
+    // Clientes agrupados por tramos de edad. (f_validacion_3)
     [HttpGet("validacion/grupos-etarios")]
     public async Task<IActionResult> GruposEtarios(int anchoGrupo = 10, DateOnly? fechaDesde = null, DateOnly? fechaHasta = null, CancellationToken ct = default)
     {
@@ -823,7 +823,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Emprendedores y su empresa asociada. (<c>f_validacion_5</c>)</summary>
+    // Emprendedores y su empresa asociada. (f_validacion_5)
     [HttpGet("validacion/emprendedores-empresa")]
     public async Task<IActionResult> EmprendedoresEmpresa(CancellationToken ct = default)
     {
@@ -839,7 +839,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Direcciones de despacho que cumplen la condición de la función. (<c>f_validacion_6</c>)</summary>
+    // Direcciones de despacho que cumplen la condición de la función. (f_validacion_6)
     [HttpGet("validacion/direcciones-despacho")]
     public async Task<IActionResult> DireccionesDespacho(CancellationToken ct = default)
     {
@@ -855,7 +855,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Emprendedores > 60 años que ofrecen servicios educativos presenciales. (<c>f_validacion_7</c>)</summary>
+    // Emprendedores > 60 años que ofrecen servicios educativos presenciales. (f_validacion_7)
     [HttpGet("validacion/emprendedores-mayores-60")]
     public async Task<IActionResult> EmprendedoresMayores60(CancellationToken ct = default)
     {
@@ -871,7 +871,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Medios de pago registrados bajo una marca (Visa / Mastercard / Transferencia). (<c>f_validacion_8</c>)</summary>
+    // Medios de pago registrados bajo una marca (Visa / Mastercard / Transferencia). (f_validacion_8)
     [HttpGet("validacion/medios-pago")]
     public async Task<IActionResult> MediosPago(string medioEvaluado, CancellationToken ct = default)
     {
@@ -887,7 +887,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Factura fiscal de una venta (si idVenta es null, todas). (<c>f_logicas_1</c>)</summary>
+    // Factura fiscal de una venta (si idVenta es null, todas). (f_logicas_1)
     [HttpGet("logicas/factura")]
     public async Task<IActionResult> Factura(int? idVenta = null, CancellationToken ct = default)
     {
@@ -903,7 +903,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Rendimiento trimestral de un vendedor en un año. (<c>f_logicas_3</c>)</summary>
+    // Rendimiento trimestral de un vendedor en un año. (f_logicas_3)
     [HttpGet("logicas/rendimiento-vendedor")]
     public async Task<IActionResult> RendimientoVendedor(int anio, string idVendedor, CancellationToken ct = default)
     {
@@ -919,7 +919,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Life-Time Value de clientes con un mínimo de transacciones. (<c>f_logicas_4</c>)</summary>
+    // Life-Time Value de clientes con un mínimo de transacciones. (f_logicas_4)
     [HttpGet("logicas/ltv-clientes")]
     public async Task<IActionResult> LtvClientes(int minTransacciones = 1, CancellationToken ct = default)
     {
@@ -935,7 +935,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Jerarquía de categorías desde una raíz (null = todas). (<c>f_logicas_5</c>)</summary>
+    // Jerarquía de categorías desde una raíz (null = todas). (f_logicas_5)
     [HttpGet("logicas/jerarquia-categorias")]
     public async Task<IActionResult> JerarquiaCategorias(int? idRaiz = null, CancellationToken ct = default)
     {
@@ -951,7 +951,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Utilidad operativa proyectada con una comisión dada (ej. 0.05). (<c>f_logicas_6</c>)</summary>
+    // Utilidad operativa proyectada con una comisión dada (ej. 0.05). (f_logicas_6)
     [HttpGet("logicas/utilidad-proyectada")]
     public async Task<IActionResult> UtilidadProyectada(decimal comision, CancellationToken ct = default)
     {
@@ -967,7 +967,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Empresas agrupadas por giro (null = todos). (<c>f_logicas_7</c>)</summary>
+    // Empresas agrupadas por giro (null = todos). (f_logicas_7)
     [HttpGet("logicas/empresas-por-giro")]
     public async Task<IActionResult> EmpresasPorGiro(string? giro = null, CancellationToken ct = default)
     {
@@ -983,7 +983,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Promedio diario de nuevos clientes en un rango de fechas. (<c>f_logicas_8</c>)</summary>
+    // Promedio diario de nuevos clientes en un rango de fechas. (f_logicas_8)
     [HttpGet("logicas/promedio-nuevos-clientes")]
     public async Task<IActionResult> PromedioNuevosClientes(DateOnly fechaDesde, DateOnly fechaHasta, CancellationToken ct = default)
     {
@@ -999,7 +999,7 @@ public class FuncionesController : ControllerBase
         }
     }
 
-    /// <summary>Catálogo unificado de productos y servicios con disponibilidad. (<c>f_logicas_10</c>)</summary>
+    // Catálogo unificado de productos y servicios con disponibilidad. (f_logicas_10)
     [HttpGet("logicas/catalogo-unificado")]
     public async Task<IActionResult> CatalogoUnificado(string? busqueda = null, bool soloDisponibles = false, CancellationToken ct = default)
     {
@@ -1020,7 +1020,7 @@ public class FuncionesController : ControllerBase
     private static readonly HashSet<string> TablasBloqueadas = new(StringComparer.OrdinalIgnoreCase)
     { "usuario", "pago", "correo", "telefono" };
 
-    /// <summary>Operación DML genérica sobre una tabla (<c>f_dml</c>). Solo administradores.</summary>
+    // Operación DML genérica sobre una tabla (f_dml). Solo administradores.
     [HttpPost("dml")]
     public async Task<IActionResult> Dml([FromBody] DmlRequestDto dto, CancellationToken ct)
     {

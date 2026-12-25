@@ -77,11 +77,14 @@ export default function ProductSheet({ type = "product" }) {
 
         // 2. Adaptar el elemento actual
         if (isService) {
+          const precioBaseServicio = itemActual.precio != null ? Number(itemActual.precio) : null;
+          const tieneOfertaServicio = itemActual.precio_oferta != null && precioBaseServicio != null;
           setCurrentItem({
             id: itemActual.id,
             nombre: itemActual.nombre,
             categoria,
-            precio: itemActual.precio,
+            precio: tieneOfertaServicio ? Number(itemActual.precio_oferta) : precioBaseServicio,
+            precioAnterior: tieneOfertaServicio ? precioBaseServicio : null,
             duracion: itemActual.duracion,
             modalidad: caracteristicas.modalidad || "",
             requisitos: caracteristicas.requisitos || "",

@@ -56,13 +56,83 @@ public class DespachosController : ControllerBase
             var rut = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             if (string.IsNullOrEmpty(rut)) return Unauthorized();
 
+            // Para compras desde el carrito, cotizar un envío por vendedor (misma lógica que VentasController)
+            if (!cotizacion.HasValue)
+            {
+                var grupos = await _envio.ProductosDelCarritoPorVendedorAsync(rut, ct);
+                if (grupos.Count == 0)
+                    return Ok(new
+                    {
+                        success = true,
+                        message = "El pedido no tiene productos que enviar.",
+                        data = new { requiere_despacho = false, cantidad_envios = 0, paquete = (object?)null, opciones = Array.Empty<object>() },
+                        errors = (object?)null
+                    });
+
+                if (grupos.Count > 1)
+                {
+                    var todosLosProductos = grupos.SelectMany(g => g.Productos).ToList();
+                    var paqueteResumen = EnvioService.ArmarPaquete(todosLosProductos);
+
+                    var opcionesPorGrupo = new List<(string Rut, string Nombre, List<OpcionEnvio> Opciones)>();
+                    foreach (var g in grupos)
+                    {
+                        var paq = EnvioService.ArmarPaquete(g.Productos);
+                        var ops = await _envio.OpcionesAsync(paq, ct);
+                        opcionesPorGrupo.Add((g.RutVendedor, g.NombreVendedor, ops));
+                    }
+
+                    // Solo empresas que puedan transportar todos los paquetes del carrito
+                    var idsComunes = opcionesPorGrupo
+                        .Select(x => x.Opciones.Select(o => o.Id).ToHashSet())
+                        .Aggregate((a, b) => { a.IntersectWith(b); return a; });
+
+                    var opcionesCombinadas = opcionesPorGrupo[0].Opciones
+                        .Where(o => idsComunes.Contains(o.Id))
+                        .Select(baseOp =>
+                        {
+                            var detalle = opcionesPorGrupo.Select(g =>
+                            {
+                                var op = g.Opciones.First(x => x.Id == baseOp.Id);
+                                return new { rut = g.Rut, nombre = g.Nombre, costo = op.Costo, dias_entrega = op.DiasEntrega };
+                            }).ToList();
+
+                            return new
+                            {
+                                id = baseOp.Id,
+                                nombre = baseOp.Nombre,
+                                costo = detalle.Sum(d => d.costo),
+                                dias_entrega = detalle.Max(d => d.dias_entrega),
+                                detalle_vendedores = detalle
+                            };
+                        })
+                        .OrderBy(o => o.costo)
+                        .ThenBy(o => o.nombre)
+                        .ToList();
+
+                    return Ok(new
+                    {
+                        success = true,
+                        message = opcionesCombinadas.Count > 0 ? "Opciones de envío obtenidas." : "Ninguna empresa puede transportar todos los paquetes de este pedido.",
+                        data = new
+                        {
+                            requiere_despacho = true,
+                            cantidad_envios = grupos.Count,
+                            paquete = new { peso_kg = paqueteResumen.PesoKg, ancho_cm = paqueteResumen.AnchoCm, alto_cm = paqueteResumen.AltoCm, fondo_cm = paqueteResumen.FondoCm },
+                            opciones = opcionesCombinadas
+                        },
+                        errors = (object?)null
+                    });
+                }
+            }
+
             var productos = cotizacion.HasValue
                 ? await _envio.ProductosDeCotizacionAsync(cotizacion.Value, rut, ct)
                 : await _envio.ProductosDelCarritoAsync(rut, ct);
 
             // Solo se envían productos: un pedido de puros servicios no tiene despacho
             if (productos.Count == 0)
-                return Ok(new { success = true, message = "El pedido no tiene productos que enviar.", data = new { requiere_despacho = false, paquete = (object?)null, opciones = Array.Empty<object>() }, errors = (object?)null });
+                return Ok(new { success = true, message = "El pedido no tiene productos que enviar.", data = new { requiere_despacho = false, cantidad_envios = 0, paquete = (object?)null, opciones = Array.Empty<object>() }, errors = (object?)null });
 
             var paquete = EnvioService.ArmarPaquete(productos);
             var opciones = await _envio.OpcionesAsync(paquete, ct);
@@ -74,8 +144,9 @@ public class DespachosController : ControllerBase
                 data = new
                 {
                     requiere_despacho = true,
+                    cantidad_envios = 1,
                     paquete = new { peso_kg = paquete.PesoKg, ancho_cm = paquete.AnchoCm, alto_cm = paquete.AltoCm, fondo_cm = paquete.FondoCm },
-                    opciones = opciones.Select(o => new { id = o.Id, nombre = o.Nombre, costo = o.Costo, dias_entrega = o.DiasEntrega })
+                    opciones = opciones.Select(o => new { id = o.Id, nombre = o.Nombre, costo = o.Costo, dias_entrega = o.DiasEntrega, detalle_vendedores = Array.Empty<object>() })
                 },
                 errors = (object?)null
             });

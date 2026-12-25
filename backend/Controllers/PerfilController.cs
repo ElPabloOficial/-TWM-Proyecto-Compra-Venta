@@ -370,6 +370,9 @@ public class PerfilController : ControllerBase
             if (dto.claveNueva.Length < 8 || dto.claveNueva.Length > 72)
                 return Falla(400, "La nueva contraseña debe tener entre 8 y 72 caracteres.");
 
+            if (dto.claveNueva.Any(char.IsWhiteSpace))
+                return Falla(400, "La nueva contraseña no puede contener espacios.");
+
             var u = await _context.usuarios.FirstOrDefaultAsync(x => x.rut == rut);
             if (u == null)
                 return Falla(404, "Usuario no encontrado.");

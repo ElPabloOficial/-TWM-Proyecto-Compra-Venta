@@ -137,6 +137,7 @@ public class ServiciosController : ControllerBase
         {
             var servicio = await _context.servicios
                 .Include(s => s.id_categoria)
+                .Include(s => s.id_ofertaNavigation)
                 .Include(s => s.ofrecer2s)
                     .ThenInclude(o => o.id_usuarioNavigation)
                 .FirstOrDefaultAsync(s => s.id == id);
@@ -181,28 +182,17 @@ public class ServiciosController : ControllerBase
                     .Clone();
             }
 
-            var resultado = new
-            {
-                id = servicio.id,
-                nombre = servicio.nombre,
-                restriccionedad = servicio.restriccionedad,
-                duracion = servicio.duracion,
-                caracteristicas = caracteristicasJson,
-                imagen = servicio.rutaimagen,
-                categorias = servicio.id_categoria.Select(c => new
-                {
-                    c.id,
-                    c.nombre
-                }),
-                vendedor = vendedor != null
-                    ? new
-                    {
-                        rut = vendedor.id_usuario,
-                        nombre = vendedor.id_usuarioNavigation.nombre
-                    }
-                    : null
-            };
+            // Oferta vigente (misma regla que ProductosController y fn_calcular_total_generar4)
+            var hoy = DateOnly.FromDateTime(DateTime.Today);
+            var oferta = servicio.id_ofertaNavigation;
+            var ofertaVigente = oferta != null
+                && oferta.estado == true
+                && (servicio.fechainicio == null || servicio.fechainicio <= hoy)
+                && (servicio.fechafin == null || hoy <= servicio.fechafin);
 
+            int? precioOferta = (ofertaVigente && precio.HasValue)
+                ? (int)Math.Round(precio.Value * (1 - oferta!.preciooferta), MidpointRounding.AwayFromZero)
+                : null;
 
             return Ok(new
             {
@@ -214,9 +204,10 @@ public class ServiciosController : ControllerBase
                     nombre = servicio.nombre,
                     restriccionedad = servicio.restriccionedad,
                     duracion = servicio.duracion,
-                    caracteristicas = servicio.caracteristicas,
+                    caracteristicas = caracteristicasJson,
                     imagen = servicio.rutaimagen,
                     precio = precio,
+                    precio_oferta = precioOferta,
 
                     categorias = servicio.id_categoria.Select(c => new
                     {

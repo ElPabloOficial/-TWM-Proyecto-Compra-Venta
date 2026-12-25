@@ -309,6 +309,9 @@ public class CotizacionesController : ControllerBase
                         return BadRequest(new { success = false, message = $"«{servicio.nombre}» no tiene un vendedor con precio asignado y no se puede cotizar." });
                 }
 
+                if (vendedor == rut)
+                    return BadRequest(new { success = false, message = "No puedes solicitar una cotización de tus propios productos o servicios." });
+
                 if (!porVendedor.TryGetValue(vendedor, out var grupo))
                     porVendedor[vendedor] = grupo = new List<(string, int, int, int)>();
                 grupo.Add((tipo, id, par.Value.precio, par.Value.cantidad));

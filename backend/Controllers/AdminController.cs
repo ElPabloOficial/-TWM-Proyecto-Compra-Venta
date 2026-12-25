@@ -284,6 +284,12 @@ public class AdminController : ControllerBase
             if (rut == "" || nombre == "" || correoNuevo == "" || string.IsNullOrEmpty(dto.clave))
                 return BadRequest(Error("Rut, nombre, correo y contraseña son obligatorios."));
 
+            if (dto.clave.Length < 8 || dto.clave.Length > 72)
+                return BadRequest(Error("La contraseña debe tener entre 8 y 72 caracteres."));
+
+            if (dto.clave.Any(char.IsWhiteSpace))
+                return BadRequest(Error("La contraseña no puede contener espacios."));
+
             if (!TiposValidos.Contains(tipo))
                 return BadRequest(Error("El tipo de usuario no es válido."));
 
@@ -382,8 +388,13 @@ public class AdminController : ControllerBase
             if (dto.fechanacimiento < new DateOnly(1940, 1, 1) || dto.fechanacimiento > DateOnly.FromDateTime(DateTime.Today))
                 return BadRequest(Error("La fecha de nacimiento debe estar entre 1940 y hoy."));
 
-            if (!string.IsNullOrEmpty(dto.clave) && (dto.clave.Length < 8 || dto.clave.Length > 72))
-                return BadRequest(Error("La contraseña debe tener entre 8 y 72 caracteres."));
+            if (!string.IsNullOrEmpty(dto.clave))
+            {
+                if (dto.clave.Length < 8 || dto.clave.Length > 72)
+                    return BadRequest(Error("La contraseña debe tener entre 8 y 72 caracteres."));
+                if (dto.clave.Any(char.IsWhiteSpace))
+                    return BadRequest(Error("La contraseña no puede contener espacios."));
+            }
 
             var correoActual = usuarioExistente.correos.OrderBy(c => c.correo1).FirstOrDefault();
             if (correoActual == null || correoActual.correo1 != correoNuevo)

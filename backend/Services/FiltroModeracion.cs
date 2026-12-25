@@ -4,10 +4,8 @@ using System.Text.RegularExpressions;
 
 namespace backend.Services;
 
-/// <summary>
-/// Detecta mensajes y reseñas con lenguaje ofensivo para enviarlos a la moderación del administrador.
-/// Solo el contenido que contiene alguna de estas palabras o frases aparece en /mensajes.
-/// </summary>
+// Detecta mensajes y reseñas con lenguaje ofensivo para enviarlos a la moderación del administrador.
+// Solo el contenido que contiene alguna de estas palabras o frases aparece en /mensajes.
 public static class FiltroModeracion
 {
     // Para agregar o quitar palabras basta con editar esta lista (no importan mayúsculas ni tildes).
@@ -47,7 +45,7 @@ public static class FiltroModeracion
             RegexOptions.Compiled | RegexOptions.CultureInvariant);
     }
 
-    /// <summary>Palabras de la lista que aparecen en el texto (vacío si no hay ninguna).</summary>
+    // Palabras de la lista que aparecen en el texto (vacío si no hay ninguna).
     public static List<string> Detectar(string? texto)
     {
         if (string.IsNullOrWhiteSpace(texto)) return new List<string>();

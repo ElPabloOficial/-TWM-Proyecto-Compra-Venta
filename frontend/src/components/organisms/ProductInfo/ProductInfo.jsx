@@ -31,6 +31,27 @@ const HORARIOS_24H = Array.from({ length: 48 }, (_, idx) => {
   return `${horas}:${minutos}`;
 });
 
+// "04:30:00" -> "4 h 30 min", "02:00:00" -> "2 h", "00:45:00" -> "45 min"
+const formatearDuracion = (duracion) => {
+  if (!duracion) return "";
+  const match = String(duracion).match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+  if (!match) return String(duracion);
+  const h = Number(match[1]);
+  const m = Number(match[2]);
+  if (h > 0 && m > 0) return `${h} h ${m} min`;
+  if (h > 0) return `${h} h`;
+  if (m > 0) return `${m} min`;
+  return "";
+};
+
+const hoyISO = () => {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+};
+
 export default function ProductInfo({
   type = "product",
   product,
@@ -116,8 +137,9 @@ export default function ProductInfo({
   };
 
   const agregarAlCarrito = async () => {
-    if (isService && (!date || !time)) {
-      mostrarToast("Selecciona la fecha y el horario del servicio.", "error");
+    // La fecha y horario son solo referenciales (el carrito de la BD no agenda turnos todavía)
+    if (isService && date && date < hoyISO()) {
+      mostrarToast("La fecha preferida no puede ser anterior a hoy.", "error");
       return;
     }
     if (!user) {
@@ -147,6 +169,11 @@ export default function ProductInfo({
   const imagenUrl = urlImagen(product.imagen);
   const opcionesHorario =
     time && !HORARIOS_24H.includes(time) ? [time, ...HORARIOS_24H] : HORARIOS_24H;
+  const duracionTexto = isService ? formatearDuracion(product.duracion) : "";
+  const vendedorNombre =
+    typeof product.vendedor === "object" && product.vendedor !== null
+      ? product.vendedor.nombre || ""
+      : String(product.vendedor ?? "");
 
   const inputSx = {
     width: "100%",
@@ -204,6 +231,15 @@ export default function ProductInfo({
 
       {/* INFORMACIÓN */}
       <Box sx={{ flex: 1, minWidth: 0 }}>
+        {/* VENDEDOR / TIPO */}
+        {(vendedorNombre || isService) && (
+          <Box sx={{ fontSize: 12, color: "#B42318", fontWeight: 600, mb: 0.5 }}>
+            {vendedorNombre ? `${vendedorNombre} · ` : ""}
+            {isService ? "Servicio" : "Producto"}
+            {product.categoria ? ` · ${product.categoria}` : ""}
+          </Box>
+        )}
+
         {/* NOMBRE */}
         <Box
           component="h1"
@@ -240,9 +276,45 @@ export default function ProductInfo({
           </Box>
         </Box>
 
+        {/* RESUMEN RÁPIDO DEL SERVICIO (MODALIDAD Y DURACIÓN) */}
+        {isService && (product.modalidad || duracionTexto) && (
+          <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", mt: 1.5 }}>
+            {product.modalidad && (
+              <Box
+                sx={{
+                  fontSize: 12,
+                  color: "#374151",
+                  backgroundColor: "#F3F4F6",
+                  border: "1px solid #E5E7EB",
+                  borderRadius: "4px",
+                  px: 1,
+                  py: 0.35,
+                }}
+              >
+                Modalidad: <strong>{product.modalidad}</strong>
+              </Box>
+            )}
+            {duracionTexto && (
+              <Box
+                sx={{
+                  fontSize: 12,
+                  color: "#374151",
+                  backgroundColor: "#F3F4F6",
+                  border: "1px solid #E5E7EB",
+                  borderRadius: "4px",
+                  px: 1,
+                  py: 0.35,
+                }}
+              >
+                Duración estimada: <strong>{duracionTexto}</strong>
+              </Box>
+            )}
+          </Box>
+        )}
+
         {/* RESTRICCIÓN DE EDAD PARA SERVICIOS */}
         {isService && product.mayoresEdad && (
-          <Box sx={{ fontSize: 13, mt: 2 }}>
+          <Box sx={{ fontSize: 13, color: "#B42318", mt: 1.5 }}>
             Servicio apto solo para mayores de 18 años
           </Box>
         )}
@@ -264,16 +336,16 @@ export default function ProductInfo({
               fontWeight: "bold",
             }}
           >
-            ${product.precio.toLocaleString("es-CL")}
+            ${Number(product.precio || 0).toLocaleString("es-CL")}
             {isService && (
-              <Box component="span" sx={{ fontSize: 13, fontWeight: "normal" }}>
+              <Box component="span" sx={{ fontSize: 13, fontWeight: "normal", color: "#555" }}>
                 {" "}
-                la hora
+                por servicio
               </Box>
             )}
           </Box>
 
-          {!isService && product.precioAnterior != null && (
+          {product.precioAnterior != null && (
             <Box
               sx={{
                 color: "#777",
@@ -400,10 +472,10 @@ export default function ProductInfo({
             flexWrap: "wrap",
           }}
         >
-          {/* CANTIDAD DE UNIDADES U HORAS */}
+          {/* CANTIDAD DE UNIDADES O SERVICIOS */}
           <Box sx={{ minWidth: 85 }}>
             <Box sx={{ fontSize: 12, mb: 0.5 }}>
-              {isService ? "Cantidad de horas" : "Cantidad"}
+              Cantidad
             </Box>
 
             <Box
@@ -432,31 +504,32 @@ export default function ProductInfo({
             </Box>
           </Box>
 
-          {/* FECHA Y HORARIO SOLO PARA SERVICIOS */}
+          {/* FECHA Y HORARIO PREFERIDOS (OPCIONALES, REFERENCIALES) */}
           {isService && (
             <>
-              <Box sx={{ flex: 1, minWidth: 105 }}>
-                <Box sx={{ fontSize: 12, mb: 0.5 }}>Fecha</Box>
+              <Box sx={{ flex: 1, minWidth: 125 }}>
+                <Box sx={{ fontSize: 12, mb: 0.5 }}>Fecha preferida (opcional)</Box>
 
                 <DateField
                   value={date}
                   onChange={setDate}
+                  min={hoyISO()}
                   inputStyle={inputSx}
-                  ariaLabel="Fecha del servicio"
+                  ariaLabel="Fecha preferida del servicio"
                 />
               </Box>
 
-              <Box sx={{ flex: 1, minWidth: 90 }}>
-                <Box sx={{ fontSize: 12, mb: 0.5 }}>Horario</Box>
+              <Box sx={{ flex: 1, minWidth: 110 }}>
+                <Box sx={{ fontSize: 12, mb: 0.5 }}>Horario (opcional)</Box>
 
                 <Box
                   component="select"
                   value={time ?? ""}
                   onChange={(event) => setTime(event.target.value)}
                   sx={inputSx}
-                  aria-label="Horario del servicio"
+                  aria-label="Horario preferido del servicio"
                 >
-                  <option value="">--:--</option>
+                  <option value="">Por coordinar</option>
                   {opcionesHorario.map((hora) => (
                     <option key={hora} value={hora}>
                       {hora} hrs
@@ -467,6 +540,12 @@ export default function ProductInfo({
             </>
           )}
         </Box>
+
+        {isService && (
+          <Box sx={{ fontSize: 12, color: "#6B7280", mt: 1 }}>
+            La fecha y hora definitivas se coordinan con el proveedor después de la compra o mediante cotización.
+          </Box>
+        )}
 
         {/* BOTONES DEBAJO DE LOS CONTROLES */}
         <Box

@@ -54,8 +54,9 @@ export const esCorreoValido = (texto) => {
   return t.length <= 100 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t);
 };
 
-// Teléfono chileno: 9 dígitos, por ejemplo 912345678.
-export const esTelefonoValido = (texto) => /^\d{9}$/.test(String(texto ?? ''));
+// Teléfono chileno: 9 dígitos sin empezar en 0 (ej. 912345678 celular o 212345678 fijo).
+// Coincide con CHECK (Numero >= 99999999) de la BD, que guarda el número sin el +56.
+export const esTelefonoValido = (texto) => /^[1-9]\d{8}$/.test(String(texto ?? ''));
 
 // Página web: debe empezar con http:// o https://.
 export const esUrlValida = (texto) => /^https?:\/\/\S+\.\S+$/i.test(String(texto ?? '').trim());
@@ -63,5 +64,6 @@ export const esUrlValida = (texto) => /^https?:\/\/\S+\.\S+$/i.test(String(texto
 // Un teléfono guardado como "+56 9 8765 4321" se lleva a sus 9 dígitos: "987654321".
 export const telefonoADigitos = (texto) => {
   const d = String(texto ?? '').replace(/\D/g, '');
-  return d.length === 11 && d.startsWith('56') ? d.slice(2) : d.slice(0, 9);
+  if (d.startsWith('56') && d.length > 9) return d.slice(2, 11);
+  return d.slice(0, 9);
 };

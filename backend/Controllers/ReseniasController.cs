@@ -48,7 +48,21 @@ public class ReseniasController : ControllerBase
                     message = "Debe indicar el tipo de reseña."
                 });
 
-            var tipo = dto.tipo.ToLower();
+            var tipo = dto.tipo.Trim().ToLowerInvariant();
+            if (tipo != "producto" && tipo != "servicio")
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Tipo inválido. Use 'producto' o 'servicio'."
+                });
+
+            var comentarioLimpio = string.IsNullOrWhiteSpace(dto.comentario) ? null : dto.comentario.Trim();
+            if (comentarioLimpio != null && comentarioLimpio.Length > 200)
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "El comentario no puede superar los 200 caracteres."
+                });
 
             using var transaction = await _context.Database.BeginTransactionAsync();
 
@@ -74,11 +88,13 @@ public class ReseniasController : ControllerBase
                         });
                     }
 
-                    // 2. Verificar que el usuario haya comprado el producto
+                    // 2. Verificar que el usuario haya comprado el producto (compra no cancelada/anulada)
                     var comproProducto = await _context.generar3s
                         .AnyAsync(g =>
                             g.id_producto == dto.id_item &&
-                            g.id_ventaNavigation.id_cliente == rut
+                            g.id_ventaNavigation.id_cliente == rut &&
+                            g.id_ventaNavigation.estado.ToLower() != "cancelado" &&
+                            g.id_ventaNavigation.estado.ToLower() != "anulado"
                         );
 
                     if (!comproProducto)
@@ -88,12 +104,27 @@ public class ReseniasController : ControllerBase
                         return Forbid();
                     }
 
+                    // 2b. Evitar reseñas duplicadas del mismo usuario sobre el mismo producto
+                    var yaResenoProducto = await _context.escribir1s
+                        .AnyAsync(e => e.id_producto == dto.id_item && e.id_usuario == rut);
+
+                    if (yaResenoProducto)
+                    {
+                        await transaction.RollbackAsync();
+
+                        return Conflict(new
+                        {
+                            success = false,
+                            message = "Ya publicaste una reseña para este producto."
+                        });
+                    }
+
                     // 3. Crear la calificación
                     var nuevaCalificacion = new calificacion
                     {
                         calificacion1 = dto.calificacion,
-                        comentario = dto.comentario,
-                        fecha = DateTime.Today
+                        comentario = comentarioLimpio,
+                        fecha = DateTime.Now
                     };
 
                     _context.calificacions.Add(nuevaCalificacion);
@@ -146,11 +177,13 @@ public class ReseniasController : ControllerBase
                         });
                     }
 
-                    // 2. Verificar que el usuario haya comprado el servicio
+                    // 2. Verificar que el usuario haya comprado el servicio (compra no cancelada/anulada)
                     var comproServicio = await _context.generar4s
                         .AnyAsync(g =>
                             g.id_servicio == dto.id_item &&
-                            g.id_ventaNavigation.id_cliente == rut
+                            g.id_ventaNavigation.id_cliente == rut &&
+                            g.id_ventaNavigation.estado.ToLower() != "cancelado" &&
+                            g.id_ventaNavigation.estado.ToLower() != "anulado"
                         );
 
                     if (!comproServicio)
@@ -160,12 +193,27 @@ public class ReseniasController : ControllerBase
                         return Forbid();
                     }
 
+                    // 2b. Evitar reseñas duplicadas del mismo usuario sobre el mismo servicio
+                    var yaResenoServicio = await _context.escribir2s
+                        .AnyAsync(e => e.id_servicio == dto.id_item && e.id_usuario == rut);
+
+                    if (yaResenoServicio)
+                    {
+                        await transaction.RollbackAsync();
+
+                        return Conflict(new
+                        {
+                            success = false,
+                            message = "Ya publicaste una reseña para este servicio."
+                        });
+                    }
+
                     // 3. Crear la calificación
                     var nuevaCalificacion = new calificacion
                     {
                         calificacion1 = dto.calificacion,
-                        comentario = dto.comentario,
-                        fecha = DateTime.Today
+                        comentario = comentarioLimpio,
+                        fecha = DateTime.Now
                     };
 
                     _context.calificacions.Add(nuevaCalificacion);

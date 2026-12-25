@@ -36,7 +36,7 @@ export async function cargarSesionGuardada() {
 
 // BACKEND: POST /api/usuarios/login (UsuariosController.Login)
 // Envía { rut, clave } y recibe { token, usuario }. El token dura 2 horas.
-export async function iniciarSesion(rut, clave) {
+export async function iniciarSesion(rut, clave, remember = true) {
   const rutLimpio = limpiarRut(rut);
 
   let respuesta;
@@ -66,10 +66,17 @@ export async function iniciarSesion(rut, clave) {
   const user = adaptarUsuario(cuerpo.data.usuario);
 
   setAuthToken(token);
-  await Promise.all([
-    AsyncStorage.setItem(KEY_TOKEN, token),
-    AsyncStorage.setItem(KEY_USER, JSON.stringify(user)),
-  ]);
+  if (remember) {
+    await Promise.all([
+      AsyncStorage.setItem(KEY_TOKEN, token),
+      AsyncStorage.setItem(KEY_USER, JSON.stringify(user)),
+    ]);
+  } else {
+    await Promise.all([
+      AsyncStorage.removeItem(KEY_TOKEN),
+      AsyncStorage.removeItem(KEY_USER),
+    ]);
+  }
 
   return { token, user };
 }

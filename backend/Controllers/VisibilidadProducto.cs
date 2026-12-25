@@ -3,17 +3,13 @@ using System.Text.Json.Nodes;
 
 namespace backend.Controllers;
 
-/// <summary>
-/// La visibilidad de un producto o servicio vive en su JSON de características ("visibilidad": "Activo" u "Oculto").
-/// Los triggers de la BD lo marcan "Oculto" cuando el producto se queda sin stock o lleva más de 40 días sin ventas.
-/// Además, si un ítem ya tiene ventas, devoluciones o cotizaciones, al eliminarlo se marca "eliminado": true
-/// para conservar el historial de compras y boletas sin que el ON DELETE CASCADE de la BD lo borre.
-/// </summary>
+// La visibilidad de un producto o servicio vive en su JSON de características ("visibilidad": "Activo" u "Oculto").
+// Los triggers de la BD lo marcan "Oculto" cuando el producto se queda sin stock o lleva más de 40 días sin ventas.
+// Además, si un ítem ya tiene ventas, devoluciones o cotizaciones, al eliminarlo se marca "eliminado": true
+// para conservar el historial de compras y boletas sin que el ON DELETE CASCADE de la BD lo borre.
 public static class VisibilidadProducto
 {
-    /// <summary>
-    /// true si el JSON marca "eliminado": true.
-    /// </summary>
+    // true si el JSON marca "eliminado": true.
     public static bool EstaEliminado(string? caracteristicasJson)
     {
         if (string.IsNullOrWhiteSpace(caracteristicasJson)) return false;
@@ -31,9 +27,7 @@ public static class VisibilidadProducto
         }
     }
 
-    /// <summary>
-    /// true si el JSON trae "visibilidad": "Oculto" o si fue marcado como eliminado.
-    /// </summary>
+    // true si el JSON trae "visibilidad": "Oculto" o si fue marcado como eliminado.
     public static bool EstaOculto(string? caracteristicasJson)
     {
         if (string.IsNullOrWhiteSpace(caracteristicasJson)) return false;
@@ -57,9 +51,7 @@ public static class VisibilidadProducto
         }
     }
 
-    /// <summary>
-    /// Devuelve el JSON de características con "visibilidad": "Oculto" y "eliminado": true.
-    /// </summary>
+    // Devuelve el JSON de características con "visibilidad": "Oculto" y "eliminado": true.
     public static string MarcarEliminado(string? caracteristicasJson)
     {
         JsonObject obj;
