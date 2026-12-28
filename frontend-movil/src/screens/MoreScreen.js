@@ -11,6 +11,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../context/StoreContext';
 import ProfileScreen from './ProfileScreen';
 import AddressesScreen from './AddressesScreen';
+import MessagesScreen from './MessagesScreen';
+import NotificationsScreen from './NotificationsScreen';
 import { COLORS } from '../theme/colors';
 
 function MenuRow({ icon, label, badge, onPress, isLast }) {
@@ -67,6 +69,7 @@ function MenuSection({ title, items }) {
 export default function MoreScreen({
   onNavigateTab,
   onOpenCatalog,
+  onOpenItem,
   initialShowAuth = false,
   onClearInitialAuth,
 }) {
@@ -82,10 +85,14 @@ export default function MoreScreen({
 
   const [mostrarPerfil, setMostrarPerfil] = useState(initialShowAuth);
   const [mostrarDirecciones, setMostrarDirecciones] = useState(false);
+  const [mostrarMensajes, setMostrarMensajes] = useState(false);
+  const [mostrarNotificaciones, setMostrarNotificaciones] = useState(false);
 
   useEffect(() => {
     if (initialShowAuth) {
       setMostrarDirecciones(false);
+      setMostrarMensajes(false);
+      setMostrarNotificaciones(false);
       setMostrarPerfil(true);
       onClearInitialAuth?.();
     }
@@ -116,6 +123,43 @@ export default function MoreScreen({
     );
   }
 
+  if (mostrarMensajes && user) {
+    return (
+      <MessagesScreen
+        onBack={() => setMostrarMensajes(false)}
+        onSearchCatalog={(filters) => {
+          setMostrarMensajes(false);
+          onOpenCatalog?.(filters);
+        }}
+        onNavigateTab={onNavigateTab}
+        onOpenItem={(item) => {
+          setMostrarMensajes(false);
+          onOpenItem?.(item);
+        }}
+      />
+    );
+  }
+
+  if (mostrarNotificaciones && user) {
+    return (
+      <NotificationsScreen
+        onBack={() => setMostrarNotificaciones(false)}
+        onSearchCatalog={(filters) => {
+          setMostrarNotificaciones(false);
+          onOpenCatalog?.(filters);
+        }}
+        onOpenItem={(item) => {
+          setMostrarNotificaciones(false);
+          onOpenItem?.(item);
+        }}
+        onOpenMessages={() => {
+          setMostrarNotificaciones(false);
+          setMostrarMensajes(true);
+        }}
+      />
+    );
+  }
+
   const tipoUsuario = String(user?.tipousuario ?? user?.role ?? '')
     .trim()
     .toLowerCase();
@@ -141,11 +185,36 @@ export default function MoreScreen({
   ];
 
   const actividadItems = [
-    { key: 'notificaciones', label: 'Notificaciones', icon: 'notifications-outline', badge: unreadNotificationsCount, onPress: () => abrirFuncion('Notificaciones') },
+    {
+      key: 'notificaciones',
+      label: 'Notificaciones',
+      icon: 'notifications-outline',
+      badge: unreadNotificationsCount,
+      onPress: () => {
+        if (!user) {
+          showToast('Inicia sesión para ver tus notificaciones', 'info');
+          setMostrarPerfil(true);
+          return;
+        }
+        setMostrarNotificaciones(true);
+      },
+    },
     { key: 'pedidos', label: 'Mis pedidos', icon: 'bag-check-outline', onPress: () => abrirFuncion('Mis pedidos') },
     { key: 'envios', label: 'Seguimiento de envíos', icon: 'cube-outline', onPress: () => abrirFuncion('Seguimiento de envíos') },
     { key: 'cotizaciones', label: 'Mis cotizaciones', icon: 'document-text-outline', onPress: () => abrirFuncion('Mis cotizaciones') },
-    { key: 'mensajes', label: 'Mensajes', icon: 'chatbubble-outline', onPress: () => abrirFuncion('Mensajes') },
+    {
+      key: 'mensajes',
+      label: 'Mensajes',
+      icon: 'chatbubble-outline',
+      onPress: () => {
+        if (!user) {
+          showToast('Inicia sesión para ver tus mensajes', 'info');
+          setMostrarPerfil(true);
+          return;
+        }
+        setMostrarMensajes(true);
+      },
+    },
     { key: 'resenas', label: 'Mis reseñas', icon: 'star-outline', onPress: () => abrirFuncion('Mis reseñas') },
     { key: 'devoluciones', label: 'Devoluciones', icon: 'return-up-back-outline', onPress: () => abrirFuncion('Devoluciones') },
   ];

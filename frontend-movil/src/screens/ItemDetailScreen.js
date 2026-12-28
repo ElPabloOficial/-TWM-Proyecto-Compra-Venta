@@ -127,6 +127,7 @@ export default function ItemDetailScreen({
   id,
   onBack,
   onSelectItem,
+  onRequestQuote,
   onNavigateAuth,
 }) {
   const insets = useSafeAreaInsets();
@@ -489,7 +490,17 @@ export default function ItemDetailScreen({
       onNavigateAuth?.();
       return;
     }
-    showToast('Pantalla de cotizaciones próximamente en la app móvil.', 'info');
+    if (!item) return;
+    onRequestQuote?.({
+      clave: item.clave,
+      id: item.id,
+      tipo: item.tipo,
+      nombre: item.nombre,
+      categoria: item.categoria,
+      precio: Number(item.precio) || 0,
+      imagenUrl: item.imagenUrl ?? null,
+      cantidad: quantity,
+    });
   };
 
   const renderVariantes = () => {

@@ -4,8 +4,10 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StoreProvider, useStore } from './src/context/StoreContext';
 import HomeScreen from './src/screens/HomeScreen';
+import CategoriesScreen from './src/screens/CategoriesScreen';
 import CatalogScreen from './src/screens/CatalogScreen';
 import ItemDetailScreen from './src/screens/ItemDetailScreen';
+import NewQuoteScreen from './src/screens/NewQuoteScreen';
 import PlaceholderScreen from './src/screens/PlaceholderScreen';
 import MoreScreen from './src/screens/MoreScreen';
 import WishlistListsScreen from './src/screens/WishlistListsScreen';
@@ -20,11 +22,13 @@ function MainApp() {
   const [openAuthOnMas, setOpenAuthOnMas] = useState(false);
   const [catalogFilters, setCatalogFilters] = useState(null);
   const [selectedItem, setSelectedItem] = useState(null);
+  const [quoteInitialItem, setQuoteInitialItem] = useState(undefined); // undefined = cerrado | objeto/null = abierto
   const [selectedWishlistId, setSelectedWishlistId] = useState(null);
   const { cartCount, toast, hideToast } = useStore();
 
   const handleNavigateTab = useCallback((tab, options) => {
     setSelectedItem(null);
+    setQuoteInitialItem(undefined);
     setSelectedWishlistId(null);
     setCatalogFilters(null);
     if (tab === 'mas' && options?.openAuth) setOpenAuthOnMas(true);
@@ -35,17 +39,24 @@ function MainApp() {
 
   const handleOpenItem = useCallback((item) => {
     if (!item?.id || !item?.tipo) return;
+    setQuoteInitialItem(undefined);
     setSelectedItem({ tipo: item.tipo, id: item.id });
+  }, []);
+
+  const handleRequestQuote = useCallback((item) => {
+    setQuoteInitialItem(item ?? null);
   }, []);
 
   const handleOpenCatalog = useCallback((filters = {}) => {
     setSelectedItem(null);
+    setQuoteInitialItem(undefined);
     setSelectedWishlistId(null);
     setCatalogFilters({ ...filters });
   }, []);
 
   const handleOpenWishlist = useCallback((id) => {
     setSelectedItem(null);
+    setQuoteInitialItem(undefined);
     setSelectedWishlistId(id);
   }, []);
 
@@ -53,12 +64,20 @@ function MainApp() {
     <View style={styles.root}>
       <StatusBar style="light" />
       <View style={styles.content}>
-        {selectedItem ? (
+        {quoteInitialItem !== undefined ? (
+          <NewQuoteScreen
+            initialItem={quoteInitialItem}
+            onBack={() => setQuoteInitialItem(undefined)}
+            onSuccess={() => setQuoteInitialItem(undefined)}
+            onNavigateAuth={() => handleNavigateTab('mas', { openAuth: true })}
+          />
+        ) : selectedItem ? (
           <ItemDetailScreen
             tipo={selectedItem.tipo}
             id={selectedItem.id}
             onBack={() => setSelectedItem(null)}
             onSelectItem={handleOpenItem}
+            onRequestQuote={handleRequestQuote}
             onNavigateAuth={() => handleNavigateTab('mas', { openAuth: true })}
           />
         ) : catalogFilters !== null ? (
@@ -72,6 +91,11 @@ function MainApp() {
             onNavigateTab={handleNavigateTab}
             onOpenSection={handleOpenItem}
             onOpenCatalog={handleOpenCatalog}
+          />
+        ) : activeTab === 'categorias' ? (
+          <CategoriesScreen
+            onOpenCatalog={handleOpenCatalog}
+            onNavigateTab={handleNavigateTab}
           />
         ) : activeTab === 'favoritos' ? (
           selectedWishlistId !== null ? (
@@ -95,6 +119,7 @@ function MainApp() {
           <MoreScreen
             onNavigateTab={handleNavigateTab}
             onOpenCatalog={handleOpenCatalog}
+            onOpenItem={handleOpenItem}
             initialShowAuth={openAuthOnMas}
             onClearInitialAuth={clearInitialAuth}
           />

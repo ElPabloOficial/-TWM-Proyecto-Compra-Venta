@@ -222,12 +222,34 @@ export function StoreProvider({ children }) {
     [favoriteKeys, showToast, token, user]
   );
 
+  const markNotificationRead = useCallback(
+    async (id) => {
+      if (!user || !id || readNotifIds.has(id)) return;
+      const next = new Set(readNotifIds);
+      next.add(id);
+      setReadNotifIds(next);
+      await guardarLeidas(user.rut, next);
+    },
+    [readNotifIds, user]
+  );
+
   const markAllNotificationsRead = useCallback(async () => {
     if (!user) return;
-    const ids = new Set(notifications.map((n) => n.id));
+    const ids = new Set(readNotifIds);
+    notifications.forEach((n) => ids.add(n.id));
     setReadNotifIds(ids);
     await guardarLeidas(user.rut, ids);
-  }, [notifications, user]);
+  }, [notifications, readNotifIds, user]);
+
+  const refreshNotifications = useCallback(async () => {
+    if (!user?.rut || !token) return;
+    const [lista, leidas] = await Promise.all([
+      listarNotificaciones(),
+      obtenerLeidas(user.rut),
+    ]);
+    setNotifications(lista);
+    setReadNotifIds(leidas);
+  }, [token, user]);
 
   const isFavorite = useCallback(
     (clave) => favoriteKeys.includes(clave),
@@ -259,6 +281,7 @@ export function StoreProvider({ children }) {
       cartCount,
       favoriteKeys,
       notifications,
+      readNotifIds,
       unreadNotificationsCount,
       toast,
       login,
@@ -268,7 +291,9 @@ export function StoreProvider({ children }) {
       removeFromCart,
       toggleFavorite,
       isFavorite,
+      markNotificationRead,
       markAllNotificationsRead,
+      refreshNotifications,
       refreshUserData,
       showToast,
       hideToast,
@@ -281,6 +306,7 @@ export function StoreProvider({ children }) {
       cartCount,
       favoriteKeys,
       notifications,
+      readNotifIds,
       unreadNotificationsCount,
       toast,
       login,
@@ -290,7 +316,9 @@ export function StoreProvider({ children }) {
       removeFromCart,
       toggleFavorite,
       isFavorite,
+      markNotificationRead,
       markAllNotificationsRead,
+      refreshNotifications,
       refreshUserData,
       showToast,
       hideToast,
