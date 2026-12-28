@@ -94,12 +94,7 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("FrontendPolicy", policy =>
     {
-         // Orígenes permitidos: se leen de "Cors:AllowedOrigins" (appsettings); si no hay, solo el entorno local de Vite
-         var origenes = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>();
-         if (origenes is null || origenes.Length == 0)
-             origenes = new[] { "http://localhost:5173", "http://127.0.0.1:5173" };
-
-         policy.WithOrigins(origenes)
+         policy.WithOrigins("http://localhost:5173", "http://127.0.0.1:5173","http://localhost:8081","http://127.0.0.1:8081")
          .AllowAnyHeader()
          .AllowAnyMethod();
     });
