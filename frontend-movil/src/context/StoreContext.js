@@ -16,6 +16,8 @@ import {
 } from '../services/authService';
 import {
   agregarAlCarrito,
+  actualizarCantidadCarrito,
+  quitarDelCarrito,
   obtenerCarrito,
 } from '../services/cartService';
 import {
@@ -164,6 +166,32 @@ export function StoreProvider({ children }) {
     [showToast, token, user]
   );
 
+  // BACKEND: PUT /api/carrito/actualizar. Se actualiza la UI de inmediato y se revierte si falla.
+  const updateCartQuantity = useCallback(async (item, cantidad) => {
+    if (!user || !token || !Number.isInteger(cantidad) || cantidad < 1) return;
+    const anterior = cartItems;
+    setCartItems((actual) => actual.map((i) => i.clave === item.clave ? { ...i, cantidad } : i));
+    try {
+      await actualizarCantidadCarrito(item.tipo, item.id, cantidad);
+    } catch (e) {
+      setCartItems(anterior);
+      throw e;
+    }
+  }, [cartItems, token, user]);
+
+  // BACKEND: DELETE /api/carrito/eliminar/{tipo}/{id}.
+  const removeFromCart = useCallback(async (item) => {
+    if (!user || !token) return;
+    const anterior = cartItems;
+    setCartItems((actual) => actual.filter((i) => i.clave !== item.clave));
+    try {
+      await quitarDelCarrito(item.tipo, item.id);
+    } catch (e) {
+      setCartItems(anterior);
+      throw e;
+    }
+  }, [cartItems, token, user]);
+
   // BACKEND: alterna favorito en POST /api/wishlist/agregar o DELETE /api/wishlist/eliminar/{tipo}/{id}
   const toggleFavorite = useCallback(
     async (item) => {
@@ -236,6 +264,8 @@ export function StoreProvider({ children }) {
       login,
       logout,
       addToCart,
+      updateCartQuantity,
+      removeFromCart,
       toggleFavorite,
       isFavorite,
       markAllNotificationsRead,
@@ -256,6 +286,8 @@ export function StoreProvider({ children }) {
       login,
       logout,
       addToCart,
+      updateCartQuantity,
+      removeFromCart,
       toggleFavorite,
       isFavorite,
       markAllNotificationsRead,

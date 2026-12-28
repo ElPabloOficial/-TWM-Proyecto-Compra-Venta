@@ -10,6 +10,7 @@ import PlaceholderScreen from './src/screens/PlaceholderScreen';
 import MoreScreen from './src/screens/MoreScreen';
 import WishlistListsScreen from './src/screens/WishlistListsScreen';
 import WishlistScreen from './src/screens/WishlistScreen';
+import CartScreen from './src/screens/CartScreen';
 import BottomTabBar from './src/components/BottomTabBar';
 import ToastBanner from './src/components/ToastBanner';
 import { COLORS } from './src/theme/colors';
@@ -88,6 +89,8 @@ function MainApp() {
               onOpenCatalog={handleOpenCatalog}
             />
           )
+        ) : activeTab === 'carrito' ? (
+          <CartScreen onNavigateTab={handleNavigateTab} onOpenItem={handleOpenItem} onOpenCatalog={handleOpenCatalog} />
         ) : activeTab === 'mas' ? (
           <MoreScreen
             onNavigateTab={handleNavigateTab}
