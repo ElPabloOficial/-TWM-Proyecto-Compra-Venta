@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
-  Modal,
   ScrollView,
   StyleSheet,
   Text,
@@ -26,7 +25,6 @@ export default function WishlistScreen({ listaId, onBack, onNavigateTab, onOpenC
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
   const [accionId, setAccionId] = useState(null);
-  const [itemEliminando, setItemEliminando] = useState(null);
   const [busqueda, setBusqueda] = useState('');
 
   const cargar = useCallback(async () => {
@@ -86,16 +84,14 @@ export default function WishlistScreen({ listaId, onBack, onNavigateTab, onOpenC
     setAccionId(null);
   };
 
-  const quitar = async () => {
-    const item = itemEliminando;
-    if (!item || accionId != null) return;
+  const quitar = async (item) => {
     const key = `${item.tipo}-${item.id}`;
+    if (accionId != null) return;
     setAccionId(key);
     try {
       await eliminarDeWishlist(item.tipo, item.id, listaId);
       setItems((actuales) => actuales.filter((p) => !(p.tipo === item.tipo && mismoId(p.id, item.id))));
       showToast(`${item.nombre} se quitó de la lista`, 'info');
-      setItemEliminando(null);
     } catch (e) {
       showToast(e.message || 'No se pudo quitar de la lista.', 'error');
     } finally {
@@ -183,7 +179,7 @@ export default function WishlistScreen({ listaId, onBack, onNavigateTab, onOpenC
                         <Ionicons name="cart-outline" size={17} color={COLORS.white} />
                         <Text style={styles.addButtonText}>{procesando ? 'Procesando...' : 'Añadir'}</Text>
                       </TouchableOpacity>
-                      <TouchableOpacity style={styles.removeButton} onPress={() => setItemEliminando(item)} disabled={accionId != null} accessibilityRole="button" accessibilityLabel={`Quitar ${item.nombre} de la lista`}>
+                      <TouchableOpacity style={styles.removeButton} onPress={() => quitar(item)} disabled={accionId != null} accessibilityRole="button" accessibilityLabel={`Quitar ${item.nombre} de la lista`}>
                         <Ionicons name="trash-outline" size={19} color={COLORS.primary} />
                       </TouchableOpacity>
                     </View>
@@ -194,38 +190,6 @@ export default function WishlistScreen({ listaId, onBack, onNavigateTab, onOpenC
           </View>
         )}
       </ScrollView>
-
-      <Modal
-        visible={Boolean(itemEliminando)}
-        transparent
-        animationType="fade"
-        onRequestClose={() => accionId == null && setItemEliminando(null)}
-      >
-        <View style={styles.modalBackdrop}>
-          <View style={styles.confirmCard}>
-            <Text style={styles.modalTitle}>Quitar de la lista</Text>
-            <Text style={styles.confirmText}>
-              ¿Seguro que quieres quitar «{itemEliminando?.nombre ?? ''}» de esta lista de deseos? Esta acción no se puede deshacer.
-            </Text>
-            <View style={styles.modalActions}>
-              <TouchableOpacity
-                style={styles.cancelButton}
-                onPress={() => setItemEliminando(null)}
-                disabled={accionId != null}
-              >
-                <Text style={styles.cancelText}>Cancelar</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.dangerButton, accionId != null && styles.disabledButton]}
-                onPress={quitar}
-                disabled={accionId != null}
-              >
-                <Text style={styles.primaryButtonText}>{accionId != null ? 'Quitando...' : 'Quitar'}</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>
     </View>
   );
 }
@@ -260,13 +224,4 @@ const styles = StyleSheet.create({
   stateText: { color: COLORS.textSecondary, fontSize: 14, lineHeight: 20, textAlign: 'center' },
   primaryButton: { backgroundColor: COLORS.primary, borderRadius: 10, paddingHorizontal: 18, minHeight: 42, alignItems: 'center', justifyContent: 'center' },
   primaryButtonText: { color: COLORS.white, fontWeight: '700', fontSize: 14 },
-  modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.42)', justifyContent: 'center', padding: 18 },
-  confirmCard: { backgroundColor: COLORS.white, borderRadius: 18, padding: 22 },
-  modalTitle: { color: COLORS.textPrimary, fontSize: 19, fontWeight: '750' },
-  confirmText: { color: COLORS.textSecondary, fontSize: 14, lineHeight: 20, marginTop: 10 },
-  modalActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10, marginTop: 20 },
-  cancelButton: { minHeight: 42, paddingHorizontal: 15, borderRadius: 9, backgroundColor: '#F3F3F4', alignItems: 'center', justifyContent: 'center' },
-  cancelText: { color: COLORS.textPrimary, fontWeight: '600', fontSize: 13 },
-  dangerButton: { minHeight: 42, paddingHorizontal: 17, borderRadius: 9, backgroundColor: COLORS.primary, alignItems: 'center', justifyContent: 'center' },
-  disabledButton: { opacity: 0.6 },
 });

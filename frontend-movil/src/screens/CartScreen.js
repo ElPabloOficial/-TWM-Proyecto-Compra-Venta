@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  ActivityIndicator, Image, Modal, RefreshControl, ScrollView, StyleSheet,
+  ActivityIndicator, Image, RefreshControl, ScrollView, StyleSheet,
   Text, TouchableOpacity, View, useWindowDimensions,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -12,7 +12,7 @@ import { COLORS } from '../theme/colors';
 
 const GAP = 10;
 
-function CartLine({ item, onOpen, onChangeQuantity, onRequestRemove, busy }) {
+function CartLine({ item, onOpen, onChangeQuantity, onRemove, busy }) {
   return (
     <View style={styles.itemCard}>
       <TouchableOpacity style={styles.itemImageBox} onPress={() => onOpen?.(item)} activeOpacity={0.85}>
@@ -36,7 +36,7 @@ function CartLine({ item, onOpen, onChangeQuantity, onRequestRemove, busy }) {
           <TouchableOpacity style={styles.quantityButton} disabled={busy} onPress={() => onChangeQuantity(item, item.cantidad + 1)} accessibilityLabel="Aumentar cantidad">
             <Ionicons name="add" size={17} color={COLORS.textPrimary} />
           </TouchableOpacity>
-          <TouchableOpacity style={styles.removeButton} disabled={busy} onPress={() => onRequestRemove(item)}>
+          <TouchableOpacity style={styles.removeButton} disabled={busy} onPress={() => onRemove(item)}>
             <Ionicons name="trash-outline" size={16} color={COLORS.primaryDark} />
             <Text style={styles.removeText}>Eliminar</Text>
           </TouchableOpacity>
@@ -76,7 +76,6 @@ export default function CartScreen({ onNavigateTab, onOpenItem, onOpenCatalog })
   const [loadingCatalog, setLoadingCatalog] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [busyKey, setBusyKey] = useState(null);
-  const [itemEliminando, setItemEliminando] = useState(null);
   const [search, setSearch] = useState('');
 
   const loadRecommendations = useCallback(async () => {
@@ -104,27 +103,9 @@ export default function CartScreen({ onNavigateTab, onOpenItem, onOpenCatalog })
 
   const withBusy = async (key, action, successMessage) => {
     setBusyKey(key);
-    try {
-      await action();
-      if (successMessage) showToast(successMessage);
-      return true;
-    } catch (error) {
-      showToast(error?.message || 'No se pudo actualizar el carrito.', 'error');
-      return false;
-    } finally {
-      setBusyKey(null);
-    }
-  };
-
-  const confirmarEliminar = async () => {
-    const item = itemEliminando;
-    if (!item || busyKey) return;
-    const eliminado = await withBusy(
-      item.clave,
-      () => removeFromCart(item),
-      `${item.nombre} se quitó del carrito`
-    );
-    if (eliminado) setItemEliminando(null);
+    try { await action(); if (successMessage) showToast(successMessage); }
+    catch (error) { showToast(error?.message || 'No se pudo actualizar el carrito.', 'error'); }
+    finally { setBusyKey(null); }
   };
 
   const handleAdd = async (item) => {
@@ -174,7 +155,7 @@ export default function CartScreen({ onNavigateTab, onOpenItem, onOpenCatalog })
                 <TouchableOpacity style={styles.primaryButton} onPress={() => onOpenCatalog?.({})}><Text style={styles.primaryButtonText}>Explorar productos</Text></TouchableOpacity>
               </View>
             ) : cartItems.map((item) => (
-              <CartLine key={item.clave} item={item} busy={busyKey === item.clave} onOpen={onOpenItem} onChangeQuantity={(row, quantity) => withBusy(row.clave, () => updateCartQuantity(row, quantity))} onRequestRemove={setItemEliminando} />
+              <CartLine key={item.clave} item={item} busy={busyKey === item.clave} onOpen={onOpenItem} onChangeQuantity={(row, quantity) => withBusy(row.clave, () => updateCartQuantity(row, quantity))} onRemove={(row) => withBusy(row.clave, () => removeFromCart(row), `${row.nombre} se quitó del carrito`)} />
             ))}
 
             {cartItems.length > 0 && (
@@ -204,38 +185,6 @@ export default function CartScreen({ onNavigateTab, onOpenItem, onOpenCatalog })
           </>
         )}
       </ScrollView>
-
-      <Modal
-        visible={Boolean(itemEliminando)}
-        transparent
-        animationType="fade"
-        onRequestClose={() => !busyKey && setItemEliminando(null)}
-      >
-        <View style={styles.modalBackdrop}>
-          <View style={styles.confirmCard}>
-            <Text style={styles.modalTitle}>Eliminar del carrito</Text>
-            <Text style={styles.confirmText}>
-              ¿Seguro que quieres eliminar «{itemEliminando?.nombre ?? ''}» del carrito de compra?
-            </Text>
-            <View style={styles.modalActions}>
-              <TouchableOpacity
-                style={styles.cancelButton}
-                onPress={() => setItemEliminando(null)}
-                disabled={Boolean(busyKey)}
-              >
-                <Text style={styles.cancelText}>Cancelar</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.dangerButton, busyKey && styles.disabledButton]}
-                onPress={confirmarEliminar}
-                disabled={Boolean(busyKey)}
-              >
-                <Text style={styles.primaryButtonText}>{busyKey ? 'Eliminando...' : 'Eliminar'}</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>
     </View>
   );
 }
@@ -282,12 +231,4 @@ const styles = StyleSheet.create({
   loginBox: { alignItems: 'center', justifyContent: 'center', padding: 28, minHeight: 360 }, loginTitle: { marginTop: 14, fontSize: 18, fontWeight: '800', textAlign: 'center', color: COLORS.textPrimary },
   loginText: { marginTop: 8, fontSize: 13, lineHeight: 19, color: COLORS.textSecondary, textAlign: 'center' },
   primaryButton: { marginTop: 16, backgroundColor: COLORS.primary, borderRadius: 10, paddingHorizontal: 22, paddingVertical: 12 }, primaryButtonText: { color: COLORS.white, fontSize: 14, fontWeight: '700' },
-  modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.42)', justifyContent: 'center', padding: 18 },
-  confirmCard: { backgroundColor: COLORS.white, borderRadius: 18, padding: 22 },
-  modalTitle: { color: COLORS.textPrimary, fontSize: 19, fontWeight: '750' },
-  confirmText: { color: COLORS.textSecondary, fontSize: 14, lineHeight: 20, marginTop: 10 },
-  modalActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10, marginTop: 20 },
-  cancelButton: { minHeight: 42, paddingHorizontal: 15, borderRadius: 9, backgroundColor: '#F3F3F4', alignItems: 'center', justifyContent: 'center' },
-  cancelText: { color: COLORS.textPrimary, fontWeight: '600', fontSize: 13 },
-  dangerButton: { minHeight: 42, paddingHorizontal: 17, borderRadius: 9, backgroundColor: COLORS.primary, alignItems: 'center', justifyContent: 'center' },
 });

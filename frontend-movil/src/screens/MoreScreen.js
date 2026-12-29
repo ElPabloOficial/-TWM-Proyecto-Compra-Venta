@@ -15,7 +15,6 @@ import MessagesScreen from './MessagesScreen';
 import NotificationsScreen from './NotificationsScreen';
 import InventoryScreen from './InventoryScreen';
 import SellerServicesScreen from './SellerServicesScreen';
-import PurchaseHistoryScreen from './PurchaseHistoryScreen';
 import { COLORS } from '../theme/colors';
 
 function MenuRow({ icon, label, badge, onPress, isLast }) {
@@ -94,7 +93,6 @@ export default function MoreScreen({
   const [mostrarNotificaciones, setMostrarNotificaciones] = useState(false);
   const [mostrarInventario, setMostrarInventario] = useState(false);
   const [mostrarServicios, setMostrarServicios] = useState(false);
-  const [mostrarHistorial, setMostrarHistorial] = useState(false);
 
   useEffect(() => {
     if (initialShowAuth) {
@@ -103,7 +101,6 @@ export default function MoreScreen({
       setMostrarNotificaciones(false);
       setMostrarInventario(false);
       setMostrarServicios(false);
-      setMostrarHistorial(false);
       setMostrarPerfil(true);
       onClearInitialAuth?.();
     }
@@ -115,7 +112,6 @@ export default function MoreScreen({
       setMostrarNotificaciones(false);
       setMostrarInventario(false);
       setMostrarServicios(false);
-      setMostrarHistorial(false);
       setMostrarPerfil(false);
       setMostrarMensajes(true);
       onClearInitialMessages?.();
@@ -168,10 +164,6 @@ export default function MoreScreen({
     );
   }
 
-  if (mostrarHistorial && user) {
-    return <PurchaseHistoryScreen onBack={() => setMostrarHistorial(false)} />;
-  }
-
   if (mostrarNotificaciones && user) {
     return (
       <NotificationsScreen
@@ -206,21 +198,6 @@ export default function MoreScreen({
     return <SellerServicesScreen onBack={() => setMostrarServicios(false)} />;
   }
 
-  const abrirHistorial = () => {
-    if (!user) {
-      showToast('Inicia sesión para ver tus pedidos', 'info');
-      setMostrarPerfil(true);
-      return;
-    }
-    setMostrarPerfil(false);
-    setMostrarDirecciones(false);
-    setMostrarMensajes(false);
-    setMostrarNotificaciones(false);
-    setMostrarInventario(false);
-    setMostrarServicios(false);
-    setMostrarHistorial(true);
-  };
-
   const abrirFuncion = (nombre, requiereSesion = true) => {
     if (requiereSesion && !user) {
       showToast(`Inicia sesión para ver ${nombre.toLowerCase()}`, 'info');
@@ -254,7 +231,7 @@ export default function MoreScreen({
         setMostrarNotificaciones(true);
       },
     },
-    { key: 'pedidos', label: 'Mis pedidos', icon: 'bag-check-outline', onPress: abrirHistorial },
+    { key: 'pedidos', label: 'Mis pedidos', icon: 'bag-check-outline', onPress: () => abrirFuncion('Mis pedidos') },
     { key: 'envios', label: 'Seguimiento de envíos', icon: 'cube-outline', onPress: () => abrirFuncion('Seguimiento de envíos') },
     { key: 'cotizaciones', label: 'Mis cotizaciones', icon: 'document-text-outline', onPress: () => abrirFuncion('Mis cotizaciones') },
     {
@@ -289,7 +266,7 @@ export default function MoreScreen({
         setMostrarDirecciones(true);
       },
     },
-    { key: 'historial', label: 'Historial de compras', icon: 'time-outline', onPress: abrirHistorial },
+    { key: 'historial', label: 'Historial de compras', icon: 'time-outline', onPress: () => abrirFuncion('Historial') },
   ];
 
   const vendedorItems = esVendedor
