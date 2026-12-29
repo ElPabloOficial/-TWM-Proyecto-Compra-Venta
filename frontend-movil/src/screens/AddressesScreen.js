@@ -238,7 +238,6 @@ export default function AddressesScreen({ onBack, onSearchCatalog, onNavigateTab
           const q = busqueda.trim();
           onSearchCatalog?.(q ? { q } : {});
         }}
-        onNotificationsPress={handleNotificationsPress}
         unreadCount={unreadNotificationsCount}
       />
 

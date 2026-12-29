@@ -123,7 +123,7 @@ export default function CartScreen({ onNavigateTab, onOpenItem, onOpenCatalog })
 
   return (
     <View style={styles.screen}>
-      <HomeHeader searchValue={search} onSearchChange={setSearch} onSearchSubmit={() => onOpenCatalog?.({ q: search.trim() })} onNotificationsPress={() => { markAllNotificationsRead(); showToast('Notificaciones revisadas', 'info'); onNavigateTab?.('mas'); }} unreadCount={unreadNotificationsCount} />
+      <HomeHeader searchValue={search} onSearchChange={setSearch} onSearchSubmit={() => onOpenCatalog?.({ q: search.trim() })} unreadCount={unreadNotificationsCount} />
       <ScrollView contentContainerStyle={styles.scrollContent} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={COLORS.primary} />}>
         {!user ? (
           <View style={styles.loginBox}>

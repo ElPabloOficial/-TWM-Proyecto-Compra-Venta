@@ -266,7 +266,6 @@ export default function HomeScreen({ onNavigateTab, onOpenSection, onOpenCatalog
         searchValue={busqueda}
         onSearchChange={handleSearchChange}
         onSearchSubmit={handleSearchSubmit}
-        onNotificationsPress={handleNotificationsPress}
         unreadCount={unreadNotificationsCount}
       />
 

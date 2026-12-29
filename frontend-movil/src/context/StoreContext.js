@@ -45,6 +45,15 @@ export function StoreProvider({ children }) {
   const [readNotifIds, setReadNotifIds] = useState(new Set());
   const [toast, setToast] = useState(null);
   const timerRef = useRef(null);
+  const openNotificationsRef = useRef(null);
+
+  const setOpenNotificationsHandler = useCallback((fn) => {
+    openNotificationsRef.current = typeof fn === 'function' ? fn : null;
+  }, []);
+
+  const openNotifications = useCallback(() => {
+    openNotificationsRef.current?.();
+  }, []);
 
   const showToast = useCallback((message, type = 'success') => {
     if (timerRef.current) clearTimeout(timerRef.current);
@@ -313,6 +322,8 @@ export function StoreProvider({ children }) {
       markAllNotificationsRead,
       refreshNotifications,
       refreshUserData,
+      openNotifications,
+      setOpenNotificationsHandler,
       showToast,
       hideToast,
     }),
@@ -339,6 +350,8 @@ export function StoreProvider({ children }) {
       markAllNotificationsRead,
       refreshNotifications,
       refreshUserData,
+      openNotifications,
+      setOpenNotificationsHandler,
       showToast,
       hideToast,
     ]

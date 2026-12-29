@@ -133,9 +133,8 @@ export default function ItemDetailScreen({
   const insets = useSafeAreaInsets();
   const {
     user,
-    notifications,
     unreadNotificationsCount,
-    markAllNotificationsRead,
+    openNotifications,
     addToCart,
     toggleFavorite,
     isFavorite,
@@ -683,7 +682,7 @@ export default function ItemDetailScreen({
         <TouchableOpacity
           style={styles.headerRight}
           activeOpacity={0.75}
-          onPress={handleNotificationsPress}
+          onPress={openNotifications}
           accessibilityRole="button"
           accessibilityLabel={
             unreadNotificationsCount > 0

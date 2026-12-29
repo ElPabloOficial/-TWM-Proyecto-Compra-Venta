@@ -13,6 +13,8 @@ import ProfileScreen from './ProfileScreen';
 import AddressesScreen from './AddressesScreen';
 import MessagesScreen from './MessagesScreen';
 import NotificationsScreen from './NotificationsScreen';
+import InventoryScreen from './InventoryScreen';
+import SellerServicesScreen from './SellerServicesScreen';
 import { COLORS } from '../theme/colors';
 
 function MenuRow({ icon, label, badge, onPress, isLast }) {
@@ -72,6 +74,8 @@ export default function MoreScreen({
   onOpenItem,
   initialShowAuth = false,
   onClearInitialAuth,
+  initialShowMessages = false,
+  onClearInitialMessages,
 }) {
   const insets = useSafeAreaInsets();
   const {
@@ -85,18 +89,34 @@ export default function MoreScreen({
 
   const [mostrarPerfil, setMostrarPerfil] = useState(initialShowAuth);
   const [mostrarDirecciones, setMostrarDirecciones] = useState(false);
-  const [mostrarMensajes, setMostrarMensajes] = useState(false);
+  const [mostrarMensajes, setMostrarMensajes] = useState(initialShowMessages);
   const [mostrarNotificaciones, setMostrarNotificaciones] = useState(false);
+  const [mostrarInventario, setMostrarInventario] = useState(false);
+  const [mostrarServicios, setMostrarServicios] = useState(false);
 
   useEffect(() => {
     if (initialShowAuth) {
       setMostrarDirecciones(false);
       setMostrarMensajes(false);
       setMostrarNotificaciones(false);
+      setMostrarInventario(false);
+      setMostrarServicios(false);
       setMostrarPerfil(true);
       onClearInitialAuth?.();
     }
   }, [initialShowAuth, onClearInitialAuth]);
+
+  useEffect(() => {
+    if (initialShowMessages) {
+      setMostrarDirecciones(false);
+      setMostrarNotificaciones(false);
+      setMostrarInventario(false);
+      setMostrarServicios(false);
+      setMostrarPerfil(false);
+      setMostrarMensajes(true);
+      onClearInitialMessages?.();
+    }
+  }, [initialShowMessages, onClearInitialMessages]);
 
   // Al volver de direcciones o notificaciones, recargar el perfil de origen.
   if (mostrarPerfil && (!user || !(mostrarDirecciones || mostrarNotificaciones || mostrarMensajes))) {
@@ -169,6 +189,14 @@ export default function MoreScreen({
     .toLowerCase();
   const esVendedor = ['vendedor', 'ambos'].includes(tipoUsuario);
   const esAdmin = ['admin', 'administrador'].includes(tipoUsuario);
+
+  if (mostrarInventario && user && esVendedor) {
+    return <InventoryScreen onBack={() => setMostrarInventario(false)} />;
+  }
+
+  if (mostrarServicios && user && esVendedor) {
+    return <SellerServicesScreen onBack={() => setMostrarServicios(false)} />;
+  }
 
   const abrirFuncion = (nombre, requiereSesion = true) => {
     if (requiereSesion && !user) {
@@ -243,8 +271,18 @@ export default function MoreScreen({
 
   const vendedorItems = esVendedor
     ? [
-        { key: 'inventario', label: 'Inventario', icon: 'layers-outline', onPress: () => abrirFuncion('Inventario') },
-        { key: 'servicios', label: 'Mis servicios', icon: 'construct-outline', onPress: () => abrirFuncion('Mis servicios') },
+        {
+          key: 'inventario',
+          label: 'Inventario',
+          icon: 'layers-outline',
+          onPress: () => setMostrarInventario(true),
+        },
+        {
+          key: 'servicios',
+          label: 'Mis servicios',
+          icon: 'construct-outline',
+          onPress: () => setMostrarServicios(true),
+        },
         { key: 'cotizaciones-v', label: 'Cotizaciones recibidas', icon: 'receipt-outline', onPress: () => abrirFuncion('Cotizaciones recibidas') },
         { key: 'despachos', label: 'Costos de envío', icon: 'car-outline', onPress: () => abrirFuncion('Costos de envío') },
         { key: 'reportes', label: 'Reportes de ventas', icon: 'bar-chart-outline', onPress: () => abrirFuncion('Reportes de ventas') },

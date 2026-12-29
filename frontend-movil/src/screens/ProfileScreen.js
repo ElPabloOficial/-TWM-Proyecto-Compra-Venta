@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -13,6 +13,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../context/StoreContext';
+import { cargarRutRecordado } from '../services/authService';
 import { formatearRut, isValidRut } from '../services/format';
 import ProfileDetails from '../components/profile/ProfileDetails';
 import RegisterScreen from './RegisterScreen';
@@ -34,6 +35,22 @@ export default function ProfileScreen({ onGoHome, onBack, onAddresses, onNotific
   const [intentado, setIntentado] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState('');
+
+  // Carga el último RUT y la preferencia "Recuérdame" al abrir el login
+  useEffect(() => {
+    if (user) return undefined;
+    let activo = true;
+    cargarRutRecordado().then(({ remember, rut: rutGuardado }) => {
+      if (!activo) return;
+      setRecordarme(remember);
+      if (remember && rutGuardado) {
+        setRut((actual) => (actual ? actual : formatearRut(rutGuardado)));
+      }
+    });
+    return () => {
+      activo = false;
+    };
+  }, [user]);
 
   const rutInvalido = intentado && !isValidRut(rut);
   const claveVacia = intentado && !clave;
@@ -140,6 +157,8 @@ export default function ProfileScreen({ onGoHome, onBack, onAddresses, onNotific
               placeholderTextColor={COLORS.textTertiary}
               autoCapitalize="characters"
               autoCorrect={false}
+              autoComplete="username"
+              textContentType="username"
               maxLength={12}
               returnKeyType="next"
             />
@@ -163,6 +182,8 @@ export default function ProfileScreen({ onGoHome, onBack, onAddresses, onNotific
                 secureTextEntry={!mostrarClave}
                 autoCapitalize="none"
                 autoCorrect={false}
+                autoComplete="current-password"
+                textContentType="password"
                 returnKeyType="done"
                 onSubmitEditing={handleLogin}
               />

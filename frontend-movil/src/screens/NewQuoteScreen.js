@@ -35,9 +35,8 @@ export default function NewQuoteScreen({
   const insets = useSafeAreaInsets();
   const {
     user,
-    notifications,
     unreadNotificationsCount,
-    markAllNotificationsRead,
+    openNotifications,
     showToast,
   } = useStore();
 
@@ -212,7 +211,7 @@ export default function NewQuoteScreen({
         <TouchableOpacity
           style={styles.bellBtn}
           activeOpacity={0.75}
-          onPress={handleNotificationsPress}
+          onPress={openNotifications}
           accessibilityRole="button"
           accessibilityLabel="Notificaciones"
         >

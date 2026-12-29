@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -8,6 +8,7 @@ import CategoriesScreen from './src/screens/CategoriesScreen';
 import CatalogScreen from './src/screens/CatalogScreen';
 import ItemDetailScreen from './src/screens/ItemDetailScreen';
 import NewQuoteScreen from './src/screens/NewQuoteScreen';
+import NotificationsScreen from './src/screens/NotificationsScreen';
 import PlaceholderScreen from './src/screens/PlaceholderScreen';
 import MoreScreen from './src/screens/MoreScreen';
 import WishlistListsScreen from './src/screens/WishlistListsScreen';
@@ -20,34 +21,54 @@ import { COLORS } from './src/theme/colors';
 function MainApp() {
   const [activeTab, setActiveTab] = useState('inicio');
   const [openAuthOnMas, setOpenAuthOnMas] = useState(false);
+  const [openMessagesOnMas, setOpenMessagesOnMas] = useState(false);
+  const [showNotifications, setShowNotifications] = useState(false);
   const [catalogFilters, setCatalogFilters] = useState(null);
   const [selectedItem, setSelectedItem] = useState(null);
   const [quoteInitialItem, setQuoteInitialItem] = useState(undefined); // undefined = cerrado | objeto/null = abierto
   const [selectedWishlistId, setSelectedWishlistId] = useState(null);
-  const { cartCount, toast, hideToast } = useStore();
+  const { user, cartCount, toast, hideToast, showToast, setOpenNotificationsHandler } = useStore();
 
   const handleNavigateTab = useCallback((tab, options) => {
+    setShowNotifications(false);
     setSelectedItem(null);
     setQuoteInitialItem(undefined);
     setSelectedWishlistId(null);
     setCatalogFilters(null);
     if (tab === 'mas' && options?.openAuth) setOpenAuthOnMas(true);
+    if (tab === 'mas' && options?.openMessages) setOpenMessagesOnMas(true);
     setActiveTab(tab);
   }, []);
 
   const clearInitialAuth = useCallback(() => setOpenAuthOnMas(false), []);
+  const clearInitialMessages = useCallback(() => setOpenMessagesOnMas(false), []);
+
+  useEffect(() => {
+    setOpenNotificationsHandler(() => {
+      if (!user) {
+        showToast('Inicia sesión para ver tus notificaciones', 'info');
+        handleNavigateTab('mas', { openAuth: true });
+        return;
+      }
+      setShowNotifications(true);
+    });
+    return () => setOpenNotificationsHandler(null);
+  }, [handleNavigateTab, setOpenNotificationsHandler, showToast, user]);
 
   const handleOpenItem = useCallback((item) => {
     if (!item?.id || !item?.tipo) return;
+    setShowNotifications(false);
     setQuoteInitialItem(undefined);
     setSelectedItem({ tipo: item.tipo, id: item.id });
   }, []);
 
   const handleRequestQuote = useCallback((item) => {
+    setShowNotifications(false);
     setQuoteInitialItem(item ?? null);
   }, []);
 
   const handleOpenCatalog = useCallback((filters = {}) => {
+    setShowNotifications(false);
     setSelectedItem(null);
     setQuoteInitialItem(undefined);
     setSelectedWishlistId(null);
@@ -55,6 +76,7 @@ function MainApp() {
   }, []);
 
   const handleOpenWishlist = useCallback((id) => {
+    setShowNotifications(false);
     setSelectedItem(null);
     setQuoteInitialItem(undefined);
     setSelectedWishlistId(id);
@@ -64,7 +86,14 @@ function MainApp() {
     <View style={styles.root}>
       <StatusBar style="light" />
       <View style={styles.content}>
-        {quoteInitialItem !== undefined ? (
+        {showNotifications ? (
+          <NotificationsScreen
+            onBack={() => setShowNotifications(false)}
+            onSearchCatalog={handleOpenCatalog}
+            onOpenItem={handleOpenItem}
+            onOpenMessages={() => handleNavigateTab('mas', { openMessages: true })}
+          />
+        ) : quoteInitialItem !== undefined ? (
           <NewQuoteScreen
             initialItem={quoteInitialItem}
             onBack={() => setQuoteInitialItem(undefined)}
@@ -122,6 +151,8 @@ function MainApp() {
             onOpenItem={handleOpenItem}
             initialShowAuth={openAuthOnMas}
             onClearInitialAuth={clearInitialAuth}
+            initialShowMessages={openMessagesOnMas}
+            onClearInitialMessages={clearInitialMessages}
           />
         ) : (
           <PlaceholderScreen tabKey={activeTab} onGoHome={() => handleNavigateTab('inicio')} />

@@ -587,7 +587,6 @@ export default function CatalogScreen({
           setPagina(1);
         }}
         onSearchSubmit={() => setPagina(1)}
-        onNotificationsPress={handleNotificationsPress}
         unreadCount={unreadNotificationsCount}
       />
 

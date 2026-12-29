@@ -109,7 +109,7 @@ export default function WishlistScreen({ listaId, onBack, onNavigateTab, onOpenC
         searchValue={busqueda}
         onSearchChange={setBusqueda}
         onSearchSubmit={enviarBusqueda}
-        onNotificationsPress={() => onNavigateTab?.('mas')}
+        onNotificationsPress={undefined}
         unreadCount={unreadNotificationsCount}
       />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>

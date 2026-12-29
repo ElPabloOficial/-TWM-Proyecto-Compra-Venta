@@ -384,7 +384,7 @@ export default function MessagesScreen({
           searchValue={busqueda}
           onSearchChange={setBusqueda}
           onSearchSubmit={handleSearchSubmit}
-          onNotificationsPress={handleNotificationsPress}
+          onNotificationsPress={undefined}
           unreadCount={unreadNotificationsCount}
         />
 
@@ -543,7 +543,7 @@ export default function MessagesScreen({
         searchValue={busqueda}
         onSearchChange={setBusqueda}
         onSearchSubmit={handleSearchSubmit}
-        onNotificationsPress={handleNotificationsPress}
+        onNotificationsPress={undefined}
         unreadCount={unreadNotificationsCount}
       />
 

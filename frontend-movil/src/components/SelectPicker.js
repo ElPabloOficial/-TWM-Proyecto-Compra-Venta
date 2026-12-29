@@ -21,6 +21,7 @@ export default function SelectPicker({
   disabled = false,
   hasError = false,
   compact = false,
+  soft = false,
 }) {
   const insets = useSafeAreaInsets();
   const [abierto, setAbierto] = useState(false);
@@ -49,6 +50,7 @@ export default function SelectPicker({
         style={[
           styles.trigger,
           compact && styles.triggerCompact,
+          soft && styles.triggerSoft,
           disabled && styles.triggerDisabled,
           hasError && styles.triggerError,
         ]}
@@ -171,6 +173,10 @@ const styles = StyleSheet.create({
   triggerCompact: {
     height: 42,
     paddingHorizontal: 8,
+  },
+  triggerSoft: {
+    backgroundColor: '#FAFAFA',
+    borderColor: COLORS.border,
   },
   triggerDisabled: {
     backgroundColor: '#F3F4F6',

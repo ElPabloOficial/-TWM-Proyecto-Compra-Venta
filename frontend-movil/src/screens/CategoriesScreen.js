@@ -219,7 +219,6 @@ export default function CategoriesScreen({ onOpenCatalog, onNavigateTab }) {
           const q = busqueda.trim();
           onOpenCatalog?.(q ? { q } : {});
         }}
-        onNotificationsPress={handleNotificationsPress}
         unreadCount={unreadNotificationsCount}
       />
 
