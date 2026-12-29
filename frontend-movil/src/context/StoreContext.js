@@ -7,8 +7,9 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { setOnUnauthorized } from '../services/apiClient';
+import { getAuthToken, setAuthToken, setOnUnauthorized } from '../services/apiClient';
 import {
+  actualizarSesionGuardada,
   cargarSesionGuardada,
   cerrarSesion,
   iniciarSesion,
@@ -135,6 +136,22 @@ export function StoreProvider({ children }) {
     },
     [showToast, syncUserData]
   );
+
+  // PUT /perfil/vendedor también renueva el JWT. No restaurar una sesión cerrada.
+  const actualizarSesionPerfil = useCallback(async (perfil, nuevoToken = token) => {
+    if (!token || getAuthToken() !== token || user?.rut !== perfil.rut) return;
+    const actualizado = {
+      ...user,
+      name: perfil.nombre,
+      fechanacimiento: perfil.fechanacimiento,
+      tipousuario: perfil.tipousuario,
+      role: perfil.tipousuario === 'ambos' ? 'vendedor' : perfil.tipousuario,
+    };
+    setAuthToken(nuevoToken);
+    setToken(nuevoToken);
+    setUser(actualizado);
+    await actualizarSesionGuardada(token, nuevoToken, actualizado);
+  }, [token, user]);
 
   // BACKEND: llama a POST /api/usuarios/logout y limpia el estado local
   const logout = useCallback(async () => {
@@ -285,6 +302,7 @@ export function StoreProvider({ children }) {
       unreadNotificationsCount,
       toast,
       login,
+      actualizarSesionPerfil,
       logout,
       addToCart,
       updateCartQuantity,
@@ -310,6 +328,7 @@ export function StoreProvider({ children }) {
       unreadNotificationsCount,
       toast,
       login,
+      actualizarSesionPerfil,
       logout,
       addToCart,
       updateCartQuantity,

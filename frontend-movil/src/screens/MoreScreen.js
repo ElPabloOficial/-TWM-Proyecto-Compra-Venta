@@ -98,9 +98,13 @@ export default function MoreScreen({
     }
   }, [initialShowAuth, onClearInitialAuth]);
 
-  if (mostrarPerfil) {
+  // Al volver de direcciones o notificaciones, recargar el perfil de origen.
+  if (mostrarPerfil && (!user || !(mostrarDirecciones || mostrarNotificaciones || mostrarMensajes))) {
     return (
       <ProfileScreen
+        onAddresses={() => setMostrarDirecciones(true)}
+        onNotifications={() => setMostrarNotificaciones(true)}
+        onSearchCatalog={onOpenCatalog}
         onBack={() => setMostrarPerfil(false)}
         onGoHome={() => {
           setMostrarPerfil(false);

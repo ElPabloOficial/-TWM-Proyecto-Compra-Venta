@@ -14,6 +14,15 @@ const adaptarUsuario = (u) => ({
   fechanacimiento: u.fechanacimiento,
 });
 
+// Solo actualizar el dispositivo si el usuario eligió «Recuérdame».
+export async function actualizarSesionGuardada(tokenAnterior, token, user) {
+  if (await AsyncStorage.getItem(KEY_TOKEN) !== tokenAnterior) return;
+  await AsyncStorage.multiSet([
+    [KEY_TOKEN, token],
+    [KEY_USER, JSON.stringify(user)],
+  ]);
+}
+
 // Restaura JWT y datos básicos guardados en el dispositivo
 export async function cargarSesionGuardada() {
   try {
