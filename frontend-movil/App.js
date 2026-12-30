@@ -106,8 +106,8 @@ function MainApp() {
   );
 
   const handleOpenMoreSub = useCallback(
-    (sub) => {
-      pushRoute({ name: 'moreSub', tab: 'mas', sub });
+    (sub, parametros = {}) => {
+      pushRoute({ name: 'moreSub', tab: 'mas', sub, ...parametros });
     },
     [pushRoute]
   );
@@ -212,6 +212,7 @@ function MainApp() {
         ) : route.name === 'moreSub' ? (
           <MoreScreen
             activeSub={route.sub}
+            idVenta={route.idVenta}
             onOpenSub={handleOpenMoreSub}
             onBack={goBack}
             onNavigateTab={handleNavigateTab}

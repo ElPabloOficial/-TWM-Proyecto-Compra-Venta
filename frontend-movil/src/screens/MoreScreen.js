@@ -22,6 +22,7 @@ import NotificationsScreen from './NotificationsScreen';
 import InventoryScreen from './InventoryScreen';
 import SellerServicesScreen from './SellerServicesScreen';
 import PurchaseHistoryScreen from './PurchaseHistoryScreen';
+import OrderTrackingScreen from './OrderTrackingScreen';
 import { COLORS } from '../theme/colors';
 
 function MenuRow({ icon, label, badge, onPress, isLast }) {
@@ -82,6 +83,7 @@ export default function MoreScreen({
   onNavigateTab,
   onOpenCatalog,
   onOpenItem,
+  idVenta: idVentaSeguimiento = null,
 }) {
   const insets = useSafeAreaInsets();
   const {
@@ -93,8 +95,8 @@ export default function MoreScreen({
     showToast,
   } = useStore();
 
-  const abrirSub = (sub) => {
-    onOpenSub?.(sub);
+  const abrirSub = (sub, parametros) => {
+    onOpenSub?.(sub, parametros);
   };
 
   if (activeSub === 'perfil') {
@@ -131,7 +133,16 @@ export default function MoreScreen({
   }
 
   if (activeSub === 'historial' && user) {
-    return <PurchaseHistoryScreen onBack={onBack} />;
+    return (
+      <PurchaseHistoryScreen
+        onBack={onBack}
+        onTrackOrder={(idVenta) => abrirSub('seguimiento-envio', { idVenta })}
+      />
+    );
+  }
+
+  if (activeSub === 'seguimiento-envio' && user && idVentaSeguimiento != null) {
+    return <OrderTrackingScreen idVenta={idVentaSeguimiento} onBack={onBack} />;
   }
 
   if (activeSub === 'notificaciones' && user) {

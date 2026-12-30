@@ -23,7 +23,7 @@ const fecha = (valor) => {
   return Number.isNaN(d.getTime()) ? String(valor) : d.toLocaleDateString('es-CL');
 };
 
-export default function PurchaseHistoryScreen({ onBack }) {
+export default function PurchaseHistoryScreen({ onBack, onTrackOrder }) {
   const insets = useSafeAreaInsets();
   const { openNotifications, unreadNotificationsCount, showToast } = useStore();
   const [pedidos, setPedidos] = useState([]);
@@ -106,9 +106,15 @@ export default function PurchaseHistoryScreen({ onBack }) {
             </>}
             {pedido.productos.length + pedido.servicios.length === 0 && <Text style={styles.emptyItems}>No hay artículos disponibles para este pedido.</Text>}
             <View style={styles.footerActions}>
-              <TouchableOpacity style={styles.outlineButton} onPress={() => accionPendiente('Seguimiento de envío')}>
-                <Ionicons name="caret-back" size={14} color="#111827" />
-                <Text style={styles.outlineButtonText}>Seguir envío</Text>
+              <TouchableOpacity
+                style={styles.outlineButton}
+                onPress={() => pedido.id != null && onTrackOrder?.(pedido.id)}
+                disabled={pedido.id == null}
+                accessibilityRole="button"
+                accessibilityLabel={`Seguir envío de la compra ${pedido.id}`}
+              >
+                <Ionicons name="cube-outline" size={15} color={pedido.id == null ? COLORS.textTertiary : '#111827'} />
+                <Text style={[styles.outlineButtonText, pedido.id == null && { color: COLORS.textTertiary }]}>Seguir envío</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.outlineButton} onPress={() => accionPendiente('Ver boleta')}>
                 <Ionicons name="eye-outline" size={18} color="#111827" />
