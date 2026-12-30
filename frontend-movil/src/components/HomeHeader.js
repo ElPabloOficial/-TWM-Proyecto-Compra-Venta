@@ -20,6 +20,7 @@ export default function HomeHeader({
   onSearchSubmit,
   onNotificationsPress,
   unreadCount = 0,
+  roundedSearch = false,
 }) {
   const insets = useSafeAreaInsets();
   const { openNotifications } = useStore();
@@ -56,7 +57,7 @@ export default function HomeHeader({
         </TouchableOpacity>
       </View>
 
-      <View style={styles.searchBar}>
+      <View style={[styles.searchBar, roundedSearch && styles.roundedSearch]}>
         <Ionicons name="search-outline" size={18} color="#777777" style={styles.searchIcon} />
         <TextInput
           style={styles.searchInput}
@@ -138,6 +139,7 @@ const styles = StyleSheet.create({
     height: 40,
     paddingHorizontal: 10,
   },
+  roundedSearch: { borderRadius: 24, height: 44, paddingHorizontal: 14 },
   searchIcon: {
     marginRight: 8,
   },

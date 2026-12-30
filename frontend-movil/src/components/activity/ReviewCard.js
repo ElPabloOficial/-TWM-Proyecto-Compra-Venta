@@ -7,33 +7,35 @@ import { s } from './ActivityUI';
 
 export default function ReviewCard({ review }) {
   const { item, tipo, fecha, cliente, calificacion, comentario } = review;
+  const service = tipo === 'servicio';
   return (
-    <View style={s.card}>
+    <View style={[s.card, styles.card]}>
       <View style={s.row}>
-        <View style={styles.icon}>
-          <Ionicons name={tipo === 'servicio' ? 'construct-outline' : 'cube-outline'} size={20} color={C.primaryDark} />
-        </View>
-        <View style={s.flex}>
-          <Text style={s.name}>{item}</Text>
-          <Text style={s.meta}>{tipo === 'servicio' ? 'Servicio' : 'Producto'} · {fechaLocal(fecha)}</Text>
-        </View>
+        <Text style={[s.name, s.flex]}>{item}</Text>
+        <Text style={s.meta}>{fechaLocal(fecha)}</Text>
       </View>
       <View style={s.row}>
+        <View style={[styles.tag, service && styles.service]}>
+          <Text style={[styles.type, service && styles.serviceText]}>{service ? 'Servicio' : 'Producto'}</Text>
+        </View>
+        <Text style={[s.flex, s.meta]} numberOfLines={1}>{cliente ?? ''}</Text>
         <View accessible accessibilityLabel={calificacion + ' de 5 estrellas'} style={styles.rating}>
           {[1, 2, 3, 4, 5].map((v) => (
-            <Ionicons key={v} name={v <= calificacion ? 'star' : 'star-outline'} size={17}
-              color={v <= calificacion ? C.primary : C.textTertiary} />
+            <Ionicons key={v} name={v <= calificacion ? 'star' : 'star-outline'} size={16} color={C.primary} />
           ))}
         </View>
-        {!!cliente && <Text style={[s.meta, s.flex]}>{cliente}</Text>}
       </View>
-      <Text style={comentario ? s.body : s.meta}>{comentario || 'Sin comentario.'}</Text>
+      <Text style={[comentario ? s.body : s.meta, styles.comment]}>{comentario || 'Sin comentario.'}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  icon: { width: 40, height: 40, borderRadius: 12, backgroundColor: C.accentSoft,
-    justifyContent: 'center', alignItems: 'center' },
-  rating: { flexDirection: 'row', gap: 2 },
+  card: { minHeight: 146, padding: 16, gap: 8 },
+  tag: { paddingHorizontal: 9, paddingVertical: 4, borderRadius: 14, backgroundColor: '#FFF1F2' },
+  type: { fontWeight: '600', fontSize: 11, color: C.primaryDark },
+  service: { backgroundColor: '#EDE9FE' },
+  serviceText: { color: '#4338A0' },
+  rating: { flexDirection: 'row', gap: 1 },
+  comment: { marginTop: 4, lineHeight: 20 },
 });

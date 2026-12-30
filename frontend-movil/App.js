@@ -48,6 +48,8 @@ function MainApp() {
 
   const route = nav.route;
   const activeTab = route.tab || 'inicio';
+  const customerActivity = route.name === 'moreSub' && user &&
+    ['mis-resenas', 'devolucion', 'seguimiento-devoluciones'].includes(route.sub);
 
   const pushRoute = useCallback((nextRouteOrFn) => {
     setNav((prev) => {
@@ -251,7 +253,12 @@ function MainApp() {
         )}
       </View>
       <ToastBanner toast={toast} onDismiss={hideToast} />
-      <BottomTabBar activeTab={activeTab} onSelectTab={resetToTab} cartCount={cartCount} />
+      <BottomTabBar
+        variant={customerActivity ? 'cliente' : undefined}
+        activeTab={customerActivity ? 'perfil' : activeTab}
+        onSelectTab={(tab) => tab === 'perfil' ? handleOpenMoreSub(tab) : resetToTab(tab)}
+        cartCount={cartCount}
+      />
     </View>
   );
 }

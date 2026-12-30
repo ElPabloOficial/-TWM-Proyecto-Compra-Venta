@@ -12,7 +12,13 @@ const TABS = [
   { key: 'mas', label: 'Más', icon: 'menu-outline', activeIcon: 'menu' },
 ];
 
-export default function BottomTabBar({ activeTab, onSelectTab, cartCount = 0 }) {
+const CUSTOMER_TABS = [
+  ...TABS.slice(0, 4),
+  { key: 'perfil', label: 'Perfil', icon: 'person-outline', activeIcon: 'person-outline' },
+];
+
+export default function BottomTabBar({ activeTab, onSelectTab, cartCount = 0, variant }) {
+  const tabs = variant === 'cliente' ? CUSTOMER_TABS : TABS;
   const insets = useSafeAreaInsets();
   const [tecladoAbierto, setTecladoAbierto] = useState(false);
 
@@ -30,7 +36,7 @@ export default function BottomTabBar({ activeTab, onSelectTab, cartCount = 0 }) 
 
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(Math.min(insets.bottom, 48), 8) }]}>
-      {TABS.map((tab) => {
+      {tabs.map((tab) => {
         const isActive = activeTab === tab.key;
         const iconName = isActive ? tab.activeIcon : tab.icon;
         const showBadge = tab.key === 'carrito' && cartCount > 0;
@@ -45,7 +51,7 @@ export default function BottomTabBar({ activeTab, onSelectTab, cartCount = 0 }) 
             accessibilityState={{ selected: isActive }}
             accessibilityLabel={tab.label}
           >
-            {isActive && <View style={styles.activeIndicator} />}
+            {isActive && !variant && <View style={styles.activeIndicator} />}
 
             <View style={styles.iconBox}>
               <Ionicons

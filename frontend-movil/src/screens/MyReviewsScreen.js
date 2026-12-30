@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import { ActivityList, ActivityPage, Action, Filters, Stats, s, useActivity } from '../components/activity/ActivityUI';
 import ReviewCard from '../components/activity/ReviewCard';
 import { listarEscritas, promedio } from '../services/reviewService';
@@ -20,17 +20,14 @@ export default function MyReviewsScreen({ onBack, onSearchCatalog, onOpenItem })
         emptyAction={!reviews.length && <Action label="Explorar catálogo" onPress={() => onSearchCatalog({})} />}
         header={
           <View style={s.stack}>
-            <Stats items={[['Reseñas escritas', reviews.length], ['Promedio', promedio(reviews) + ' / 5']]} />
+            <Stats items={[['Reseñas escritas', reviews.length], ['Calificación promedio', promedio(reviews), true]]} />
             <Filters options={types} value={type} onChange={setType} />
           </View>
         }
         renderItem={({ item }) => (
-          <TouchableOpacity accessibilityRole="button" accessibilityHint="Abre la ficha de la publicación"
+          <TouchableOpacity accessibilityRole="button" accessibilityHint={item.tipo === 'servicio' ? 'Ver servicio' : 'Ver producto'}
             onPress={() => onOpenItem({ tipo: item.tipo, id: item.id_item })}>
             <ReviewCard review={item} />
-            <Text style={[s.link, { alignSelf: 'flex-end', marginTop: 6 }]}>
-              {item.tipo === 'servicio' ? 'Ver servicio' : 'Ver producto'} ›
-            </Text>
           </TouchableOpacity>
         )} />
     </ActivityPage>

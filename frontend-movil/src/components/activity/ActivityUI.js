@@ -30,10 +30,10 @@ export function ActivityPage({ title, subtitle, onBack, onSearchCatalog, childre
   const { unreadNotificationsCount } = useStore();
   return (
     <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <HomeHeader searchValue={query} onSearchChange={setQuery} unreadCount={unreadNotificationsCount}
+      <HomeHeader roundedSearch searchValue={query} onSearchChange={setQuery} unreadCount={unreadNotificationsCount}
         onSearchSubmit={() => onSearchCatalog(query.trim() ? { q: query.trim() } : {})} />
       <View style={[s.row, s.heading]}>
-        <TouchableOpacity onPress={onBack} accessibilityLabel="Volver" accessibilityRole="button" style={s.back}>
+        <TouchableOpacity onPress={onBack} accessibilityLabel="Volver" accessibilityRole="button" style={s.back} hitSlop={5}>
           <Ionicons name="arrow-back" size={21} color={C.textPrimary} />
         </TouchableOpacity>
         <View style={s.flex}>
@@ -60,8 +60,8 @@ export function Filters({ options, value, onChange }) {
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.filters}>
       {options.map(([id, label]) => (
         <TouchableOpacity key={id} accessibilityRole="button" accessibilityState={{ selected: id === value }}
-          onPress={() => onChange(id)} style={[s.chip, id === value && s.primary]}>
-          <Text style={[s.chipLabel, id === value && s.white]}>{label}</Text>
+          onPress={() => onChange(id)} style={[s.chip, id === value && s.selected]}>
+          <Text style={[s.chipLabel, id === value && s.selectedText]}>{label}</Text>
         </TouchableOpacity>
       ))}
     </ScrollView>
@@ -70,11 +70,14 @@ export function Filters({ options, value, onChange }) {
 
 export function Stats({ items }) {
   return (
-    <View style={s.row}>
-      {items.map(([label, value]) => (
-        <View key={label} style={[s.flex, s.card, s.stat]}>
+    <View style={s.stats}>
+      {items.map(([label, value, rating], index) => (
+        <View key={label} style={[s.flex, s.stat, index > 0 && s.split]}>
           <Text style={s.meta}>{label}</Text>
-          <Text style={s.value}>{value}</Text>
+          <View style={s.row}>
+            <Text style={s.value} adjustsFontSizeToFit numberOfLines={1}>{value}</Text>
+            {rating && <Ionicons name="star" size={17} color={C.primary} />}
+          </View>
         </View>
       ))}
     </View>
@@ -111,15 +114,18 @@ export const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#F7F7F9' },
   flex: { flex: 1 },
   content: { gap: 12, paddingHorizontal: 16, paddingBottom: 28, paddingTop: 2 },
-  heading: { padding: 16, paddingVertical: 14 },
+  heading: { padding: 16, paddingVertical: 12 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   stack: { gap: 12 },
-  back: { width: 42, height: 42, backgroundColor: C.white, borderRadius: 12, alignItems: 'center',
+  back: { width: 38, height: 38, backgroundColor: C.white, borderRadius: 12, alignItems: 'center',
     justifyContent: 'center', borderWidth: 1, borderColor: C.border },
   title: { fontSize: 21, fontWeight: '700', color: C.textPrimary },
   card: { padding: 14, backgroundColor: C.white, borderRadius: 14, borderWidth: 1, borderColor: C.border, gap: 10 },
-  stat: { gap: 4, alignSelf: 'stretch', justifyContent: 'space-between', paddingHorizontal: 11 },
-  value: { fontSize: 23, fontWeight: '800', color: C.primaryDark, fontVariant: ['tabular-nums'] },
+  stats: { flexDirection: 'row', alignItems: 'stretch', paddingVertical: 14, backgroundColor: C.white,
+    borderRadius: 14, borderWidth: 1, borderColor: C.border },
+  stat: { gap: 4, justifyContent: 'space-between', paddingHorizontal: 14 },
+  split: { borderLeftWidth: 1, borderLeftColor: C.border },
+  value: { fontSize: 22, fontWeight: '700', color: C.textPrimary, fontVariant: ['tabular-nums'] },
   name: { fontSize: 15, lineHeight: 21, fontWeight: '700', color: C.textPrimary },
   body: { fontSize: 14, lineHeight: 21, color: '#374151' },
   meta: { fontSize: 12.5, lineHeight: 18, color: C.textSecondary },
@@ -128,6 +134,8 @@ export const s = StyleSheet.create({
   filters: { gap: 7, flexGrow: 1 },
   chip: { backgroundColor: C.white, borderWidth: 1, borderColor: C.border, borderRadius: 20,
     paddingHorizontal: 13, minHeight: 38, justifyContent: 'center', alignItems: 'center', flexGrow: 1 },
+  selected: { backgroundColor: '#FFF1F2', borderColor: '#FFF1F2' },
+  selectedText: { color: C.primaryDark },
   chipLabel: { color: '#374151', fontSize: 13, fontWeight: '600' },
   action: { minHeight: 44, backgroundColor: C.white, borderRadius: 10, borderColor: C.border,
     borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 9 },
