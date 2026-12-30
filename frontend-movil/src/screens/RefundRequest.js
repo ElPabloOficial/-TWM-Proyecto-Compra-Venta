@@ -121,7 +121,7 @@ function RequestForm({ lines, onBack, onSent }) {
   );
 }
 
-export default function RefundRequest({ onBack, onSearchCatalog }) {
+export default function RefundRequest({ onBack, onSearchCatalog, onTrack }) {
   const state = useActivity(productosDevolvibles);
   const [sent, setSent] = useState(null);
   return (
@@ -133,7 +133,8 @@ export default function RefundRequest({ onBack, onSearchCatalog }) {
             <Ionicons name="checkmark-circle" size={40} color={C.success} />
             <Text style={s.name}>Solicitud #{sent} enviada</Text>
             <Text style={s.body}>El vendedor revisará tu solicitud.</Text>
-            <Action primary label="Volver" onPress={onBack} />
+            <Action primary label="Ver seguimiento" onPress={onTrack} />
+            <Action label="Volver" onPress={onBack} />
           </View>
         ) : state.loading ? <ActivityIndicator color={C.primary} /> : state.error ? (
           <View style={s.card}>

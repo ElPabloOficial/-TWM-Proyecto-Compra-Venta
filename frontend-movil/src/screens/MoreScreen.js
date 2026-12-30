@@ -13,6 +13,7 @@ import ProfileScreen from './ProfileScreen';
 import AddressesScreen from './AddressesScreen';
 import MessagesScreen from './MessagesScreen';
 import AdminUserScreen from './AdminUserScreen';
+import ReturnTrackingScreen from './ReturnTrackingScreen';
 import ReturnManagement from './ReturnManagement';
 import RefundRequest from './RefundRequest';
 import MyReviewsScreen from './MyReviewsScreen';
@@ -155,7 +156,14 @@ export default function MoreScreen({
   }
 
   if (activeSub === 'devolucion' && user) {
-    return <RefundRequest key={user.rut} onBack={onBack} onSearchCatalog={onOpenCatalog} />;
+    return <RefundRequest key={user.rut} onBack={onBack} onSearchCatalog={onOpenCatalog}
+      onTrack={() => abrirSub('seguimiento-devoluciones')} />;
+  }
+
+  if (activeSub === 'seguimiento-devoluciones' && user) {
+    return <ReturnTrackingScreen key={user.rut} onBack={onBack} onSearchCatalog={onOpenCatalog}
+      onHistory={() => abrirSub('historial')} onMessages={() => abrirSub('mensajes')}
+      onRequest={() => abrirSub('devolucion')} />;
   }
 
   if (activeSub === 'mis-resenas' && user) {
@@ -237,6 +245,8 @@ export default function MoreScreen({
       },
     },
     { key: 'resenas', label: 'Mis reseñas', icon: 'star-outline', onPress: () => user ? abrirSub('mis-resenas') : abrirFuncion('Mis reseñas') },
+    { key: 'seguimiento-devoluciones', label: 'Seguimiento de devoluciones', icon: 'time-outline',
+      onPress: () => user ? abrirSub('seguimiento-devoluciones') : abrirFuncion('Seguimiento de devoluciones') },
     { key: 'devolucion', label: 'Solicitar devolución', icon: 'return-up-back-outline',
       onPress: () => user ? abrirSub('devolucion') : abrirFuncion('Solicitar devolución') },
   ];

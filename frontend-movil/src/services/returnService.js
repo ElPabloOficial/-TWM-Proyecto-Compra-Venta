@@ -73,3 +73,9 @@ export async function resolverSolicitud(item, estado) {
   // El servidor valida la venta y calcula el importe con el IVA original.
   return pedir('/devoluciones/' + item.id + '/estado', { method: 'PUT', body: { estado } });
 }
+
+export async function listarMisDevoluciones() {
+  const rows = await pedir('/devoluciones/mias');
+  if (!Array.isArray(rows)) throw new Error('No se pudo leer el seguimiento de devoluciones.');
+  return rows.map((row) => ({ ...adaptarSolicitud(row), imagenProducto: urlImagen(row.imagenProducto) }));
+}
