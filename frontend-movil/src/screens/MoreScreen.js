@@ -13,6 +13,7 @@ import ProfileScreen from './ProfileScreen';
 import AddressesScreen from './AddressesScreen';
 import MessagesScreen from './MessagesScreen';
 import AdminUserScreen from './AdminUserScreen';
+import RefundRequest from './RefundRequest';
 import MyReviewsScreen from './MyReviewsScreen';
 import ReviewsScreen from './ReviewsScreen';
 import NotificationsScreen from './NotificationsScreen';
@@ -152,6 +153,10 @@ export default function MoreScreen({
     return <AdminUserScreen onBack={onBack} />;
   }
 
+  if (activeSub === 'devolucion' && user) {
+    return <RefundRequest key={user.rut} onBack={onBack} onSearchCatalog={onOpenCatalog} />;
+  }
+
   if (activeSub === 'mis-resenas' && user) {
     return <MyReviewsScreen key={user.rut} onBack={onBack} onSearchCatalog={onOpenCatalog} onOpenItem={onOpenItem} />;
   }
@@ -227,7 +232,8 @@ export default function MoreScreen({
       },
     },
     { key: 'resenas', label: 'Mis reseñas', icon: 'star-outline', onPress: () => user ? abrirSub('mis-resenas') : abrirFuncion('Mis reseñas') },
-    { key: 'devoluciones', label: 'Devoluciones', icon: 'return-up-back-outline', onPress: () => abrirFuncion('Devoluciones') },
+    { key: 'devolucion', label: 'Solicitar devolución', icon: 'return-up-back-outline',
+      onPress: () => user ? abrirSub('devolucion') : abrirFuncion('Solicitar devolución') },
   ];
 
   const cuentaItems = [
