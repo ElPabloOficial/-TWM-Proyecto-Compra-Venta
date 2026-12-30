@@ -9,6 +9,7 @@ async function listar(ruta) {
   }));
 }
 
+export const listarEscritas = () => listar('/resenias/mias');
 export const listarRecibidas = () => listar('/resenias/vendedor');
 
 export function filtrarResenas(rows, stars, order) {
