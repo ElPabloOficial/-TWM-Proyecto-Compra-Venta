@@ -1,5 +1,5 @@
-import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Keyboard, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS } from '../theme/colors';
@@ -14,9 +14,22 @@ const TABS = [
 
 export default function BottomTabBar({ activeTab, onSelectTab, cartCount = 0 }) {
   const insets = useSafeAreaInsets();
+  const [tecladoAbierto, setTecladoAbierto] = useState(false);
+
+  useEffect(() => {
+    if (Platform.OS !== 'android') return undefined;
+    const show = Keyboard.addListener('keyboardDidShow', () => setTecladoAbierto(true));
+    const hide = Keyboard.addListener('keyboardDidHide', () => setTecladoAbierto(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+
+  if (tecladoAbierto) return null;
 
   return (
-    <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 8) }]}>
+    <View style={[styles.bar, { paddingBottom: Math.max(Math.min(insets.bottom, 48), 8) }]}>
       {TABS.map((tab) => {
         const isActive = activeTab === tab.key;
         const iconName = isActive ? tab.activeIcon : tab.icon;

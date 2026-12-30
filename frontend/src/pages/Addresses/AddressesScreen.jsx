@@ -268,7 +268,7 @@ const AddressesScreen = () => {
 
               <div className="dir-fila">
                 <label className="dir-campo">
-                  <span className="dir-label">Pasaje / Depto</span>
+                  <span className="dir-label">Pasaje / depto</span>
                   <input
                     type="text"
                     className="dir-input"
@@ -280,7 +280,7 @@ const AddressesScreen = () => {
                 </label>
 
                 <label className="dir-campo">
-                  <span className="dir-label">Sector / Villa</span>
+                  <span className="dir-label">Sector / villa</span>
                   <input
                     type="text"
                     className="dir-input"

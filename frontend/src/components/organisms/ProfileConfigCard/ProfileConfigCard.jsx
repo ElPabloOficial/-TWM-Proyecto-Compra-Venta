@@ -12,7 +12,7 @@ import ProfilePassword from '../../molecules/ProfilePassword/ProfilePassword';
 import ProfileSwitch from '../../molecules/ProfileSwitch/ProfileSwitch';
 import CompanyAddressFields, { direccionLocalVacia } from '../../molecules/CompanyAddressFields/CompanyAddressFields';
 import formatRut from '../../../services/format';
-import { soloLetras, soloDigitos, telefonoADigitos } from '../../../services/validaciones';
+import { soloLetras, soloDigitos, soloCorreo, telefonoADigitos } from '../../../services/validaciones';
 
 const MAX_TELEFONOS = 5; // el mismo máximo que acepta la API
 
@@ -111,19 +111,19 @@ export default function ProfileConfigCard({ user = {}, guardando = false, onGuar
 
   return (
     <Box sx={{ backgroundColor: '#fff', padding: 3, borderRadius: 2 }}>
-      <ProfileSection title="Datos Personales">
+      <ProfileSection title="Datos personales">
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '120px 1fr' }, gap: 3, alignItems: 'start' }}>
           <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
             <CustomAvatar alt={form.nombre || 'Usuario'} size={90} />
           </Box>
 
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2, alignItems: 'start' }}>
-            <ProfileField label="Nombre Completo" value={form.nombre} onChange={cambiarFiltrado('nombre', soloLetras)} placeholder="Ingresa tu nombre" />
+            <ProfileField label="Nombre completo" value={form.nombre} onChange={cambiarFiltrado('nombre', soloLetras)} placeholder="Ingresa tu nombre" />
             <ProfileField label="RUT" value={form.rut} readOnly />
             {user.miembroDesde && <ProfileField label="Miembro desde" value={fechaLarga(user.miembroDesde)} readOnly />}
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
               <Typography sx={{ fontSize: '0.8rem', fontWeight: 600, color: '#000' }}>
-                {form.telefonos.length > 1 ? 'Teléfonos de Contacto' : 'Teléfono de Contacto'}
+                {form.telefonos.length > 1 ? 'Teléfonos de contacto' : 'Teléfono de contacto'}
               </Typography>
               {form.telefonos.map((telefono, i) => (
                 <ProfileField
@@ -153,8 +153,8 @@ export default function ProfileConfigCard({ user = {}, guardando = false, onGuar
                 </Typography>
               )}
             </Box>
-            <ProfileField label="Fecha de Nacimiento" type="date" value={form.fechaNacimiento} onChange={cambiar('fechaNacimiento')} />
-            <ProfileField label="Correo Electrónico" value={form.correo} onChange={cambiar('correo')} placeholder="correo@ejemplo.com" />
+            <ProfileField label="Fecha de nacimiento" type="date" value={form.fechaNacimiento} onChange={cambiar('fechaNacimiento')} />
+            <ProfileField label="Correo electrónico" value={form.correo} onChange={cambiarFiltrado('correo', soloCorreo)} placeholder="correo@ejemplo.com" />
           </Box>
         </Box>
       </ProfileSection>
@@ -162,7 +162,7 @@ export default function ProfileConfigCard({ user = {}, guardando = false, onGuar
       <ProfileAccountType tipoActivo={esVendedor ? 'vendedor' : 'cliente'} onChange={onCambiarTipo} />
 
       {esVendedor && (
-        <ProfileSection title={empresasAdicionales.length > 0 ? 'Mis Empresas' : 'Mi Empresa'}>
+        <ProfileSection title={empresasAdicionales.length > 0 ? 'Mis empresas' : 'Mi empresa'}>
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2, mb: form.conEmpresa ? 2 : 0 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
               {/* Si ya tiene empresa queda en "Sí" y bloqueado: la empresa principal no se puede quitar desde aquí */}
@@ -195,17 +195,17 @@ export default function ProfileConfigCard({ user = {}, guardando = false, onGuar
                   backgroundColor: '#FAFAFA',
                 }}
               >
-                <Typography sx={{ fontWeight: 700, fontSize: '0.8rem', color: '#EC3333', textTransform: 'uppercase', letterSpacing: '0.5px', mb: 2 }}>
+                <Typography sx={{ fontWeight: 700, fontSize: '0.8rem', color: '#EC3333', letterSpacing: '0.5px', mb: 2 }}>
                   Empresa principal
                 </Typography>
                 <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2, alignItems: 'start' }}>
-                  <ProfileField label="RUT de Empresa" value={form.rutEmpresa} onChange={cambiarFiltrado('rutEmpresa', formatRut)} placeholder="76.123.456-7" readOnly={user.tieneEmpresa} />
+                  <ProfileField label="RUT de empresa" value={form.rutEmpresa} onChange={cambiarFiltrado('rutEmpresa', formatRut)} placeholder="76.123.456-7" readOnly={user.tieneEmpresa} />
                   <ProfileField label="Nombre" value={form.nombreEmpresa} onChange={cambiar('nombreEmpresa')} placeholder="Nombre de la empresa" />
-                  <ProfileField label="Giro Comercial" value={form.giroComercial} onChange={cambiar('giroComercial')} placeholder="Giro de la empresa" />
-                  <ProfileField label="Página Web" value={form.paginaWeb} onChange={cambiar('paginaWeb')} placeholder="https://..." />
+                  <ProfileField label="Giro comercial" value={form.giroComercial} onChange={cambiar('giroComercial')} placeholder="Giro de la empresa" />
+                  <ProfileField label="Página web" value={form.paginaWeb} onChange={cambiar('paginaWeb')} placeholder="https://..." />
                   <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
                     <Typography sx={{ fontSize: '0.8rem', fontWeight: 600, color: '#000' }}>
-                      {form.telefonosEmpresa.length > 1 ? 'Teléfonos de Empresa' : 'Teléfono de Empresa'}
+                      {form.telefonosEmpresa.length > 1 ? 'Teléfonos de empresa' : 'Teléfono de empresa'}
                     </Typography>
                     {form.telefonosEmpresa.map((tel, i) => (
                       <ProfileField
@@ -257,7 +257,7 @@ export default function ProfileConfigCard({ user = {}, guardando = false, onGuar
                   }}
                 >
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2, mb: 2 }}>
-                    <Typography sx={{ fontWeight: 700, fontSize: '0.8rem', color: '#555', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                    <Typography sx={{ fontWeight: 700, fontSize: '0.8rem', color: '#555', letterSpacing: '0.5px' }}>
                       Empresa adicional {empresasAdicionales.length > 1 ? `#${idx + 1}` : ''}
                     </Typography>
                     <CustomButton
@@ -271,13 +271,13 @@ export default function ProfileConfigCard({ user = {}, guardando = false, onGuar
                     </CustomButton>
                   </Box>
                   <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2, alignItems: 'start' }}>
-                    <ProfileField label="RUT de Empresa" value={emp.rut} readOnly />
+                    <ProfileField label="RUT de empresa" value={emp.rut} readOnly />
                     <ProfileField label="Nombre" value={emp.nombre} readOnly />
-                    <ProfileField label="Giro Comercial" value={emp.giro || '—'} readOnly />
-                    <ProfileField label="Página Web" value={emp.paginaWeb || '—'} readOnly />
-                    <ProfileField label="Dirección Local" value={emp.direccionLocal || 'Sin local registrado'} readOnly />
+                    <ProfileField label="Giro comercial" value={emp.giro || '—'} readOnly />
+                    <ProfileField label="Página web" value={emp.paginaWeb || '—'} readOnly />
+                    <ProfileField label="Dirección local" value={emp.direccionLocal || 'Sin local registrado'} readOnly />
                     <ProfileField
-                      label={(emp.telefonos?.length ?? 0) > 1 ? 'Teléfonos de Empresa' : 'Teléfono de Empresa'}
+                      label={(emp.telefonos?.length ?? 0) > 1 ? 'Teléfonos de empresa' : 'Teléfono de empresa'}
                       value={emp.telefonos?.length ? emp.telefonos.join(', ') : 'Sin teléfonos registrados'}
                       readOnly
                     />
@@ -289,7 +289,7 @@ export default function ProfileConfigCard({ user = {}, guardando = false, onGuar
         </ProfileSection>
       )}
 
-      <ProfileSection title="Mis Direcciones">
+      <ProfileSection title="Mis direcciones">
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap' }}>
           <Typography sx={{ fontSize: '0.85rem', color: '#333' }}>
             {cantidadDirecciones === 0
@@ -302,7 +302,7 @@ export default function ProfileConfigCard({ user = {}, guardando = false, onGuar
         </Box>
       </ProfileSection>
 
-      <ProfileSection title="Mis Descuentos">
+      <ProfileSection title="Mis descuentos">
         {descuentos.length === 0 ? (
           <Typography sx={{ fontSize: '0.85rem', color: '#757575' }}>
             No tienes descuentos activos por ahora.
@@ -331,7 +331,7 @@ export default function ProfileConfigCard({ user = {}, guardando = false, onGuar
       <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 3 }}>
         <CustomButton variant="secondary" onClick={onCancelar} disabled={guardando}>Cancelar</CustomButton>
         <CustomButton variant="primary" onClick={handleGuardar} disabled={guardando} sx={{ border: '2px solid #EC3333' }}>
-          {guardando ? 'Guardando...' : 'Guardar Cambios de Perfil'}
+          {guardando ? 'Guardando...' : 'Guardar cambios de perfil'}
         </CustomButton>
       </Box>
     </Box>

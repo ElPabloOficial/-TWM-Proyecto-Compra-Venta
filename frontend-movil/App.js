@@ -1,5 +1,5 @@
-import React, { useCallback, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { BackHandler, Platform, StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StoreProvider, useStore } from './src/context/StoreContext';
@@ -9,6 +9,7 @@ import CategoriesScreen from './src/screens/CategoriesScreen';
 import CatalogScreen from './src/screens/CatalogScreen';
 import ItemDetailScreen from './src/screens/ItemDetailScreen';
 import NewQuoteScreen from './src/screens/NewQuoteScreen';
+import NotificationsScreen from './src/screens/NotificationsScreen';
 import PlaceholderScreen from './src/screens/PlaceholderScreen';
 import MoreScreen from './src/screens/MoreScreen';
 import WishlistListsScreen from './src/screens/WishlistListsScreen';
@@ -19,7 +20,29 @@ import BottomTabBar from './src/components/BottomTabBar';
 import ToastBanner from './src/components/ToastBanner';
 import { COLORS } from './src/theme/colors';
 
+const MAX_HISTORY = 30;
+const INITIAL_ROUTE = { name: 'tab', tab: 'inicio' };
+
+function mismaRuta(a, b) {
+  if (!a || !b || a.name !== b.name) return false;
+  switch (a.name) {
+    case 'tab':
+      return a.tab === b.tab;
+    case 'moreSub':
+      return a.sub === b.sub;
+    case 'item':
+      return a.tipo === b.tipo && a.id === b.id;
+    case 'wishlist':
+      return a.listaId === b.listaId;
+    case 'notifications':
+      return true;
+    default:
+      return false;
+  }
+}
+
 function MainApp() {
+<<<<<<< HEAD
   const [activeTab, setActiveTab] = useState('inicio');
   const [openAuthOnMas, setOpenAuthOnMas] = useState(false);
   const [catalogFilters, setCatalogFilters] = useState(null);
@@ -28,66 +51,179 @@ function MainApp() {
   const [selectedWishlistId, setSelectedWishlistId] = useState(null);
   const { cartCount, toast, hideToast } = useStore();
   const [showAdminUsers, setShowAdminUsers] = useState(false);
+=======
+  // Pila de navegación real: cada navegación nueva guarda la pantalla anterior para que "volver" regrese exactamente ahí.
+  const [nav, setNav] = useState({ route: INITIAL_ROUTE, history: [] });
+  const { user, cartCount, toast, hideToast, showToast, setOpenNotificationsHandler } = useStore();
+>>>>>>> 9f3a5138a11f84e7f0a7ebc11937ff982599e7ba
 
-  const handleNavigateTab = useCallback((tab, options) => {
-    setSelectedItem(null);
-    setQuoteInitialItem(undefined);
-    setSelectedWishlistId(null);
-    setCatalogFilters(null);
-    if (tab === 'mas' && options?.openAuth) setOpenAuthOnMas(true);
-    setActiveTab(tab);
+  const route = nav.route;
+  const activeTab = route.tab || 'inicio';
+
+  const pushRoute = useCallback((nextRouteOrFn) => {
+    setNav((prev) => {
+      const next = typeof nextRouteOrFn === 'function' ? nextRouteOrFn(prev.route) : nextRouteOrFn;
+      if (!next || mismaRuta(prev.route, next)) return prev;
+      const history = [...prev.history, prev.route].slice(-MAX_HISTORY);
+      return { route: next, history };
+    });
   }, []);
 
-  const clearInitialAuth = useCallback(() => setOpenAuthOnMas(false), []);
-
-  const handleOpenItem = useCallback((item) => {
-    if (!item?.id || !item?.tipo) return;
-    setQuoteInitialItem(undefined);
-    setSelectedItem({ tipo: item.tipo, id: item.id });
+  const resetToTab = useCallback((tab) => {
+    setNav({ route: { name: 'tab', tab }, history: [] });
   }, []);
 
-  const handleRequestQuote = useCallback((item) => {
-    setQuoteInitialItem(item ?? null);
+  const goBack = useCallback(() => {
+    setNav((prev) => {
+      if (prev.history.length === 0) {
+        if (prev.route.name === 'tab') return prev;
+        return { route: { name: 'tab', tab: prev.route.tab || 'inicio' }, history: [] };
+      }
+      const nextRoute = prev.history[prev.history.length - 1];
+      return { route: nextRoute, history: prev.history.slice(0, -1) };
+    });
   }, []);
 
-  const handleOpenCatalog = useCallback((filters = {}) => {
-    setSelectedItem(null);
-    setQuoteInitialItem(undefined);
-    setSelectedWishlistId(null);
-    setCatalogFilters({ ...filters });
-  }, []);
+  // Botón físico/gesto "atrás" en Android usa la misma pila que las flechas en pantalla.
+  useEffect(() => {
+    if (Platform.OS !== 'android') return undefined;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (nav.history.length > 0 || nav.route.name !== 'tab') {
+        goBack();
+        return true;
+      }
+      return false;
+    });
+    return () => sub.remove();
+  }, [goBack, nav.history.length, nav.route.name]);
 
-  const handleOpenWishlist = useCallback((id) => {
-    setSelectedItem(null);
-    setQuoteInitialItem(undefined);
-    setSelectedWishlistId(id);
-  }, []);
+  const handleNavigateTab = useCallback(
+    (tab, options) => {
+      if (tab === 'mas' && options?.openAuth) {
+        pushRoute({ name: 'moreSub', tab: 'mas', sub: 'perfil' });
+        return;
+      }
+      if (tab === 'mas' && options?.openMessages) {
+        pushRoute({ name: 'moreSub', tab: 'mas', sub: 'mensajes' });
+        return;
+      }
+      resetToTab(tab);
+    },
+    [pushRoute, resetToTab]
+  );
+
+  const handleOpenMoreSub = useCallback(
+    (sub) => {
+      pushRoute({ name: 'moreSub', tab: 'mas', sub });
+    },
+    [pushRoute]
+  );
+
+  useEffect(() => {
+    setOpenNotificationsHandler(() => {
+      if (!user) {
+        showToast('Inicia sesión para ver tus notificaciones', 'info');
+        pushRoute({ name: 'moreSub', tab: 'mas', sub: 'perfil' });
+        return;
+      }
+      pushRoute((prev) => ({ name: 'notifications', tab: prev.tab || 'inicio' }));
+    });
+    return () => setOpenNotificationsHandler(null);
+  }, [pushRoute, setOpenNotificationsHandler, showToast, user]);
+
+  const handleOpenItem = useCallback(
+    (item) => {
+      if (!item?.id || !item?.tipo) return;
+      pushRoute((prev) => ({
+        name: 'item',
+        tab: prev.tab || 'inicio',
+        tipo: item.tipo,
+        id: item.id,
+      }));
+    },
+    [pushRoute]
+  );
+
+  const handleRequestQuote = useCallback(
+    (item) => {
+      pushRoute((prev) => ({
+        name: 'quote',
+        tab: prev.tab || 'inicio',
+        initialItem: item ?? null,
+      }));
+    },
+    [pushRoute]
+  );
+
+  const handleOpenCatalog = useCallback(
+    (filters = {}) => {
+      pushRoute((prev) => ({
+        name: 'catalog',
+        tab: prev.tab || 'inicio',
+        filters: { ...filters },
+      }));
+    },
+    [pushRoute]
+  );
+
+  const handleOpenWishlist = useCallback(
+    (id) => {
+      pushRoute({ name: 'wishlist', tab: 'favoritos', listaId: id });
+    },
+    [pushRoute]
+  );
 
   return (
     <View style={styles.root}>
       <StatusBar style="light" />
       <View style={styles.content}>
-        {quoteInitialItem !== undefined ? (
+        {route.name === 'notifications' ? (
+          <NotificationsScreen
+            onBack={goBack}
+            onSearchCatalog={handleOpenCatalog}
+            onOpenItem={handleOpenItem}
+            onOpenMessages={() => handleNavigateTab('mas', { openMessages: true })}
+          />
+        ) : route.name === 'quote' ? (
           <NewQuoteScreen
-            initialItem={quoteInitialItem}
-            onBack={() => setQuoteInitialItem(undefined)}
-            onSuccess={() => setQuoteInitialItem(undefined)}
+            initialItem={route.initialItem}
+            onBack={goBack}
+            onSuccess={goBack}
             onNavigateAuth={() => handleNavigateTab('mas', { openAuth: true })}
           />
-        ) : selectedItem ? (
+        ) : route.name === 'item' ? (
           <ItemDetailScreen
-            tipo={selectedItem.tipo}
-            id={selectedItem.id}
-            onBack={() => setSelectedItem(null)}
+            key={`${route.tipo}-${route.id}`}
+            tipo={route.tipo}
+            id={route.id}
+            onBack={goBack}
             onSelectItem={handleOpenItem}
             onRequestQuote={handleRequestQuote}
             onNavigateAuth={() => handleNavigateTab('mas', { openAuth: true })}
           />
-        ) : catalogFilters !== null ? (
+        ) : route.name === 'catalog' ? (
           <CatalogScreen
-            initialFilters={catalogFilters}
+            initialFilters={route.filters}
+            onBack={nav.history.length > 0 ? goBack : undefined}
             onOpenItem={handleOpenItem}
             onNavigateTab={handleNavigateTab}
+          />
+        ) : route.name === 'wishlist' ? (
+          <WishlistScreen
+            listaId={route.listaId}
+            onBack={goBack}
+            onNavigateTab={handleNavigateTab}
+            onOpenCatalog={handleOpenCatalog}
+            onOpenItem={handleOpenItem}
+          />
+        ) : route.name === 'moreSub' ? (
+          <MoreScreen
+            activeSub={route.sub}
+            onOpenSub={handleOpenMoreSub}
+            onBack={goBack}
+            onNavigateTab={handleNavigateTab}
+            onOpenCatalog={handleOpenCatalog}
+            onOpenItem={handleOpenItem}
           />
         ) : activeTab === 'inicio' ? (
           <HomeScreen
@@ -101,37 +237,32 @@ function MainApp() {
             onNavigateTab={handleNavigateTab}
           />
         ) : activeTab === 'favoritos' ? (
-          selectedWishlistId !== null ? (
-            <WishlistScreen
-              listaId={selectedWishlistId}
-              onBack={() => setSelectedWishlistId(null)}
-              onNavigateTab={handleNavigateTab}
-              onOpenCatalog={handleOpenCatalog}
-              onOpenItem={handleOpenItem}
-            />
-          ) : (
-            <WishlistListsScreen
-              onOpenList={handleOpenWishlist}
-              onNavigateTab={handleNavigateTab}
-              onOpenCatalog={handleOpenCatalog}
-            />
-          )
+          <WishlistListsScreen
+            onOpenList={handleOpenWishlist}
+            onNavigateTab={handleNavigateTab}
+            onOpenCatalog={handleOpenCatalog}
+          />
         ) : activeTab === 'carrito' ? (
-          <CartScreen onNavigateTab={handleNavigateTab} onOpenItem={handleOpenItem} onOpenCatalog={handleOpenCatalog} />
+          <CartScreen
+            onNavigateTab={handleNavigateTab}
+            onOpenItem={handleOpenItem}
+            onOpenCatalog={handleOpenCatalog}
+          />
         ) : activeTab === 'mas' ? (
           <MoreScreen
+            activeSub={null}
+            onOpenSub={handleOpenMoreSub}
+            onBack={goBack}
             onNavigateTab={handleNavigateTab}
             onOpenCatalog={handleOpenCatalog}
             onOpenItem={handleOpenItem}
-            initialShowAuth={openAuthOnMas}
-            onClearInitialAuth={clearInitialAuth}
           />
         ) : (
-          <PlaceholderScreen tabKey={activeTab} onGoHome={() => handleNavigateTab('inicio')} />
+          <PlaceholderScreen tabKey={activeTab} onGoHome={() => resetToTab('inicio')} />
         )}
       </View>
       <ToastBanner toast={toast} onDismiss={hideToast} />
-      <BottomTabBar activeTab={activeTab} onSelectTab={handleNavigateTab} cartCount={cartCount} />
+      <BottomTabBar activeTab={activeTab} onSelectTab={resetToTab} cartCount={cartCount} />
     </View>
   );
 }

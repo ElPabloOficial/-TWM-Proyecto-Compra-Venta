@@ -101,6 +101,7 @@ const idsConSubcategorias = (id, categorias) => {
 
 export default function CatalogScreen({
   initialFilters = null,
+  onBack,
   onOpenItem,
   onNavigateTab,
 }) {
@@ -587,7 +588,6 @@ export default function CatalogScreen({
           setPagina(1);
         }}
         onSearchSubmit={() => setPagina(1)}
-        onNotificationsPress={handleNotificationsPress}
         unreadCount={unreadNotificationsCount}
       />
 
@@ -607,12 +607,27 @@ export default function CatalogScreen({
         }
       >
         <View style={styles.headingWrap}>
-          <Text style={styles.headingTitle}>
-            Catálogo de productos y servicios
-          </Text>
-          <Text style={styles.headingSub}>
-            Explora ofertas, compara precios y encuentra lo mejor para tu negocio
-          </Text>
+          <View style={styles.headingRow}>
+            {onBack && (
+              <TouchableOpacity
+                activeOpacity={0.75}
+                style={styles.backSquare}
+                onPress={onBack}
+                accessibilityRole="button"
+                accessibilityLabel="Volver"
+              >
+                <Ionicons name="arrow-back" size={20} color={COLORS.textPrimary} />
+              </TouchableOpacity>
+            )}
+            <View style={styles.flex}>
+              <Text style={styles.headingTitle}>
+                Catálogo de productos y servicios
+              </Text>
+              <Text style={styles.headingSub}>
+                Explora ofertas, compara precios y encuentra lo mejor para tu negocio
+              </Text>
+            </View>
+          </View>
         </View>
 
         {/* Botón Filtros (N) + selector cuadrícula/lista (la búsqueda está en el header superior) */}
@@ -831,7 +846,7 @@ export default function CatalogScreen({
           <View
             style={[
               styles.modalSheet,
-              { paddingBottom: Math.max(insets.bottom, 14) },
+              { paddingBottom: Math.max(Math.min(insets.bottom, 48), 14) },
             ]}
           >
             <View style={styles.modalHeader}>
@@ -1032,6 +1047,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: PADDING_H,
     paddingTop: 14,
     paddingBottom: 10,
+  },
+  headingRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
+  },
+  backSquare: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    backgroundColor: COLORS.white,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 1,
   },
   headingTitle: {
     fontSize: 20,

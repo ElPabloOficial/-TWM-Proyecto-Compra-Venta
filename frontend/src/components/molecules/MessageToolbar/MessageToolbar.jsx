@@ -7,7 +7,7 @@ const MessageToolbar = ({ titulo, total, orden, onOrden, onVerTodos }) => {
     <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 1 }}>
       <Box sx={{ display: "flex", alignItems: "baseline", gap: 1 }}>
         <Box component="span" sx={{ fontWeight: 600 }}>{titulo}</Box>
-        <Box component="span" sx={{ fontSize: 12, color: "#888" }}>{total} Mensajes</Box>
+        <Box component="span" sx={{ fontSize: 12, color: "#888" }}>{total} mensajes</Box>
       </Box>
 
       <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
@@ -17,7 +17,7 @@ const MessageToolbar = ({ titulo, total, orden, onOrden, onVerTodos }) => {
             onClick={onVerTodos}
             sx={{ color: "#EC3333", cursor: "pointer", fontSize: 13 }}
           >
-            Ver Todos
+            Ver todos
           </Box>
         )}
 

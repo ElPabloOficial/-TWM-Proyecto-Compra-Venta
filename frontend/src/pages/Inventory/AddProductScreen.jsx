@@ -45,7 +45,7 @@ const AddProductScreen = () => {
     navigate("/inventario");
   };
 
-  const titulo = editando ? "Editar Producto" : "Agregar Producto";
+  const titulo = editando ? "Editar producto" : "Agregar producto";
 
   return (
     <div className="addp-page">

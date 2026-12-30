@@ -52,7 +52,7 @@ export default function ProfileAccountType({
           mb: 1,
         }}
       >
-        Tipo de Cuenta / Rol Activo
+        Tipo de cuenta / rol activo
       </Typography>
 
       <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
@@ -62,7 +62,7 @@ export default function ProfileAccountType({
           onClick={() => onChange?.('cliente')}
           sx={esCliente ? activoStyles : inactivoStyles}
         >
-          {esCliente ? 'Cliente Comprador (Activo)' : 'Cliente Comprador'}
+          {esCliente ? 'Cliente comprador (activo)' : 'Cliente comprador'}
         </Box>
 
         <Box
@@ -71,7 +71,7 @@ export default function ProfileAccountType({
           onClick={() => onChange?.('vendedor')}
           sx={esVendedor ? activoStyles : inactivoStyles}
         >
-          {esVendedor ? 'Vendedor Comercial (Activo)' : 'Vendedor Comercial'}
+          {esVendedor ? 'Vendedor comercial (activo)' : 'Vendedor comercial'}
         </Box>
       </Box>
     </Box>

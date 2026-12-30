@@ -278,11 +278,14 @@ public class AdminController : ControllerBase
         {
             var rut = dto.rut?.Trim() ?? "";
             var nombre = dto.nombre?.Trim() ?? "";
-            var correoNuevo = dto.correo?.Trim() ?? "";
+            var correoNuevo = dto.correo ?? "";
             var tipo = dto.tipousuario?.Trim().ToLowerInvariant() ?? "";
 
             if (rut == "" || nombre == "" || correoNuevo == "" || string.IsNullOrEmpty(dto.clave))
                 return BadRequest(Error("Rut, nombre, correo y contraseña son obligatorios."));
+
+            if (!UsuarioContactoHelper.EsCorreoValido(correoNuevo))
+                return BadRequest(Error("El correo electrónico no tiene un formato válido."));
 
             if (dto.clave.Length < 8 || dto.clave.Length > 72)
                 return BadRequest(Error("La contraseña debe tener entre 8 y 72 caracteres."));
@@ -366,11 +369,14 @@ public class AdminController : ControllerBase
                 return NotFound(Error("Usuario no encontrado."));
 
             var nombre = dto.nombre?.Trim() ?? "";
-            var correoNuevo = dto.correo?.Trim() ?? "";
+            var correoNuevo = dto.correo ?? "";
             var tipo = dto.tipousuario?.Trim().ToLowerInvariant() ?? "";
 
             if (nombre == "" || correoNuevo == "")
                 return BadRequest(Error("Nombre y correo son obligatorios."));
+
+            if (!UsuarioContactoHelper.EsCorreoValido(correoNuevo))
+                return BadRequest(Error("El correo electrónico no tiene un formato válido."));
 
             if (nombre.Length < 3 || nombre.Length > 100)
                 return BadRequest(Error("El nombre debe tener entre 3 y 100 caracteres."));

@@ -135,7 +135,7 @@ const QuotesScreen = () => {
                   <th>N.º</th>
                   <th>Fecha</th>
                   <th>Cliente</th>
-                  <th>Productos / Servicios</th>
+                  <th>Productos / servicios</th>
                   <th>Valor total</th>
                   <th>Estado</th>
                   <th>Vigencia</th>
@@ -151,7 +151,7 @@ const QuotesScreen = () => {
                       <td data-label="N.º">{quote.id}</td>
                       <td data-label="Fecha">{formatDate(quote.issueDate)}</td>
                       <td data-label="Cliente">{quote.client?.name ?? '—'}</td>
-                      <td data-label="Productos / Servicios">
+                      <td data-label="Productos / servicios">
                         {quote.items.map((item) => item.name).join(', ')}
                       </td>
                       <td data-label="Valor total" className="quotes-total">

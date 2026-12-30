@@ -156,7 +156,7 @@ const AdminUserAdministrationScreen = () => {
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 2, flexWrap: "wrap", marginBottom: 3 }}>
         <Box>
           <Box component="h1" sx={{ margin: 0, fontSize: 24 }}>
-            Gestión de Usuarios
+            Gestión de usuarios
           </Box>
           <Box sx={{ fontSize: 13, marginTop: 0.5, color: "#666" }}>
             Administra los roles, estados y credenciales de los usuarios.

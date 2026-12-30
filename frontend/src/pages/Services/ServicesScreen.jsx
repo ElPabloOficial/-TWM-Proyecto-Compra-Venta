@@ -108,7 +108,7 @@ const ServicesScreen = () => {
     <SellerTemplate>
       <div className="inv-head">
         <div>
-          <h1 className="inv-title">Gestión de Servicios</h1>
+          <h1 className="inv-title">Gestión de servicios</h1>
           <div className="inv-subtitle">
             Administra los servicios que ofreces, su precio, duración y disponibilidad.
           </div>
@@ -119,7 +119,7 @@ const ServicesScreen = () => {
           onClick={() => navigate("/servicios/nuevo")}
           sx={{ border: "2px solid #EC3333" }}
         >
-          + Nuevo Servicio
+          + Nuevo servicio
         </CustomButton>
       </div>
 
@@ -130,9 +130,9 @@ const ServicesScreen = () => {
       ) : !sinDatosPorError && (
         <>
       <div className="inv-stats">
-        <StatCard titulo="Total de Servicios" valor={servicios.length} />
+        <StatCard titulo="Total de servicios" valor={servicios.length} />
         <StatCard titulo="Solo mayores de 18" valor={mayores} />
-        <StatCard titulo="Precio Promedio" valor={`$ ${precioPromedio.toLocaleString("es-CL")}`} />
+        <StatCard titulo="Precio promedio" valor={`$ ${precioPromedio.toLocaleString("es-CL")}`} />
         <StatCard titulo="Servicios en oferta" valor={enOferta} />
       </div>
 
@@ -145,7 +145,7 @@ const ServicesScreen = () => {
 
           <div className="inv-toolbar-actions">
             <button type="button" className="inv-link-red" onClick={verTodos}>
-              Ver Todos
+              Ver todos
             </button>
 
             <select className="inv-select" value={orden} onChange={(e) => cambiarOrden(e.target.value)}>

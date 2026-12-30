@@ -51,7 +51,6 @@
   min-height: 46px;
   padding: 8px 14px;
   font-size: 0.8rem;
-  text-transform: uppercase;
   color: #555 !important;
 }
 .catmenu-principal-nombre { flex: 1; line-height: 1.2; }

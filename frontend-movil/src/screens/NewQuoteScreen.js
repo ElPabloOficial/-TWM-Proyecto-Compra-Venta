@@ -35,9 +35,8 @@ export default function NewQuoteScreen({
   const insets = useSafeAreaInsets();
   const {
     user,
-    notifications,
     unreadNotificationsCount,
-    markAllNotificationsRead,
+    openNotifications,
     showToast,
   } = useStore();
 
@@ -143,7 +142,7 @@ export default function NewQuoteScreen({
     ]);
     setSelectorVisible(false);
     setBusqueda('');
-    showToast('Ítem agregado a la cotización.', 'info');
+    showToast('Ítem agregado a la cotización.', 'success');
   };
 
   // BACKEND: POST /api/cotizaciones (crea una cotización por vendedor involucrado)
@@ -212,7 +211,7 @@ export default function NewQuoteScreen({
         <TouchableOpacity
           style={styles.bellBtn}
           activeOpacity={0.75}
-          onPress={handleNotificationsPress}
+          onPress={openNotifications}
           accessibilityRole="button"
           accessibilityLabel="Notificaciones"
         >
@@ -429,7 +428,7 @@ export default function NewQuoteScreen({
           <View
             style={[
               styles.modalSheet,
-              { paddingBottom: Math.max(insets.bottom, 14) },
+              { paddingBottom: Math.max(Math.min(insets.bottom, 48), 14) },
             ]}
           >
             <View style={styles.modalHeader}>

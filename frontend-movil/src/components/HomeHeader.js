@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useStore } from '../context/StoreContext';
 import { COLORS } from '../theme/colors';
 
 const LOGO = require('../../assets/logo.png');
@@ -21,6 +22,8 @@ export default function HomeHeader({
   unreadCount = 0,
 }) {
   const insets = useSafeAreaInsets();
+  const { openNotifications } = useStore();
+  const handleBellPress = onNotificationsPress ?? openNotifications;
 
   return (
     <View style={[styles.container, { paddingTop: Math.max(insets.top, 10) + 8 }]}>
@@ -32,7 +35,7 @@ export default function HomeHeader({
 
         {/* Dispara consulta / lectura de GET /api/notificaciones desde HomeScreen */}
         <TouchableOpacity
-          onPress={onNotificationsPress}
+          onPress={handleBellPress}
           activeOpacity={0.7}
           style={styles.bellButton}
           accessibilityRole="button"

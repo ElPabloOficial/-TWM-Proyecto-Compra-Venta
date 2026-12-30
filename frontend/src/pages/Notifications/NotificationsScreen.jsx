@@ -10,7 +10,7 @@ import { listarNotificaciones, obtenerLeidas, guardarLeidas } from '../../servic
 
 const TABS = [
   { nombre: 'Todas', filtro: () => true },
-  { nombre: 'Mensajes & Preguntas', filtro: (n) => n.tipo === 'mensaje' },
+  { nombre: 'Mensajes y preguntas', filtro: (n) => n.tipo === 'mensaje' },
   { nombre: 'Ofertas', filtro: (n) => n.tipo === 'oferta' },
 ];
 
@@ -257,8 +257,8 @@ export default function NotificationsScreen() {
               <Typography sx={{ fontSize: '0.9rem', color: '#555' }}>Aún no tienes notificaciones.</Typography>
             ) : (
               <>
-                {seccion('HOY', hoy, false)}
-                {seccion('ANTERIORES', anteriores, true)}
+                {seccion('Hoy', hoy, false)}
+                {seccion('Anteriores', anteriores, true)}
               </>
             )}
           </>

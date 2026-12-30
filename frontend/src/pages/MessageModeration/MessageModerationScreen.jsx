@@ -92,7 +92,7 @@ const MessageModerationScreen = ()=> {
   return (
     <AdminTemplate>
       <Box component="h1" sx={{ margin: 0, fontSize: 24 }}>
-        Moderación de Mensajes
+        Moderación de mensajes
       </Box>
       <Box sx={{ fontSize: 13, marginTop: 0.5, color: "#666" }}>
         Aquí aparecen los mensajes y reseñas que contienen palabras ofensivas o amenazas.

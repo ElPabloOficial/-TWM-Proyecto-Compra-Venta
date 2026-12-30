@@ -136,7 +136,7 @@ const ReportsScreen = () => {
     <SellerTemplate>
       <div className="inv-head">
         <div>
-          <h1 className="inv-title">Reportes de Ventas</h1>
+          <h1 className="inv-title">Reportes de ventas</h1>
           <div className="inv-subtitle">
             Revisa cómo van tus ventas: ingresos, productos estrella y categorías.
           </div>

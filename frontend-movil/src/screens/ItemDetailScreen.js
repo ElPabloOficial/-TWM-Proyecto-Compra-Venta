@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import DatePickerField from '../components/DatePickerField';
 import SelectPicker from '../components/SelectPicker';
 import { useStore } from '../context/StoreContext';
 import { urlImagen } from '../services/apiClient';
@@ -133,9 +134,8 @@ export default function ItemDetailScreen({
   const insets = useSafeAreaInsets();
   const {
     user,
-    notifications,
     unreadNotificationsCount,
-    markAllNotificationsRead,
+    openNotifications,
     addToCart,
     toggleFavorite,
     isFavorite,
@@ -476,6 +476,7 @@ export default function ItemDetailScreen({
       await crearPregunta(tipo, Number(id), questionText.trim());
       setQuestionText('');
       setQuestionSuccess('Tu pregunta fue enviada correctamente.');
+      showToast('Tu pregunta fue enviada correctamente.', 'success');
       await recargarPreguntas();
     } catch (e) {
       setQuestionError(e?.message || 'No se pudo enviar la pregunta.');
@@ -683,7 +684,7 @@ export default function ItemDetailScreen({
         <TouchableOpacity
           style={styles.headerRight}
           activeOpacity={0.75}
-          onPress={handleNotificationsPress}
+          onPress={openNotifications}
           accessibilityRole="button"
           accessibilityLabel={
             unreadNotificationsCount > 0
@@ -876,8 +877,8 @@ export default function ItemDetailScreen({
                 {isService ? 'Reserva y cantidad' : 'Cantidad'}
               </Text>
 
-              <View style={styles.controlsRow}>
-                <View>
+              <View style={isService ? styles.controlsStack : styles.controlsRow}>
+                <View style={isService ? styles.stepperRowWrap : undefined}>
                   <Text style={styles.controlLabel}>
                     {isService ? 'Cantidad' : 'Unidades'}
                   </Text>
@@ -919,22 +920,23 @@ export default function ItemDetailScreen({
                 {isService && (
                   <View style={styles.scheduleWrap}>
                     <View style={styles.scheduleCol}>
-                      <Text style={styles.controlLabel}>Fecha (opcional)</Text>
-                      <TextInput
-                        style={styles.dateInput}
+                      <Text style={styles.controlLabel} numberOfLines={1}>
+                        Fecha (opcional)
+                      </Text>
+                      <DatePickerField
                         value={fechaServicio}
-                        onChangeText={(t) =>
-                          setFechaServicio(formatearFechaInput(t))
-                        }
+                        onChange={setFechaServicio}
+                        title="Fecha preferida"
                         placeholder="dd/mm/aaaa"
-                        placeholderTextColor={COLORS.textTertiary}
-                        keyboardType="numeric"
-                        maxLength={10}
+                        minDate={hoyISO()}
+                        compact
                       />
                     </View>
 
                     <View style={styles.scheduleCol}>
-                      <Text style={styles.controlLabel}>Horario (opcional)</Text>
+                      <Text style={styles.controlLabel} numberOfLines={1}>
+                        Horario (opcional)
+                      </Text>
                       <SelectPicker
                         placeholder="Por coordinar"
                         title="Horario preferido"
@@ -960,7 +962,7 @@ export default function ItemDetailScreen({
                 onPress={handleSolicitarCotizacion}
                 accessibilityRole="button"
               >
-                <Text style={styles.quoteButtonText}>Solicitar Cotización</Text>
+                <Text style={styles.quoteButtonText}>Solicitar cotización</Text>
               </TouchableOpacity>
             </View>
 
@@ -968,8 +970,8 @@ export default function ItemDetailScreen({
             <View style={styles.card}>
               <Text style={styles.cardTitle}>
                 {isService
-                  ? 'Descripción del Servicio'
-                  : 'Descripción del Producto'}
+                  ? 'Descripción del servicio'
+                  : 'Descripción del producto'}
               </Text>
 
               {item.descripcion ? (
@@ -1009,8 +1011,8 @@ export default function ItemDetailScreen({
               <View style={styles.sectionHeaderRow}>
                 <Text style={styles.cardTitleNoMargin}>
                   {isService
-                    ? 'Opiniones de Clientes'
-                    : 'Opiniones de Compradores'}
+                    ? 'Opiniones de clientes'
+                    : 'Opiniones de compradores'}
                 </Text>
                 <TouchableOpacity
                   onPress={() => setMostrarResenas((v) => !v)}
@@ -1083,7 +1085,7 @@ export default function ItemDetailScreen({
             <View style={styles.card}>
               <View style={styles.sectionHeaderRow}>
                 <Text style={styles.cardTitleNoMargin}>
-                  Preguntas y Respuestas
+                  Preguntas y respuestas
                 </Text>
                 <TouchableOpacity
                   onPress={() => setMostrarPreguntas((v) => !v)}
@@ -1125,7 +1127,7 @@ export default function ItemDetailScreen({
                       <ActivityIndicator color={COLORS.white} />
                     ) : (
                       <Text style={styles.sendQuestionText}>
-                        Enviar Pregunta
+                        Enviar pregunta
                       </Text>
                     )}
                   </TouchableOpacity>
@@ -1610,14 +1612,20 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: COLORS.textPrimary,
   },
+  controlsStack: {
+    gap: 12,
+  },
+  stepperRowWrap: {
+    alignSelf: 'flex-start',
+  },
   scheduleWrap: {
-    flex: 1,
     flexDirection: 'row',
-    gap: 8,
-    minWidth: 180,
+    alignItems: 'flex-end',
+    gap: 10,
   },
   scheduleCol: {
     flex: 1,
+    minWidth: 0,
   },
   dateInput: {
     height: 42,

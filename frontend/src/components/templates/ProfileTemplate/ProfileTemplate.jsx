@@ -2,7 +2,7 @@ import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import Header from '../../organisms/Header/Header';
 
-export default function ProfileTemplate({ children, pageTitle = 'Mi Perfil' }) {
+export default function ProfileTemplate({ children, pageTitle = 'Mi perfil' }) {
   return (
     <Box sx={{ minHeight: '100vh', backgroundColor: '#f4f4f4' }}>
       <Header />
@@ -13,7 +13,7 @@ export default function ProfileTemplate({ children, pageTitle = 'Mi Perfil' }) {
             <strong style={{ color: '#000' }}>{pageTitle}</strong>
           </Typography>
           <Typography variant="h4" sx={{ fontWeight: 700, color: '#000', mb: 0.5 }}>
-            Configuración de Perfil
+            Configuración de perfil
           </Typography>
           <Typography sx={{ fontSize: '0.85rem', color: '#555', mb: 3 }}>
             Mantén tus datos personales y comerciales actualizados para operar con seguridad en Ahorraton.

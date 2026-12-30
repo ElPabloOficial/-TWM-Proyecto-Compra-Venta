@@ -136,7 +136,7 @@ const HomeScreen = () => {
                 fullWidth
                 onClick={() => (item.precio !== null ? handleAgregarCarro(item) : verDetalle(item))}
               >
-                {item.precio !== null ? "Agregar al Carro" : "Ver detalle"}
+                {item.precio !== null ? "Agregar al carro" : "Ver detalle"}
               </CustomButton>
             </article>
           ))}
@@ -152,7 +152,7 @@ const HomeScreen = () => {
       <main className="home-main">
         <section className="home-hero">
           <div className="home-hero-texto">
-            <span className="home-hero-badge">{ofertaDelDia ? "OFERTA DEL DÍA" : "TU TIENDA DE LA COMUNIDAD"}</span>
+            <span className="home-hero-badge">{ofertaDelDia ? "Oferta del día" : "Tu tienda de la comunidad"}</span>
             {ofertaDelDia ? (
               <>
                 <h1>
@@ -204,14 +204,14 @@ const HomeScreen = () => {
         </section>
 
         {renderSeccion(
-          "CATÁLOGO",
-          "Productos Destacados",
+          "Catálogo",
+          "Productos destacados",
           "Encuentra lo que necesitas con precios increíbles y la garantía total de nuestro ratón ayudante.",
           destacados(catalogo, "producto"),
           "Todavía no hay productos publicados."
         )}
 
-        {renderSeccion(null, "Servicios Destacados", null, destacados(catalogo, "servicio"), "Todavía no hay servicios publicados.")}
+        {renderSeccion(null, "Servicios destacados", null, destacados(catalogo, "servicio"), "Todavía no hay servicios publicados.")}
       </main>
 
       <Footer />

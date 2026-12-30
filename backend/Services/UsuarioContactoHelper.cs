@@ -1,4 +1,4 @@
-using System.Net.Mail;
+using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using backend.DTOs;
 using backend.Models;
@@ -18,16 +18,15 @@ public static class UsuarioContactoHelper
     public static string LimpiarRut(string? rut) =>
         new string((rut ?? "").Where(c => !char.IsWhiteSpace(c) && c != '.').ToArray()).ToUpperInvariant();
 
+    private static readonly Regex CorreoRegex = new(
+        @"^(?!\.)(?!.*\.\.)[A-Za-z0-9._+-]{1,64}(?<!\.)@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,24}$",
+        RegexOptions.Compiled);
+
     public static bool EsCorreoValido(string valor)
     {
-        try
-        {
-            return new MailAddress(valor).Address == valor;
-        }
-        catch (FormatException)
-        {
+        if (string.IsNullOrEmpty(valor) || valor.Length > 100 || valor.Any(char.IsWhiteSpace))
             return false;
-        }
+        return CorreoRegex.IsMatch(valor);
     }
 
     // Sincroniza una lista de teléfonos (de usuario o de empresa) contra la tabla Telefono.

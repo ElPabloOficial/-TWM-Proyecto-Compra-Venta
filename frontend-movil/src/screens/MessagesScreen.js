@@ -384,7 +384,7 @@ export default function MessagesScreen({
           searchValue={busqueda}
           onSearchChange={setBusqueda}
           onSearchSubmit={handleSearchSubmit}
-          onNotificationsPress={handleNotificationsPress}
+          onNotificationsPress={undefined}
           unreadCount={unreadNotificationsCount}
         />
 
@@ -543,7 +543,7 @@ export default function MessagesScreen({
         searchValue={busqueda}
         onSearchChange={setBusqueda}
         onSearchSubmit={handleSearchSubmit}
-        onNotificationsPress={handleNotificationsPress}
+        onNotificationsPress={undefined}
         unreadCount={unreadNotificationsCount}
       />
 
@@ -573,7 +573,7 @@ export default function MessagesScreen({
           </TouchableOpacity>
 
           <View style={styles.titleCol}>
-            <Text style={styles.pageTitle}>Mis Mensajes</Text>
+            <Text style={styles.pageTitle}>Mis mensajes</Text>
             <Text style={styles.pageSubtitle}>
               {rol === 'vendedor'
                 ? 'Conversaciones y preguntas de tus ventas'
@@ -653,7 +653,7 @@ export default function MessagesScreen({
                 <View style={styles.sectionHeader}>
                   <Text style={styles.sectionTitle}>Recientes</Text>
                   <Text style={styles.sectionMeta}>
-                    {totalSinLeer} Sin Leer
+                    {totalSinLeer} sin leer
                   </Text>
                 </View>
                 <View style={styles.listGap}>
@@ -796,7 +796,7 @@ export default function MessagesScreen({
           <View
             style={[
               styles.modalCard,
-              { paddingBottom: Math.max(insets.bottom, 16) },
+              { paddingBottom: Math.max(Math.min(insets.bottom, 48), 16) },
             ]}
           >
             <View style={styles.modalHeader}>

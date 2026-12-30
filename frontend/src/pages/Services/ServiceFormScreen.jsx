@@ -134,7 +134,7 @@ const ServiceForm = ({ servicio }) => {
     }
   };
 
-  const titulo = editando ? "Editar Servicio" : "Agregar Servicio";
+  const titulo = editando ? "Editar servicio" : "Agregar servicio";
 
   return (
     <div className="addp-page">
@@ -151,7 +151,7 @@ const ServiceForm = ({ servicio }) => {
         </div>
 
         <div className="addp-card">
-          <div className="addp-section-title primero">Información General</div>
+          <div className="addp-section-title primero">Información general</div>
           <div className="addp-section-desc">
             Detalles que identifican el servicio que ofreces.
           </div>
@@ -205,7 +205,7 @@ const ServiceForm = ({ servicio }) => {
             </div>
           </div>
 
-          <div className="addp-section-title">Precio y Duración</div>
+          <div className="addp-section-title">Precio y duración</div>
           <div className="addp-section-desc">
             Valor comercial del servicio y tiempo estimado de atención.
           </div>
@@ -247,7 +247,7 @@ const ServiceForm = ({ servicio }) => {
             </div>
           )}
 
-          <div className="addp-subtitle">Imagen del Servicio</div>
+          <div className="addp-subtitle">Imagen del servicio</div>
           <ImageUpload
             value={form.imagen}
             onChange={(archivo) => setForm({ ...form, imagen: archivo })}
@@ -293,7 +293,7 @@ const ServiceForm = ({ servicio }) => {
               onClick={handleGuardar}
               sx={{ border: "2px solid #EC3333", borderRadius: "999px", textTransform: "none", fontWeight: 700 }}
             >
-              {editando ? "Guardar Cambios" : "Guardar Servicio"}
+              {editando ? "Guardar cambios" : "Guardar servicio"}
             </CustomButton>
           </div>
         </div>
