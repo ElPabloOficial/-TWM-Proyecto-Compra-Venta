@@ -1,5 +1,5 @@
 import { Platform } from 'react-native';
-import { pedir } from './apiClient';
+import { pedir, urlImagen } from './apiClient';
 import { listarHistorialCompras } from './purchaseHistoryService';
 
 export async function productosDevolvibles() {
@@ -41,4 +41,35 @@ export async function solicitarDevolucion(line, cantidad, tipo, razon, detalle, 
     }
   }
   return pedir('/devoluciones', { method: 'POST', body, timeoutMs: 30000 });
+}
+
+export const PENDIENTE = 'En revisión';
+export const APROBADA = 'Aprobada';
+export const RECHAZADA = 'Rechazada';
+
+function adaptarSolicitud(row) {
+  return {
+    ...row,
+    estado: [APROBADA, RECHAZADA].includes(row.estado) ? row.estado : PENDIENTE,
+    cambio: /^cambio/i.test(row.tipo),
+    imagenEvidencia: urlImagen(row.imagenEvidencia),
+  };
+}
+
+export async function listarSolicitudesVentas() {
+  const data = await pedir('/devoluciones/vendedor');
+  if (!Array.isArray(data?.items)) throw new Error('No se pudo leer la lista de solicitudes.');
+  const items = data.items.map(adaptarSolicitud);
+  return {
+    tasa: Number(data.tasa_devolucion) || 0,
+    items: items.sort((a, b) => Number(b.estado === PENDIENTE) - Number(a.estado === PENDIENTE)),
+  };
+}
+
+export async function resolverSolicitud(item, estado) {
+  if (item.estado !== PENDIENTE || ![APROBADA, RECHAZADA].includes(estado)) {
+    throw new Error('Solo se puede aprobar o rechazar una solicitud pendiente.');
+  }
+  // El servidor valida la venta y calcula el importe con el IVA original.
+  return pedir('/devoluciones/' + item.id + '/estado', { method: 'PUT', body: { estado } });
 }

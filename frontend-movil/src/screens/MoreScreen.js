@@ -13,6 +13,7 @@ import ProfileScreen from './ProfileScreen';
 import AddressesScreen from './AddressesScreen';
 import MessagesScreen from './MessagesScreen';
 import AdminUserScreen from './AdminUserScreen';
+import ReturnManagement from './ReturnManagement';
 import RefundRequest from './RefundRequest';
 import MyReviewsScreen from './MyReviewsScreen';
 import ReviewsScreen from './ReviewsScreen';
@@ -161,6 +162,10 @@ export default function MoreScreen({
     return <MyReviewsScreen key={user.rut} onBack={onBack} onSearchCatalog={onOpenCatalog} onOpenItem={onOpenItem} />;
   }
 
+  if (activeSub === 'devoluciones' && esVendedor) {
+    return <ReturnManagement key={user.rut} onBack={onBack} onSearchCatalog={onOpenCatalog} />;
+  }
+
   if (activeSub === 'resenas' && esVendedor) {
     return <ReviewsScreen onBack={onBack} onSearchCatalog={onOpenCatalog} />;
   }
@@ -269,6 +274,7 @@ export default function MoreScreen({
         },
         { key: 'cotizaciones-v', label: 'Cotizaciones recibidas', icon: 'receipt-outline', onPress: () => abrirFuncion('Cotizaciones recibidas') },
         { key: 'despachos', label: 'Costos de envío', icon: 'car-outline', onPress: () => abrirFuncion('Costos de envío') },
+        { key: 'devoluciones-v', label: 'Gestión de devoluciones', icon: 'file-tray-full-outline', onPress: () => abrirSub('devoluciones') },
         { key: 'resenas-v', label: 'Reseñas recibidas', icon: 'star-half-outline', onPress: () => abrirSub('resenas') },
         { key: 'reportes', label: 'Reportes de ventas', icon: 'bar-chart-outline', onPress: () => abrirFuncion('Reportes de ventas') },
       ]
