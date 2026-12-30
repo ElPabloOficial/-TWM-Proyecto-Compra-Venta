@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { APROBADA, PENDIENTE } from '../../services/returnService';
+import { APROBADA, PENDIENTE, fechaDevolucion } from '../../services/returnService';
 import { fechaLocal } from '../../services/profileService';
 import { formatoCLP } from '../../services/format';
 import { COLORS as C } from '../../theme/colors';
@@ -69,25 +69,34 @@ export function SellerDetails({ item }) {
   );
 }
 
+export function DetailRow({ label, value }) {
+  if (value == null || value === '') return null;
+  return (
+    <View style={s.row}>
+      <Text style={s.meta}>{label}</Text>
+      <Text style={[s.flex, styles.value]}>{value}</Text>
+    </View>
+  );
+}
+
 export function ReturnDetails({ item }) {
   return (
-    <View style={styles.details}>
-      <Text style={s.meta}>Solicitud #{item.id} · {fechaLocal(item.fechaSolicitud)}</Text>
-      <Text style={s.body}>{item.cantidad} {item.cantidad === 1 ? 'unidad' : 'unidades'} · {item.tipo}</Text>
-      <Text style={s.body}><Text style={s.name}>Motivo   </Text>{item.motivo}</Text>
-      {item.estado === PENDIENTE && !item.cambio && item.montoSugerido != null && (
-        <Text style={s.name}>Reembolso estimado: {formatoCLP(item.montoSugerido)}</Text>
+    <View style={{ gap: 8 }}>
+      <DetailRow label="Solicitada el" value={fechaDevolucion(item.fechaSolicitud)} />
+      <DetailRow label="Tipo" value={item.tipo} />
+      <DetailRow label="Motivo" value={item.motivo} />
+      {item.cantidad > 1 && <DetailRow label="Unidades" value={item.cantidad} />}
+      <DetailRow label="Resuelta el" value={fechaDevolucion(item.fechaResolucion)} />
+      {item.estado === APROBADA && !item.cambio && item.montoReintegrado != null && (
+        <DetailRow label="Monto reintegrado" value={formatoCLP(item.montoReintegrado)} />
       )}
-      {!!item.fechaResolucion && <Text style={s.meta}>Resuelta el {fechaLocal(item.fechaResolucion)}</Text>}
-      {item.estado === APROBADA && !item.cambio && (
-        <Text style={s.name}>Monto reintegrado: {formatoCLP(item.montoReintegrado)}</Text>
-      )}
-      {!!item.imagenEvidencia && <Evidence uri={item.imagenEvidencia} />}
+      {!!item.imagenEvidencia && <Evidence uri={item.imagenEvidencia} label="Ver foto adjunta" />}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  value: { fontSize: 13, lineHeight: 19, fontWeight: '600', textAlign: 'right', color: C.textPrimary },
   thumbnail: { width: 52, height: 52, borderRadius: 10, backgroundColor: C.surfaceMuted,
     alignItems: 'center', justifyContent: 'center' },
   approved: { color: '#166534', fontSize: 13, fontWeight: '600' },

@@ -44,8 +44,8 @@ export function ActivityPage({ title, subtitle, onBack, onSearchCatalog, seller 
               <Text style={[s.meta, s.selectedText, { fontWeight: '700' }]}>Panel de vendedor</Text>
             </TouchableOpacity>
           )}
-          <Text style={s.title} accessibilityRole="header">{title}</Text>
-          <Text style={s.meta}>{subtitle}</Text>
+          <Text style={[s.title, title.length > 25 && { fontSize: 18 }]} accessibilityRole="header">{title}</Text>
+          {!!subtitle && <Text style={s.meta}>{subtitle}</Text>}
         </View>
       </View>
       {children}
@@ -91,7 +91,7 @@ export function Stats({ items }) {
   );
 }
 
-export function ActivityList({ state, items, header, renderItem, empty, emptyAction, listKey }) {
+export function ActivityList({ state, items, header, footer, renderItem, empty, emptyAction, listKey }) {
   if (state.loading && !state.data) return <ActivityIndicator style={s.flex} color={C.primary} size="large" />;
   if (state.error) {
     return (
@@ -106,7 +106,7 @@ export function ActivityList({ state, items, header, renderItem, empty, emptyAct
     <FlatList key={listKey} data={items} renderItem={renderItem} keyboardShouldPersistTaps="handled"
       keyExtractor={(item) => (item.tipo || '') + '-' + item.id}
       refreshing={state.loading} onRefresh={state.reload} contentContainerStyle={s.content}
-      ListHeaderComponent={header}
+      ListHeaderComponent={header} ListFooterComponent={footer}
       ListEmptyComponent={
         <View style={[s.card, s.notice]}>
           <Ionicons name="file-tray-outline" size={28} color={C.textSecondary} />

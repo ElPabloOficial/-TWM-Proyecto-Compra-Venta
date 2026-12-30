@@ -1,30 +1,32 @@
-import React, { useState } from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React, { useCallback, useRef, useState } from 'react';
+import { ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Action, ActivityList, ActivityPage, Filters, s, useActivity } from '../components/activity/ActivityUI';
-import { ReturnDetails, Status } from '../components/activity/ReturnDetails';
-import { APROBADA, PENDIENTE, RECHAZADA, listarMisDevoluciones } from '../services/returnService';
-import { fechaLocal } from '../services/profileService';
+import { Action, ActivityList, ActivityPage, s, useActivity } from '../components/activity/ActivityUI';
+import { DetailRow, ProductPhoto, ReturnDetails, Status } from '../components/activity/ReturnDetails';
+import { APROBADA, PENDIENTE, RECHAZADA, fechaDevolucion, listarMisDevoluciones, obtenerDatosVenta } from '../services/returnService';
+import { enviarMensaje } from '../services/messageService';
+import { formatoCLP } from '../services/format';
 import { COLORS as C } from '../theme/colors';
 
 const filters = [['todas', 'Todas'], [PENDIENTE, 'En revisión'], [APROBADA, 'Aprobadas'], [RECHAZADA, 'Rechazadas']];
 
-function Progress({ item }) {
-  const done = item.estado !== PENDIENTE;
-  const rejected = item.estado === RECHAZADA;
+function Progress({ status }) {
+  const done = status !== PENDIENTE;
+  const lastColor = status === APROBADA ? '#15803D' : C.primary;
   const steps = [
-    ['Solicitud', 'checkmark', C.success],
-    ['Revisión', done ? 'checkmark' : 'time-outline', done ? C.success : '#A16207'],
-    [done ? item.estado : 'Resolución', rejected ? 'close' : done ? 'checkmark' : 'ellipsis-horizontal',
-      rejected ? C.primaryDark : done ? C.success : C.textTertiary],
+    ['Enviada', 'checkmark', C.primary],
+    ['En revisión', done ? 'checkmark' : 'time-outline', C.primary],
+    [done ? status : 'Resolución', !done ? 'ellipsis-horizontal' : status === APROBADA ? 'checkmark' : 'close',
+      done ? lastColor : '#D1D5DB'],
   ];
   return (
     <View style={styles.progress}>
-      {steps.map(([label, icon, color], index) => (
+      <View style={[styles.line, done && { backgroundColor: lastColor }]} />
+      <View style={[styles.line, styles.first]} />
+      {steps.map(([label, icon, color]) => (
         <View style={styles.step} key={label}>
-          {index > 0 && <View style={[styles.line, { backgroundColor: color }]} />}
           <View style={[styles.dot, { backgroundColor: color }]}>
-            <Ionicons name={icon} size={16} color={C.white} />
+            <Ionicons name={icon} size={15} color={C.white} />
           </View>
           <Text style={s.meta}>{label}</Text>
         </View>
@@ -33,38 +35,108 @@ function Progress({ item }) {
   );
 }
 
-function TrackingCard({ item, onMessages, onHistory }) {
-  const [expanded, setExpanded] = useState(false);
+function Order({ id, onHistory }) {
+  const load = useCallback(() => obtenerDatosVenta(id), [id]);
+  const { loading, data, error, reload } = useActivity(load);
+  if (loading) return <ActivityIndicator color={C.primary} />;
+  return (
+    <View style={[s.stack, styles.section]}>
+      {error ? (
+        <>
+          <Text accessibilityRole="alert" style={s.body}>{error}</Text>
+          <Action label="Reintentar" onPress={reload} />
+        </>
+      ) : (
+        <>
+          <Text style={s.name}>Pedido #{id}</Text>
+          <DetailRow label="Fecha" value={fechaDevolucion(data.fecha)} />
+          <DetailRow label="Estado" value={data.estado} />
+          <DetailRow label="Vendedor" value={data.vendedor} />
+          {data.lineas.map((line, index) => (
+            <DetailRow key={index} label={'× ' + line.cantidad} value={line.nombre} />
+          ))}
+          {data.total != null && <DetailRow label="Total" value={formatoCLP(data.total)} />}
+        </>
+      )}
+      <Action label="Mis compras" onPress={onHistory} />
+    </View>
+  );
+}
+
+function Message({ item, onMessages }) {
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState('');
+  const lock = useRef(false);
+
+  async function send() {
+    if (lock.current || !text.trim()) return;
+    lock.current = true;
+    setBusy(true);
+    setError('');
+    try {
+      await enviarMensaje(item.venta, text.trim());
+      setSent(true);
+    } catch (e) {
+      lock.current = false;
+      setError(e.message || 'No se pudo enviar el mensaje.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <View style={[s.stack, styles.section]}>
+      <Text style={s.name}>{item.vendedor || 'Vendedor'} · Pedido #{item.venta}</Text>
+      {sent ? <Text style={s.body}>Mensaje enviado</Text> : (
+        <>
+          <TextInput multiline editable={!busy} maxLength={200} style={styles.message} accessibilityLabel="Mensaje al vendedor"
+            value={text} onChangeText={setText} placeholder="Escribe tu mensaje" placeholderTextColor={C.textSecondary} />
+          {!!error && <Text style={s.body} accessibilityRole="alert">{error}</Text>}
+          <Action primary label={busy ? 'Enviando…' : 'Enviar mensaje'} onPress={send} disabled={busy || !text.trim()} />
+        </>
+      )}
+      <Action label="Mensajes" disabled={busy} onPress={onMessages} />
+    </View>
+  );
+}
+
+function TrackingCard({ item, expanded, toggle, onMessages, onHistory }) {
+  const [section, setSection] = useState(null);
+  const pending = item.estado === PENDIENTE;
   return (
     <View style={s.card}>
-      <View style={s.row}>
-        <Text style={[s.meta, s.flex]}>Pedido #{item.venta} · {fechaLocal(item.fechaSolicitud)}</Text>
-        <Status value={item.estado} />
-      </View>
-      <View style={s.row}>
-        {item.imagenProducto ? (
-          <Image style={styles.image} source={{ uri: item.imagenProducto }} />
-        ) : (
-          <View style={styles.image}><Ionicons name="cube-outline" color={C.textSecondary} size={24} /></View>
-        )}
+      <TouchableOpacity style={[s.row, styles.summary]} accessibilityRole="button" accessibilityState={{ expanded }}
+        accessibilityLabel={'Devolución #' + item.id + ', ' + item.producto + ', ' + item.estado} onPress={toggle}>
+        {expanded && <ProductPhoto uri={item.imagenProducto} />}
         <View style={s.flex}>
           <Text style={s.name}>{item.producto}</Text>
-          <Text style={s.meta}>{item.tipo} · {item.vendedor}</Text>
+          <Text style={s.meta}>Devolución #{item.id}</Text>
+          {expanded && <Text style={s.meta}>Pedido #{item.venta}</Text>}
         </View>
-      </View>
-      <Progress item={item} />
-      <TouchableOpacity accessibilityRole="button" accessibilityState={{ expanded }}
-        onPress={() => setExpanded(!expanded)} style={styles.toggle}>
-        <Text style={s.link}>{expanded ? 'Ocultar detalles' : 'Ver detalles'}</Text>
-        <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={16} color={C.primaryDark} />
+        <Status value={item.estado} />
+        <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={16} color={C.textSecondary} />
       </TouchableOpacity>
       {expanded && (
         <>
-          <ReturnDetails item={item} />
-          <View style={s.row}>
-            <View style={s.flex}><Action label="Mis compras" onPress={onHistory} /></View>
-            <View style={s.flex}><Action label="Mensajes" onPress={onMessages} /></View>
+          <View style={[styles.section, s.stack]}>
+            <Text style={s.name}>{pending ? 'Estamos revisando tu solicitud' : 'Solicitud ' + item.estado.toLowerCase()}</Text>
+            <Progress status={item.estado} />
+            <ReturnDetails item={item} />
           </View>
+          <View style={[s.row, styles.section]}>
+            <TouchableOpacity accessibilityRole="button" hitSlop={6} accessibilityState={{ expanded: section === 'order' }}
+              onPress={() => setSection(section === 'order' ? null : 'order')}>
+              <Text style={styles.link}>{section === 'order' ? 'Ocultar pedido' : 'Ver el pedido'}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={s.flex} accessibilityRole="button" hitSlop={6} accessibilityState={{ expanded: section === 'message' }}
+              onPress={() => setSection(section === 'message' ? null : 'message')}>
+              <Text style={[styles.link, { textAlign: 'right' }]}>{section === 'message' ? 'Cerrar mensaje' : 'Escribir al vendedor'}</Text>
+            </TouchableOpacity>
+          </View>
+          {section === 'order' && <Order id={item.venta} onHistory={onHistory} />}
+          {section === 'message' && <Message item={item} onMessages={onMessages} />}
         </>
       )}
     </View>
@@ -74,33 +146,49 @@ function TrackingCard({ item, onMessages, onHistory }) {
 export default function ReturnTrackingScreen({ onBack, onSearchCatalog, onHistory, onMessages, onRequest }) {
   const state = useActivity(listarMisDevoluciones);
   const [filter, setFilter] = useState('todas');
+  const [selected, setSelected] = useState(undefined);
   const rows = state.data ?? [];
-  const shown = (status) => rows.filter((row) => status === 'todas' || row.estado === status);
+  const visible = rows.filter((row) => filter === 'todas' || row.estado === filter);
+  const expandedId = selected === undefined ? visible.find((row) => row.estado === PENDIENTE)?.id : selected;
 
   return (
-    <ActivityPage title="Seguimiento de devoluciones" subtitle="Consulta el estado de tus solicitudes"
-      onBack={onBack} onSearchCatalog={onSearchCatalog}>
-      <ActivityList state={state} items={shown(filter)}
+    <ActivityPage title="Seguimiento de devoluciones" onBack={onBack} onSearchCatalog={onSearchCatalog}>
+      <ActivityList state={state} items={visible}
         empty={rows.length ? 'No hay solicitudes con este estado.' : 'Aún no has solicitado devoluciones.'}
         emptyAction={!rows.length && <Action label="Ver mis compras" onPress={onHistory} />}
         header={
-          <View style={s.stack}>
-            <Action primary label="Solicitar devolución" onPress={onRequest} />
-            <Filters value={filter} onChange={setFilter}
-              options={filters.map(([key, label]) => [key, label + ' (' + shown(key).length + ')'])} />
+          <View style={styles.filters}>
+            {filters.map(([key, label]) => (
+              <TouchableOpacity key={key} accessibilityRole="tab" accessibilityState={{ selected: filter === key }}
+                style={[styles.tab, key === 'todas' && { flex: 0.7 }, filter === key && s.selected]}
+                onPress={() => { setFilter(key); setSelected(undefined); }}>
+                <Text style={[styles.tabText, filter === key && s.selectedText]} numberOfLines={1} adjustsFontSizeToFit>{label}</Text>
+              </TouchableOpacity>
+            ))}
           </View>
         }
-        renderItem={({ item }) => <TrackingCard item={item} onHistory={onHistory} onMessages={onMessages} />} />
+        footer={<Action label="Solicitar devolución" onPress={onRequest} />}
+        renderItem={({ item }) => (
+          <TrackingCard item={item} expanded={expandedId === item.id}
+            toggle={() => setSelected(expandedId === item.id ? null : item.id)}
+            onHistory={onHistory} onMessages={onMessages} />
+        )} />
     </ActivityPage>
   );
 }
 
 const styles = StyleSheet.create({
-  image: { width: 50, height: 50, backgroundColor: C.surfaceMuted, borderRadius: 10,
-    alignItems: 'center', justifyContent: 'center' },
-  progress: { flexDirection: 'row', paddingTop: 6 },
+  filters: { flexDirection: 'row', gap: 4 },
+  tab: { flex: 1, minHeight: 38, paddingHorizontal: 2, borderRadius: 20, backgroundColor: C.white,
+    borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center' },
+  tabText: { fontSize: 12, fontWeight: '600', color: '#374151' },
+  section: { paddingTop: 12, borderTopWidth: 1, borderColor: C.border },
+  summary: { gap: 6, minHeight: 52 },
+  progress: { flexDirection: 'row', marginVertical: 4 },
   step: { flex: 1, alignItems: 'center', gap: 5 },
   dot: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  line: { position: 'absolute', height: 2, top: 11, right: '50%', width: '100%', opacity: 0.4 },
-  toggle: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, minHeight: 40 },
+  line: { position: 'absolute', height: 2, top: 11, left: '50%', width: '33.33%', backgroundColor: '#D1D5DB' },
+  first: { left: '16.67%', backgroundColor: C.primary },
+  link: { fontSize: 13, color: C.primaryDark, fontWeight: '700', paddingVertical: 6 },
+  message: { borderRadius: 10, borderWidth: 1, borderColor: C.border, color: C.textPrimary, padding: 10, minHeight: 68 },
 });

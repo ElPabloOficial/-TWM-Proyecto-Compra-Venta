@@ -29,6 +29,10 @@ export async function obtenerDatosVenta(id) {
   return {
     id,
     vendedor: venta.vendedor?.nombre,
+    estado: venta.estado,
+    fecha: venta.fecha,
+    total: venta.total,
+    lineas: [...(venta.productos ?? []), ...(venta.servicios ?? [])].map(({ nombre, cantidad }) => ({ nombre, cantidad })),
     pago: medio && /^\d{4}$/.test(ultimos) ? medio + ' •••• ' + ultimos : medio,
     iva: Number.isFinite(venta.iva) ? venta.iva : null,
   };
