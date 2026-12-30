@@ -7,18 +7,69 @@ import { formatoCLP } from '../../services/format';
 import { COLORS as C } from '../../theme/colors';
 import { s } from './ActivityUI';
 
-export function Status({ value }) {
+export function Status({ value, seller = false }) {
   const [color, backgroundColor] = value === PENDIENTE ? ['#854D0E', '#FEF3C7']
     : value === APROBADA ? ['#166534', '#DCFCE7'] : [C.primaryDark, C.accentSoft];
   return (
     <View style={[styles.badge, { backgroundColor }]}>
-      <Text style={[styles.status, { color }]}>{value}</Text>
+      <Text style={[styles.status, { color }]}>{seller && value === PENDIENTE ? 'Pendiente' : value}</Text>
+    </View>
+  );
+}
+
+export function ProductPhoto({ uri }) {
+  return uri ? <Image style={styles.thumbnail} source={{ uri }} /> : (
+    <View style={styles.thumbnail}><Ionicons name="cube-outline" color={C.textSecondary} size={25} /></View>
+  );
+}
+
+export function Evidence({ uri, label = 'Ver evidencia', children }) {
+  const [preview, setPreview] = useState(false);
+  return (
+    <>
+      <View style={s.row}>
+        <View style={s.flex}>
+          {!!uri && (
+            <TouchableOpacity style={styles.evidence} accessibilityRole="button" accessibilityState={{ expanded: preview }}
+              onPress={() => setPreview(!preview)}>
+              <Ionicons name="image-outline" size={18} color={C.primaryDark} />
+              <Text style={[s.link, { flexShrink: 1, fontSize: 13 }]}>{preview ? 'Ocultar evidencia' : label}</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+        {children}
+      </View>
+      {!!uri && preview && <Image source={{ uri }} accessibilityLabel="Evidencia de la solicitud"
+        resizeMode="contain" style={styles.photo} />}
+    </>
+  );
+}
+
+export function SellerDetails({ item }) {
+  const pending = item.estado === PENDIENTE;
+  const [reason, ...detail] = String(item.motivo || 'Sin motivo').split(' · ');
+  const type = item.cambio ? 'Cambio' : 'Reembolso';
+  return (
+    <View style={pending ? styles.details : { gap: 4 }}>
+      {pending ? <Text style={s.name}>{reason}</Text> : <Text style={s.body}>Motivo: {reason}</Text>}
+      {!!detail.length && <Text style={s.body}>{detail.join(' · ')}</Text>}
+      {pending ? (
+        <Evidence uri={item.imagenEvidencia}><Text style={s.meta}>{type}</Text></Evidence>
+      ) : (
+        <>
+          <Text style={item.estado === APROBADA ? styles.approved : s.meta}>
+            {type}{item.estado === APROBADA && !item.cambio && item.montoReintegrado != null
+              ? ' · ' + formatoCLP(item.montoReintegrado) : ''}
+            {item.fechaResolucion ? ' · ' + fechaLocal(item.fechaResolucion) : ''}
+          </Text>
+          {!!item.imagenEvidencia && <Evidence uri={item.imagenEvidencia} />}
+        </>
+      )}
     </View>
   );
 }
 
 export function ReturnDetails({ item }) {
-  const [preview, setPreview] = useState(false);
   return (
     <View style={styles.details}>
       <Text style={s.meta}>Solicitud #{item.id} · {fechaLocal(item.fechaSolicitud)}</Text>
@@ -31,22 +82,15 @@ export function ReturnDetails({ item }) {
       {item.estado === APROBADA && !item.cambio && (
         <Text style={s.name}>Monto reintegrado: {formatoCLP(item.montoReintegrado)}</Text>
       )}
-      {!!item.imagenEvidencia && (
-        <>
-          <TouchableOpacity style={styles.evidence} accessibilityRole="button" accessibilityState={{ expanded: preview }}
-            onPress={() => setPreview(!preview)}>
-            <Ionicons name="image-outline" size={18} color={C.primaryDark} />
-            <Text style={s.link}>{preview ? 'Ocultar evidencia' : 'Ver evidencia'}</Text>
-          </TouchableOpacity>
-          {preview && <Image source={{ uri: item.imagenEvidencia }} accessibilityLabel="Evidencia de la solicitud"
-            resizeMode="contain" style={styles.photo} />}
-        </>
-      )}
+      {!!item.imagenEvidencia && <Evidence uri={item.imagenEvidencia} />}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  thumbnail: { width: 52, height: 52, borderRadius: 10, backgroundColor: C.surfaceMuted,
+    alignItems: 'center', justifyContent: 'center' },
+  approved: { color: '#166534', fontSize: 13, fontWeight: '600' },
   badge: { paddingVertical: 5, paddingHorizontal: 10, borderRadius: 16 },
   status: { fontWeight: '700', fontSize: 12 },
   details: { gap: 7, paddingTop: 10, borderTopWidth: 1, borderColor: C.border },
