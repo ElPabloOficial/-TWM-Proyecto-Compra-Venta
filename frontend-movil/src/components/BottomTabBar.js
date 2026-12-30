@@ -17,8 +17,16 @@ const CUSTOMER_TABS = [
   { key: 'perfil', label: 'Perfil', icon: 'person-outline', activeIcon: 'person-outline' },
 ];
 
+const SELLER_TABS = [
+  TABS[0],
+  { key: 'inventario', label: 'Inventario', icon: 'cube-outline' },
+  { key: 'servicios', label: 'Servicios', icon: 'construct-outline' },
+  { key: 'pedidos', label: 'Pedidos', icon: 'receipt-outline' },
+  TABS[4],
+];
+
 export default function BottomTabBar({ activeTab, onSelectTab, cartCount = 0, variant }) {
-  const tabs = variant === 'cliente' ? CUSTOMER_TABS : TABS;
+  const tabs = variant === 'cliente' ? CUSTOMER_TABS : variant === 'vendedor' ? SELLER_TABS : TABS;
   const insets = useSafeAreaInsets();
   const [tecladoAbierto, setTecladoAbierto] = useState(false);
 
@@ -38,7 +46,7 @@ export default function BottomTabBar({ activeTab, onSelectTab, cartCount = 0, va
     <View style={[styles.bar, { paddingBottom: Math.max(Math.min(insets.bottom, 48), 8) }]}>
       {tabs.map((tab) => {
         const isActive = activeTab === tab.key;
-        const iconName = isActive ? tab.activeIcon : tab.icon;
+        const iconName = isActive && tab.activeIcon ? tab.activeIcon : tab.icon;
         const showBadge = tab.key === 'carrito' && cartCount > 0;
 
         return (

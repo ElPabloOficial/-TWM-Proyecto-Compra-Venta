@@ -25,18 +25,25 @@ export function useActivity(load) {
   return { ...state, reload: () => setVersion((v) => v + 1) };
 }
 
-export function ActivityPage({ title, subtitle, onBack, onSearchCatalog, children }) {
+export function ActivityPage({ title, subtitle, onBack, onSearchCatalog, seller = false, children }) {
   const [query, setQuery] = useState('');
   const { unreadNotificationsCount } = useStore();
   return (
     <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <HomeHeader roundedSearch searchValue={query} onSearchChange={setQuery} unreadCount={unreadNotificationsCount}
+      <HomeHeader hideSearch={seller} roundedSearch searchValue={query} onSearchChange={setQuery} unreadCount={unreadNotificationsCount}
         onSearchSubmit={() => onSearchCatalog(query.trim() ? { q: query.trim() } : {})} />
       <View style={[s.row, s.heading]}>
-        <TouchableOpacity onPress={onBack} accessibilityLabel="Volver" accessibilityRole="button" style={s.back} hitSlop={5}>
-          <Ionicons name="arrow-back" size={21} color={C.textPrimary} />
-        </TouchableOpacity>
+        {!seller && (
+          <TouchableOpacity onPress={onBack} accessibilityLabel="Volver" accessibilityRole="button" style={s.back} hitSlop={5}>
+            <Ionicons name="arrow-back" size={21} color={C.textPrimary} />
+          </TouchableOpacity>
+        )}
         <View style={s.flex}>
+          {seller && (
+            <TouchableOpacity accessibilityRole="button" accessibilityHint="Volver" onPress={onBack} hitSlop={6}>
+              <Text style={[s.meta, s.selectedText, { fontWeight: '700' }]}>Panel de vendedor</Text>
+            </TouchableOpacity>
+          )}
           <Text style={s.title} accessibilityRole="header">{title}</Text>
           <Text style={s.meta}>{subtitle}</Text>
         </View>

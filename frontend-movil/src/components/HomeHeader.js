@@ -21,6 +21,7 @@ export default function HomeHeader({
   onNotificationsPress,
   unreadCount = 0,
   roundedSearch = false,
+  hideSearch = false,
 }) {
   const insets = useSafeAreaInsets();
   const { openNotifications } = useStore();
@@ -28,7 +29,7 @@ export default function HomeHeader({
 
   return (
     <View style={[styles.container, { paddingTop: Math.max(insets.top, 10) + 8 }]}>
-      <View style={styles.brandRow}>
+      <View style={[styles.brandRow, hideSearch && { marginBottom: 0 }]}>
         <View style={styles.brandLeft}>
           <Image source={LOGO} style={styles.logo} resizeMode="contain" />
           <Text style={styles.brandName}>Ahorraton</Text>
@@ -57,29 +58,31 @@ export default function HomeHeader({
         </TouchableOpacity>
       </View>
 
-      <View style={[styles.searchBar, roundedSearch && styles.roundedSearch]}>
-        <Ionicons name="search-outline" size={18} color="#777777" style={styles.searchIcon} />
-        <TextInput
-          style={styles.searchInput}
-          value={searchValue}
-          onChangeText={onSearchChange}
-          onSubmitEditing={onSearchSubmit}
-          placeholder="Buscar producto, servicio, SKU o código..."
-          placeholderTextColor="#888888"
-          returnKeyType="search"
-          autoCorrect={false}
-          autoCapitalize="none"
-        />
-        {searchValue.length > 0 && (
-          <TouchableOpacity
-            onPress={() => onSearchChange('')}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            accessibilityLabel="Limpiar búsqueda"
-          >
-            <Ionicons name="close-circle" size={17} color="#999999" />
-          </TouchableOpacity>
-        )}
-      </View>
+      {!hideSearch && (
+        <View style={[styles.searchBar, roundedSearch && styles.roundedSearch]}>
+          <Ionicons name="search-outline" size={18} color="#777777" style={styles.searchIcon} />
+          <TextInput
+            style={styles.searchInput}
+            value={searchValue}
+            onChangeText={onSearchChange}
+            onSubmitEditing={onSearchSubmit}
+            placeholder="Buscar producto, servicio, SKU o código..."
+            placeholderTextColor="#888888"
+            returnKeyType="search"
+            autoCorrect={false}
+            autoCapitalize="none"
+          />
+          {searchValue.length > 0 && (
+            <TouchableOpacity
+              onPress={() => onSearchChange('')}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              accessibilityLabel="Limpiar búsqueda"
+            >
+              <Ionicons name="close-circle" size={17} color="#999999" />
+            </TouchableOpacity>
+          )}
+        </View>
+      )}
     </View>
   );
 }

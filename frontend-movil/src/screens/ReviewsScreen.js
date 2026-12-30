@@ -1,11 +1,19 @@
 import React, { useMemo, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { ActivityList, ActivityPage, Filters, Stats, s, useActivity } from '../components/activity/ActivityUI';
+import { ActivityList, ActivityPage, Stats, s, useActivity } from '../components/activity/ActivityUI';
+import SelectPicker from '../components/SelectPicker';
 import ReviewCard from '../components/activity/ReviewCard';
 import { filtrarResenas, listarRecibidas, promedio } from '../services/reviewService';
 
-const orders = [['recientes', 'Recientes'], ['mejor', 'Mejores'], ['peor', 'Peores']];
-const ratings = [[0, 'Todas'], ...[5, 4, 3, 2, 1].map((n) => [n, n + ' ★'])];
+const orders = [
+  { id: 'recientes', nombre: 'Más recientes' },
+  { id: 'mejor', nombre: 'Mejor calificadas' },
+  { id: 'peor', nombre: 'Peor calificadas' },
+];
+const ratings = [
+  { id: 0, nombre: 'Todas las estrellas' },
+  ...[5, 4, 3, 2, 1].map((id) => ({ id, nombre: id === 1 ? '1 estrella' : id + ' estrellas' })),
+];
 
 export default function ReviewsScreen({ onBack, onSearchCatalog }) {
   const state = useActivity(listarRecibidas);
@@ -15,22 +23,28 @@ export default function ReviewsScreen({ onBack, onSearchCatalog }) {
   const visible = useMemo(() => filtrarResenas(rows, stars, order), [rows, stars, order]);
 
   return (
-    <ActivityPage title="Reseñas recibidas" subtitle="Opiniones sobre tus productos y servicios"
+    <ActivityPage seller title="Gestión de reseñas" subtitle="Opiniones de tus clientes sobre productos y servicios."
       onBack={onBack} onSearchCatalog={onSearchCatalog}>
       <ActivityList state={state} items={visible} renderItem={({ item }) => <ReviewCard review={item} />}
         empty={rows.length ? 'No hay reseñas con esa calificación.' : 'Aún no recibes reseñas en tus publicaciones.'}
         header={
           <View style={s.stack}>
-            <Stats items={[['Total de reseñas', rows.length], ['Promedio', promedio(rows) + ' / 5']]} />
+            <Stats items={[['Total de reseñas', rows.length], ['Calificación promedio', promedio(rows), true]]} />
             <View style={s.row}>
-              <Text style={[s.name, s.flex]}>Reseñas ({visible.length})</Text>
+              <Text style={[s.name, s.flex]}>Reseñas</Text>
               <TouchableOpacity hitSlop={8} accessibilityRole="button"
                 onPress={() => { setStars(0); setOrder('recientes'); }}>
                 <Text style={s.link}>Ver todas</Text>
               </TouchableOpacity>
             </View>
-            <Filters options={ratings} value={stars} onChange={setStars} />
-            <Filters options={orders} value={order} onChange={setOrder} />
+            <View style={s.row}>
+              <View style={s.flex}>
+                <SelectPicker compact title="Ordenar" options={orders} value={order} onSelect={setOrder} />
+              </View>
+              <View style={{ flex: 1.15 }}>
+                <SelectPicker compact title="Calificación" options={ratings} value={stars} onSelect={setStars} />
+              </View>
+            </View>
           </View>
         } />
     </ActivityPage>
