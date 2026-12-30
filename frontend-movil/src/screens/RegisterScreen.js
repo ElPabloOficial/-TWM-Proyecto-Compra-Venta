@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import DatePickerField from '../components/DatePickerField';
 import SelectPicker from '../components/SelectPicker';
 import { useStore } from '../context/StoreContext';
 import { cerrarSesion, iniciarSesion } from '../services/authService';
@@ -793,29 +794,15 @@ export default function RegisterScreen({ onBackToLogin, onCompleteNeedsProfile }
 
               <View style={styles.col}>
                 <Text style={styles.label}>Fecha de nacimiento</Text>
-                <View
-                  style={[
-                    styles.inputWithIcon,
-                    errMsg('fechaNacimiento') && styles.inputError,
-                  ]}
-                >
-                  <TextInput
-                    style={styles.innerInput}
-                    value={form.fechaNacimiento}
-                    onChangeText={(text) =>
-                      updateField('fechaNacimiento', formatearFechaInput(text))
-                    }
-                    placeholder="dd/mm/aaaa"
-                    placeholderTextColor={COLORS.textTertiary}
-                    keyboardType="numeric"
-                    maxLength={10}
-                  />
-                  <Ionicons
-                    name="calendar-outline"
-                    size={18}
-                    color={COLORS.textSecondary}
-                  />
-                </View>
+                <DatePickerField
+                  value={form.fechaNacimiento}
+                  onChange={(val) => updateField('fechaNacimiento', val)}
+                  title="Fecha de nacimiento"
+                  placeholder="dd/mm/aaaa"
+                  minDate="1940-01-01"
+                  maxDate={hoyISO()}
+                  hasError={Boolean(errMsg('fechaNacimiento'))}
+                />
                 {errMsg('fechaNacimiento') ? (
                   <Text style={styles.fieldError}>
                     {errMsg('fechaNacimiento')}

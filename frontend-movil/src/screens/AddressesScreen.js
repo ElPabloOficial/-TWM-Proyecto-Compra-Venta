@@ -397,7 +397,7 @@ export default function AddressesScreen({ onBack, onSearchCatalog, onNavigateTab
           <View
             style={[
               styles.modalSheet,
-              { paddingBottom: Math.max(insets.bottom, 14) },
+              { paddingBottom: Math.max(Math.min(insets.bottom, 48), 14) },
             ]}
           >
             <View style={styles.modalHeader}>

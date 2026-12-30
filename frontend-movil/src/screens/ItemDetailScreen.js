@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import DatePickerField from '../components/DatePickerField';
 import SelectPicker from '../components/SelectPicker';
 import { useStore } from '../context/StoreContext';
 import { urlImagen } from '../services/apiClient';
@@ -876,8 +877,8 @@ export default function ItemDetailScreen({
                 {isService ? 'Reserva y cantidad' : 'Cantidad'}
               </Text>
 
-              <View style={styles.controlsRow}>
-                <View>
+              <View style={isService ? styles.controlsStack : styles.controlsRow}>
+                <View style={isService ? styles.stepperRowWrap : undefined}>
                   <Text style={styles.controlLabel}>
                     {isService ? 'Cantidad' : 'Unidades'}
                   </Text>
@@ -919,22 +920,23 @@ export default function ItemDetailScreen({
                 {isService && (
                   <View style={styles.scheduleWrap}>
                     <View style={styles.scheduleCol}>
-                      <Text style={styles.controlLabel}>Fecha (opcional)</Text>
-                      <TextInput
-                        style={styles.dateInput}
+                      <Text style={styles.controlLabel} numberOfLines={1}>
+                        Fecha (opcional)
+                      </Text>
+                      <DatePickerField
                         value={fechaServicio}
-                        onChangeText={(t) =>
-                          setFechaServicio(formatearFechaInput(t))
-                        }
+                        onChange={setFechaServicio}
+                        title="Fecha preferida"
                         placeholder="dd/mm/aaaa"
-                        placeholderTextColor={COLORS.textTertiary}
-                        keyboardType="numeric"
-                        maxLength={10}
+                        minDate={hoyISO()}
+                        compact
                       />
                     </View>
 
                     <View style={styles.scheduleCol}>
-                      <Text style={styles.controlLabel}>Horario (opcional)</Text>
+                      <Text style={styles.controlLabel} numberOfLines={1}>
+                        Horario (opcional)
+                      </Text>
                       <SelectPicker
                         placeholder="Por coordinar"
                         title="Horario preferido"
@@ -1610,14 +1612,20 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: COLORS.textPrimary,
   },
+  controlsStack: {
+    gap: 12,
+  },
+  stepperRowWrap: {
+    alignSelf: 'flex-start',
+  },
   scheduleWrap: {
-    flex: 1,
     flexDirection: 'row',
-    gap: 8,
-    minWidth: 180,
+    alignItems: 'flex-end',
+    gap: 10,
   },
   scheduleCol: {
     flex: 1,
+    minWidth: 0,
   },
   dateInput: {
     height: 42,

@@ -796,7 +796,7 @@ export default function MessagesScreen({
           <View
             style={[
               styles.modalCard,
-              { paddingBottom: Math.max(insets.bottom, 16) },
+              { paddingBottom: Math.max(Math.min(insets.bottom, 48), 16) },
             ]}
           >
             <View style={styles.modalHeader}>

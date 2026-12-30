@@ -86,7 +86,7 @@ export default function SelectPicker({
           <View
             style={[
               styles.sheet,
-              { paddingBottom: Math.max(insets.bottom, 12) },
+              { paddingBottom: Math.max(Math.min(insets.bottom, 48), 12) },
             ]}
           >
             <View style={styles.sheetHeader}>

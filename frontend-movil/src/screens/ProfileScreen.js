@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -10,6 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../context/StoreContext';
@@ -18,6 +20,8 @@ import { formatearRut, isValidRut } from '../services/format';
 import ProfileDetails from '../components/profile/ProfileDetails';
 import RegisterScreen from './RegisterScreen';
 import { COLORS } from '../theme/colors';
+
+const LOGO = require('../../assets/logo.png');
 
 export default function ProfileScreen({ onGoHome, onBack, onAddresses, onNotifications, onSearchCatalog }) {
   const insets = useSafeAreaInsets();
@@ -112,10 +116,11 @@ export default function ProfileScreen({ onGoHome, onBack, onAddresses, onNotific
 
   return (
     <View style={styles.screen}>
+      <StatusBar style="dark" />
       <View
         style={[
-          styles.header,
-          { paddingTop: Math.max(insets.top, 10) + 10 },
+          styles.topBar,
+          { paddingTop: Math.max(insets.top, 10) + 4 },
         ]}
       >
         {onBack && (
@@ -126,12 +131,9 @@ export default function ProfileScreen({ onGoHome, onBack, onAddresses, onNotific
             accessibilityRole="button"
             accessibilityLabel="Volver"
           >
-            <Ionicons name="arrow-back" size={22} color={COLORS.white} />
+            <Ionicons name="arrow-back" size={24} color={COLORS.textPrimary} />
           </TouchableOpacity>
         )}
-        <Text style={styles.headerTitle}>
-          Ahorraton
-        </Text>
       </View>
 
       <KeyboardAvoidingView
@@ -141,131 +143,138 @@ export default function ProfileScreen({ onGoHome, onBack, onAddresses, onNotific
         <ScrollView
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
-          <Text style={styles.pageHeading}>Inicio de sesión</Text>
-
-          <View style={styles.card}>
-            <Text style={styles.label}>RUT</Text>
-            <TextInput
-              style={[styles.input, rutInvalido && styles.inputError]}
-              value={rut}
-              onChangeText={(text) => {
-                setRut(formatearRut(text));
-                if (error) setError('');
-              }}
-              placeholder="Ej.: 12.345.678-5"
-              placeholderTextColor={COLORS.textTertiary}
-              autoCapitalize="characters"
-              autoCorrect={false}
-              autoComplete="username"
-              textContentType="username"
-              maxLength={12}
-              returnKeyType="next"
-            />
-            {rutInvalido && (
-              <Text style={styles.fieldError}>
-                Ingresa un RUT válido, por ejemplo 12.345.678-5.
+          <View style={styles.formWrap}>
+            <View style={styles.brandBlock}>
+              <Image source={LOGO} style={styles.loginLogo} resizeMode="contain" />
+              <Text style={styles.pageHeading}>Ahorraton</Text>
+              <Text style={styles.pageSubheading}>
+                Ingresa tu RUT y contraseña
               </Text>
-            )}
+            </View>
 
-            <Text style={[styles.label, styles.labelSpacing]}>Contraseña</Text>
-            <View style={[styles.passwordRow, claveVacia && styles.inputError]}>
+            <View style={styles.formFields}>
+              <Text style={styles.label}>RUT</Text>
               <TextInput
-                style={styles.passwordInput}
-                value={clave}
+                style={[styles.input, rutInvalido && styles.inputError]}
+                value={rut}
                 onChangeText={(text) => {
-                  setClave(text);
+                  setRut(formatearRut(text));
                   if (error) setError('');
                 }}
-                placeholder=""
+                placeholder="Ej.: 12.345.678-5"
                 placeholderTextColor={COLORS.textTertiary}
-                secureTextEntry={!mostrarClave}
-                autoCapitalize="none"
+                autoCapitalize="characters"
                 autoCorrect={false}
-                autoComplete="current-password"
-                textContentType="password"
-                returnKeyType="done"
-                onSubmitEditing={handleLogin}
+                autoComplete="username"
+                textContentType="username"
+                maxLength={12}
+                returnKeyType="next"
               />
-              <TouchableOpacity
-                onPress={() => setMostrarClave((v) => !v)}
-                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                accessibilityRole="button"
-                accessibilityLabel={
-                  mostrarClave ? 'Ocultar contraseña' : 'Mostrar contraseña'
-                }
-              >
-                <Ionicons
-                  name={mostrarClave ? 'eye-outline' : 'eye-off-outline'}
-                  size={20}
-                  color={COLORS.textPrimary}
-                />
-              </TouchableOpacity>
-            </View>
-            {claveVacia && (
-              <Text style={styles.fieldError}>Ingresa tu contraseña.</Text>
-            )}
-
-            {/* Fila: Recuérdame + ¿Olvidaste tu contraseña? */}
-            <View style={styles.optionsRow}>
-              <TouchableOpacity
-                activeOpacity={0.7}
-                style={styles.rememberWrap}
-                onPress={() => setRecordarme((v) => !v)}
-                accessibilityRole="checkbox"
-                accessibilityState={{ checked: recordarme }}
-                accessibilityLabel="Recuérdame"
-              >
-                <View
-                  style={[
-                    styles.checkbox,
-                    recordarme && styles.checkboxChecked,
-                  ]}
-                >
-                  {recordarme && (
-                    <Ionicons name="checkmark" size={13} color={COLORS.white} />
-                  )}
-                </View>
-                <Text style={styles.rememberText}>Recuérdame</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                activeOpacity={0.7}
-                onPress={handleForgotPassword}
-                accessibilityRole="button"
-              >
-                <Text style={styles.forgotText}>
-                  ¿Olvidaste tu contraseña?
+              {rutInvalido && (
+                <Text style={styles.fieldError}>
+                  Ingresa un RUT válido, por ejemplo 12.345.678-5.
                 </Text>
+              )}
+
+              <Text style={[styles.label, styles.labelSpacing]}>Contraseña</Text>
+              <View style={[styles.passwordRow, claveVacia && styles.inputError]}>
+                <TextInput
+                  style={styles.passwordInput}
+                  value={clave}
+                  onChangeText={(text) => {
+                    setClave(text);
+                    if (error) setError('');
+                  }}
+                  placeholder="Tu contraseña"
+                  placeholderTextColor={COLORS.textTertiary}
+                  secureTextEntry={!mostrarClave}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  autoComplete="current-password"
+                  textContentType="password"
+                  returnKeyType="done"
+                  onSubmitEditing={handleLogin}
+                />
+                <TouchableOpacity
+                  onPress={() => setMostrarClave((v) => !v)}
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    mostrarClave ? 'Ocultar contraseña' : 'Mostrar contraseña'
+                  }
+                >
+                  <Ionicons
+                    name={mostrarClave ? 'eye-outline' : 'eye-off-outline'}
+                    size={20}
+                    color={COLORS.textSecondary}
+                  />
+                </TouchableOpacity>
+              </View>
+              {claveVacia && (
+                <Text style={styles.fieldError}>Ingresa tu contraseña.</Text>
+              )}
+
+              {/* Fila: Recuérdame + ¿Olvidaste tu contraseña? */}
+              <View style={styles.optionsRow}>
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  style={styles.rememberWrap}
+                  onPress={() => setRecordarme((v) => !v)}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: recordarme }}
+                  accessibilityLabel="Recuérdame"
+                >
+                  <View
+                    style={[
+                      styles.checkbox,
+                      recordarme && styles.checkboxChecked,
+                    ]}
+                  >
+                    {recordarme && (
+                      <Ionicons name="checkmark" size={13} color={COLORS.white} />
+                    )}
+                  </View>
+                  <Text style={styles.rememberText}>Recuérdame</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  onPress={handleForgotPassword}
+                  accessibilityRole="button"
+                >
+                  <Text style={styles.forgotText}>
+                    ¿Olvidaste tu contraseña?
+                  </Text>
+                </TouchableOpacity>
+              </View>
+
+              {error ? <Text style={styles.errorText}>{error}</Text> : null}
+
+              <TouchableOpacity
+                activeOpacity={0.85}
+                style={[styles.loginButton, enviando && styles.buttonDisabled]}
+                onPress={handleLogin}
+                disabled={enviando}
+                accessibilityRole="button"
+              >
+                {enviando ? (
+                  <ActivityIndicator color={COLORS.white} />
+                ) : (
+                  <Text style={styles.loginButtonText}>Ingresar</Text>
+                )}
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                activeOpacity={0.75}
+                style={styles.createAccountButton}
+                onPress={handleRegisterPress}
+                accessibilityRole="button"
+              >
+                <Text style={styles.createAccountText}>Crear cuenta</Text>
               </TouchableOpacity>
             </View>
-
-            {error ? <Text style={styles.errorText}>{error}</Text> : null}
-
-            <TouchableOpacity
-              activeOpacity={0.85}
-              style={[styles.loginButton, enviando && styles.buttonDisabled]}
-              onPress={handleLogin}
-              disabled={enviando}
-              accessibilityRole="button"
-            >
-              {enviando ? (
-                <ActivityIndicator color={COLORS.white} />
-              ) : (
-                <Text style={styles.loginButtonText}>Ingresar</Text>
-              )}
-            </TouchableOpacity>
-          </View>
-
-          <View style={styles.registerRow}>
-            <Text style={styles.registerText}>¿Aún no tienes cuenta? </Text>
-            <TouchableOpacity
-              activeOpacity={0.7}
-              onPress={handleRegisterPress}
-              accessibilityRole="button"
-            >
-              <Text style={styles.registerLink}>Regístrate</Text>
-            </TouchableOpacity>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -276,45 +285,60 @@ export default function ProfileScreen({ onGoHome, onBack, onAddresses, onNotific
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.white,
   },
   flex: {
     flex: 1,
   },
-  header: {
-    backgroundColor: COLORS.primary,
+  topBar: {
     paddingHorizontal: 14,
-    paddingBottom: 14,
+    paddingBottom: 6,
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
   },
   backButton: {
-    padding: 2,
-  },
-  headerTitle: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: COLORS.white,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   content: {
-    paddingHorizontal: 16,
-    paddingTop: 22,
-    paddingBottom: 28,
+    flexGrow: 1,
+    justifyContent: 'center',
+    paddingHorizontal: 22,
+    paddingBottom: 32,
+  },
+  formWrap: {
+    width: '100%',
+    maxWidth: 400,
+    alignSelf: 'center',
+  },
+  brandBlock: {
+    alignItems: 'center',
+    marginBottom: 28,
+  },
+  loginLogo: {
+    width: 68,
+    height: 68,
+    marginBottom: 10,
   },
   pageHeading: {
-    fontSize: 28,
+    fontSize: 24,
     fontWeight: '700',
     color: COLORS.textPrimary,
-    marginBottom: 16,
+    textAlign: 'center',
     letterSpacing: -0.3,
   },
-  card: {
-    backgroundColor: COLORS.surface,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    padding: 18,
+  pageSubheading: {
+    fontSize: 14,
+    color: COLORS.textSecondary,
+    textAlign: 'center',
+    marginTop: 4,
+  },
+  formFields: {
+    width: '100%',
   },
   label: {
     fontSize: 13.5,
@@ -326,7 +350,7 @@ const styles = StyleSheet.create({
     marginTop: 14,
   },
   input: {
-    height: 46,
+    height: 48,
     borderRadius: 8,
     borderWidth: 1,
     borderColor: '#D1D5DB',
@@ -336,7 +360,7 @@ const styles = StyleSheet.create({
     color: COLORS.textPrimary,
   },
   passwordRow: {
-    height: 46,
+    height: 48,
     borderRadius: 8,
     borderWidth: 1,
     borderColor: '#D1D5DB',
@@ -365,7 +389,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     marginTop: 16,
-    marginBottom: 18,
+    marginBottom: 22,
     gap: 8,
     flexWrap: 'wrap',
   },
@@ -405,7 +429,7 @@ const styles = StyleSheet.create({
   },
   loginButton: {
     backgroundColor: COLORS.primaryDark,
-    height: 46,
+    height: 48,
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
@@ -415,22 +439,19 @@ const styles = StyleSheet.create({
   },
   loginButtonText: {
     color: COLORS.white,
-    fontSize: 15,
+    fontSize: 15.5,
     fontWeight: '600',
   },
-  registerRow: {
-    flexDirection: 'row',
+  createAccountButton: {
+    height: 46,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 22,
+    marginTop: 10,
   },
-  registerText: {
-    fontSize: 14,
-    color: COLORS.textSecondary,
-  },
-  registerLink: {
-    fontSize: 14,
-    fontWeight: '700',
+  createAccountText: {
     color: COLORS.primaryDark,
+    fontSize: 15,
+    fontWeight: '600',
   },
 });

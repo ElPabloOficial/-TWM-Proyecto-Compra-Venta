@@ -155,7 +155,7 @@ export default function MoreScreen({
 
   const abrirHistorial = () => {
     if (!user) {
-      showToast('Inicia sesión para ver tus pedidos', 'info');
+      showToast('Inicia sesión para ver tus compras', 'info');
       abrirSub('perfil');
       return;
     }
@@ -195,7 +195,7 @@ export default function MoreScreen({
         abrirSub('notificaciones');
       },
     },
-    { key: 'pedidos', label: 'Mis pedidos', icon: 'bag-check-outline', onPress: abrirHistorial },
+    { key: 'compras', label: 'Mis compras', icon: 'bag-check-outline', onPress: abrirHistorial },
     { key: 'envios', label: 'Seguimiento de envíos', icon: 'cube-outline', onPress: () => abrirFuncion('Seguimiento de envíos') },
     { key: 'cotizaciones', label: 'Mis cotizaciones', icon: 'document-text-outline', onPress: () => abrirFuncion('Mis cotizaciones') },
     {
@@ -230,7 +230,6 @@ export default function MoreScreen({
         abrirSub('direcciones');
       },
     },
-    { key: 'historial', label: 'Historial de compras', icon: 'time-outline', onPress: abrirHistorial },
   ];
 
   const vendedorItems = esVendedor

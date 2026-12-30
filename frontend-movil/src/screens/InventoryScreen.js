@@ -16,6 +16,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import DatePickerField from '../components/DatePickerField';
 import SelectPicker from '../components/SelectPicker';
 import ImagePickerCard from '../components/ImagePickerCard';
 import { useStore } from '../context/StoreContext';
@@ -136,7 +137,7 @@ function OptionSheetModal({ visible, title, options, value, onSelect, onClose })
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View style={styles.sheetBackdrop}>
-        <View style={[styles.sheetCard, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+        <View style={[styles.sheetCard, { paddingBottom: Math.max(Math.min(insets.bottom, 48), 16) }]}>
           <View style={styles.sheetHeader}>
             <Text style={styles.sheetTitle}>{title}</Text>
             <TouchableOpacity
@@ -668,31 +669,23 @@ function ProductFormModal({
                 {ofertaNum > 0 && (
                   <View style={styles.row2}>
                     <View style={styles.col}>
-                      <Text style={styles.fieldLabel}>Inicio (dd/mm/aaaa)</Text>
-                      <TextInput
-                        style={styles.input}
+                      <Text style={styles.fieldLabel}>Inicio de oferta</Text>
+                      <DatePickerField
                         value={form.ofertaInicioTexto}
-                        onChangeText={(t) =>
-                          cambiar('ofertaInicioTexto', formatearFechaInput(t))
-                        }
+                        onChange={(v) => cambiar('ofertaInicioTexto', v)}
+                        title="Inicio de oferta"
                         placeholder="dd/mm/aaaa"
-                        placeholderTextColor={COLORS.textTertiary}
-                        keyboardType="numeric"
-                        maxLength={10}
+                        maxDate={hoyISO()}
                       />
                     </View>
                     <View style={styles.col}>
-                      <Text style={styles.fieldLabel}>Término (dd/mm/aaaa)</Text>
-                      <TextInput
-                        style={styles.input}
+                      <Text style={styles.fieldLabel}>Término de oferta</Text>
+                      <DatePickerField
                         value={form.ofertaFinTexto}
-                        onChangeText={(t) =>
-                          cambiar('ofertaFinTexto', formatearFechaInput(t))
-                        }
+                        onChange={(v) => cambiar('ofertaFinTexto', v)}
+                        title="Término de oferta"
                         placeholder="dd/mm/aaaa"
-                        placeholderTextColor={COLORS.textTertiary}
-                        keyboardType="numeric"
-                        maxLength={10}
+                        minDate={ddmmaaaaAISO(form.ofertaInicioTexto) || undefined}
                       />
                     </View>
                   </View>
@@ -712,7 +705,9 @@ function ProductFormModal({
         <View
           style={[
             styles.modalFooter,
-            { paddingBottom: Math.max(insets.bottom, 12) },
+            // En Android con edge-to-edge, insets.bottom puede inflarse con la altura del teclado;
+            // limitarlo evita que el pie empuje y oculte el formulario.
+            { paddingBottom: Math.max(Math.min(insets.bottom, 48), 12) },
           ]}
         >
           <TouchableOpacity
@@ -925,7 +920,7 @@ export default function InventoryScreen({ onBack }) {
         style={styles.scroll}
         contentContainerStyle={[
           styles.content,
-          { paddingBottom: Math.max(insets.bottom, 20) + 12 },
+          { paddingBottom: Math.max(Math.min(insets.bottom, 48), 20) + 12 },
         ]}
         showsVerticalScrollIndicator={false}
         refreshControl={

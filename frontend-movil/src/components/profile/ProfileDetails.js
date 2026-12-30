@@ -7,10 +7,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { useStore } from '../../context/StoreContext';
 import { COLORS as C } from '../../theme/colors';
 import { formatearRut } from '../../services/format';
-import { formatearFechaInput, soloCorreo, soloLetras } from '../../services/validaciones';
+import { hoyISO, soloCorreo, soloLetras } from '../../services/validaciones';
 import {
   datosPersonales, fechaLocal, guardarPerfil, obtenerPerfil, prepararPerfil,
 } from '../../services/profileService';
+import DatePickerField from '../DatePickerField';
 import HomeHeader from '../HomeHeader';
 import AccountDialog from './AccountDialog';
 import { Button, Field, Option, Phones, s } from './ProfileFields';
@@ -166,8 +167,17 @@ export default function ProfileDetails({ onBack, onGoHome, onAddresses, onNotifi
                 onChangeText={(v) => set('nombre', soloLetras(v))} />
               <View style={s.row}>
                 <Field label="RUT" value={formatearRut(perfil.rut)} editable={false} />
-                <Field label="Fecha de nacimiento" value={form.fecha} placeholder="DD/MM/AAAA"
-                  keyboardType="number-pad" onChangeText={(v) => set('fecha', formatearFechaInput(v))} />
+                <View style={s.flex}>
+                  <Text style={styles.dateLabel}>Fecha de nacimiento</Text>
+                  <DatePickerField
+                    value={form.fecha}
+                    onChange={(v) => set('fecha', v)}
+                    title="Fecha de nacimiento"
+                    placeholder="dd/mm/aaaa"
+                    minDate="1940-01-01"
+                    maxDate={hoyISO()}
+                  />
+                </View>
               </View>
               <Field label="Correo electrónico" value={form.correo} keyboardType="email-address"
                 autoCapitalize="none" autoCorrect={false} onChangeText={(v) => set('correo', soloCorreo(v))} />
@@ -232,5 +242,6 @@ const styles = StyleSheet.create({
   divider: { borderTopWidth: 1, borderColor: C.border, paddingTop: 10 },
   line: { height: 1, backgroundColor: C.border },
   discounts: { gap: 8, paddingBottom: 10 },
+  dateLabel: { color: C.textPrimary, fontSize: 13, fontWeight: '600', marginBottom: 4 },
   logout: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
 });

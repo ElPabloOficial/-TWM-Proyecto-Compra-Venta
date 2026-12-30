@@ -23,7 +23,7 @@ export default function ToastBanner({ toast, onDismiss }) {
   return (
     <View
       pointerEvents="box-none"
-      style={[styles.wrapper, { bottom: Math.max(insets.bottom, 8) + 60 }]}
+      style={[styles.wrapper, { bottom: Math.max(Math.min(insets.bottom, 48), 8) + 60 }]}
     >
       <TouchableOpacity
         activeOpacity={0.9}
