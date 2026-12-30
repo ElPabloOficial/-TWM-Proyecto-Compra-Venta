@@ -47,13 +47,17 @@ export default function PurchaseHistoryScreen({ onBack }) {
 
   useEffect(() => { cargar(); }, [cargar]);
 
-  const accionPendiente = (accion) => showToast(`${accion}: esta función estará disponible próximamente.`, 'info');
+  // Se conservan las acciones del diseño original. Las que aún no tienen
+  // pantalla/endpoint conectado mantienen el aviso de función pendiente.
+  const accionPendiente = (accion) =>
+    showToast(`${accion}: esta función estará disponible próximamente.`, 'info');
 
   const renderItem = (item, pedido, index) => (
     <View key={`${item.tipo}-${item.id ?? index}-${index}`} style={styles.itemCard}>
+      {item.imagen ? <Image source={{ uri: item.imagen }} style={styles.itemImage} resizeMode="cover" /> : null}
       <View style={styles.itemInfo}>
         <Text style={styles.itemName} numberOfLines={2}>{item.nombre}</Text>
-        <Text style={styles.itemMeta}>Cantidad: {item.cantidad} | Precio: {dinero(item.precio * item.cantidad)}</Text>
+        <Text style={styles.itemMeta}>Cantidad: {item.cantidad} | Total: {item.precio == null ? 'No disponible' : dinero(item.precio)}</Text>
       </View>
       <View style={styles.itemActions}>
         <TouchableOpacity style={styles.outlineButton} onPress={() => accionPendiente('Escribir reseña')}>
@@ -81,7 +85,7 @@ export default function PurchaseHistoryScreen({ onBack }) {
           </View>
           <View style={styles.totalBlock}>
             <Text style={styles.totalLabel}>Total de la compra</Text>
-            <Text style={styles.totalValue}>{dinero(pedido.total)}</Text>
+            <Text style={styles.totalValue}>{pedido.total == null ? 'No disponible' : dinero(pedido.total)}</Text>
           </View>
           <TouchableOpacity style={styles.pdfButton} onPress={() => accionPendiente('Descargar boleta PDF')}>
             <Text style={styles.pdfButtonText}>Descargar boleta PDF</Text>
@@ -192,6 +196,7 @@ const styles = StyleSheet.create({
   orderDetails: { marginTop: 12 },
   groupTitle: { color: '#29252E', fontWeight: '800', fontSize: 15, marginBottom: 7, marginTop: 3 },
   itemCard: { borderColor: '#E7E1E6', borderWidth: 1.3, borderRadius: 14, padding: 10, marginBottom: 7 },
+  itemImage: { width: 64, height: 64, borderRadius: 10, backgroundColor: '#F3F1F3' },
   itemInfo: { marginBottom: 8 },
   itemName: { color: '#29252E', fontSize: 15, fontWeight: '700' },
   itemMeta: { color: '#625D68', fontSize: 12, marginTop: 7 },
