@@ -13,6 +13,7 @@ import ProfileScreen from './ProfileScreen';
 import AddressesScreen from './AddressesScreen';
 import MessagesScreen from './MessagesScreen';
 import AdminUserScreen from './AdminUserScreen';
+import ReviewsScreen from './ReviewsScreen';
 import NotificationsScreen from './NotificationsScreen';
 import InventoryScreen from './InventoryScreen';
 import SellerServicesScreen from './SellerServicesScreen';
@@ -88,17 +89,9 @@ export default function MoreScreen({
     showToast,
   } = useStore();
 
-<<<<<<< HEAD
-  const [mostrarPerfil, setMostrarPerfil] = useState(initialShowAuth);
-  const [mostrarDirecciones, setMostrarDirecciones] = useState(false);
-  const [mostrarMensajes, setMostrarMensajes] = useState(false);
-  const [mostrarNotificaciones, setMostrarNotificaciones] = useState(false);
-  const [mostrarAdminUsuarios, setMostrarAdminUsuarios] = useState(false);
-=======
   const abrirSub = (sub) => {
     onOpenSub?.(sub);
   };
->>>>>>> 9f3a5138a11f84e7f0a7ebc11937ff982599e7ba
 
   if (activeSub === 'perfil') {
     return (
@@ -148,19 +141,19 @@ export default function MoreScreen({
     );
   }
 
-  if (mostrarAdminUsuarios && user) {
-    return (
-      <AdminUserScreen
-        onBack={() => setMostrarAdminUsuarios(false)}
-      />
-    );
-  }
-
   const tipoUsuario = String(user?.tipousuario ?? user?.role ?? '')
     .trim()
     .toLowerCase();
   const esVendedor = ['vendedor', 'ambos'].includes(tipoUsuario);
   const esAdmin = ['admin', 'administrador'].includes(tipoUsuario);
+
+  if (activeSub === 'admin-users' && esAdmin && typeof AdminUserScreen === 'function') {
+    return <AdminUserScreen onBack={onBack} />;
+  }
+
+  if (activeSub === 'resenas' && esVendedor) {
+    return <ReviewsScreen onBack={onBack} onSearchCatalog={onOpenCatalog} />;
+  }
 
   if (activeSub === 'inventario' && user && esVendedor) {
     return <InventoryScreen onBack={onBack} />;
@@ -265,6 +258,7 @@ export default function MoreScreen({
         },
         { key: 'cotizaciones-v', label: 'Cotizaciones recibidas', icon: 'receipt-outline', onPress: () => abrirFuncion('Cotizaciones recibidas') },
         { key: 'despachos', label: 'Costos de envío', icon: 'car-outline', onPress: () => abrirFuncion('Costos de envío') },
+        { key: 'resenas-v', label: 'Reseñas recibidas', icon: 'star-half-outline', onPress: () => abrirSub('resenas') },
         { key: 'reportes', label: 'Reportes de ventas', icon: 'bar-chart-outline', onPress: () => abrirFuncion('Reportes de ventas') },
       ]
     : [];
@@ -272,7 +266,7 @@ export default function MoreScreen({
   const adminItems = esAdmin
     ? [
         { key: 'admin', label: 'Panel de administración', icon: 'shield-checkmark-outline', onPress: () => abrirFuncion('Panel de administración') },
-        { key: 'admin-users', label: 'Gestión de usuarios', icon: 'people-outline', onPress: () => setMostrarAdminUsuarios(true) },
+        { key: 'admin-users', label: 'Gestión de usuarios', icon: 'people-outline', onPress: () => typeof AdminUserScreen === 'function' ? abrirSub('admin-users') : abrirFuncion('Gestión de usuarios') },
         { key: 'admin-cats', label: 'Categorías', icon: 'pricetags-outline', onPress: () => abrirFuncion('Categorías') },
         { key: 'admin-mod', label: 'Moderación de mensajes', icon: 'flag-outline', onPress: () => abrirFuncion('Moderación de mensajes') },
       ]

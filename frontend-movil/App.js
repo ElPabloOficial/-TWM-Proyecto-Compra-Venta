@@ -42,20 +42,9 @@ function mismaRuta(a, b) {
 }
 
 function MainApp() {
-<<<<<<< HEAD
-  const [activeTab, setActiveTab] = useState('inicio');
-  const [openAuthOnMas, setOpenAuthOnMas] = useState(false);
-  const [catalogFilters, setCatalogFilters] = useState(null);
-  const [selectedItem, setSelectedItem] = useState(null);
-  const [quoteInitialItem, setQuoteInitialItem] = useState(undefined); // undefined = cerrado | objeto/null = abierto
-  const [selectedWishlistId, setSelectedWishlistId] = useState(null);
-  const { cartCount, toast, hideToast } = useStore();
-  const [showAdminUsers, setShowAdminUsers] = useState(false);
-=======
   // Pila de navegación real: cada navegación nueva guarda la pantalla anterior para que "volver" regrese exactamente ahí.
   const [nav, setNav] = useState({ route: INITIAL_ROUTE, history: [] });
   const { user, cartCount, toast, hideToast, showToast, setOpenNotificationsHandler } = useStore();
->>>>>>> 9f3a5138a11f84e7f0a7ebc11937ff982599e7ba
 
   const route = nav.route;
   const activeTab = route.tab || 'inicio';
