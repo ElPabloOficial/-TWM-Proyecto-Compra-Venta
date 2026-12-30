@@ -12,6 +12,7 @@ import { useStore } from '../context/StoreContext';
 import ProfileScreen from './ProfileScreen';
 import AddressesScreen from './AddressesScreen';
 import MessagesScreen from './MessagesScreen';
+import AdminUserScreen from './AdminUserScreen';
 import NotificationsScreen from './NotificationsScreen';
 import { COLORS } from '../theme/colors';
 
@@ -87,6 +88,7 @@ export default function MoreScreen({
   const [mostrarDirecciones, setMostrarDirecciones] = useState(false);
   const [mostrarMensajes, setMostrarMensajes] = useState(false);
   const [mostrarNotificaciones, setMostrarNotificaciones] = useState(false);
+  const [mostrarAdminUsuarios, setMostrarAdminUsuarios] = useState(false);
 
   useEffect(() => {
     if (initialShowAuth) {
@@ -156,6 +158,14 @@ export default function MoreScreen({
           setMostrarNotificaciones(false);
           setMostrarMensajes(true);
         }}
+      />
+    );
+  }
+
+  if (mostrarAdminUsuarios && user) {
+    return (
+      <AdminUserScreen
+        onBack={() => setMostrarAdminUsuarios(false)}
       />
     );
   }
@@ -250,7 +260,7 @@ export default function MoreScreen({
   const adminItems = esAdmin
     ? [
         { key: 'admin', label: 'Panel de administración', icon: 'shield-checkmark-outline', onPress: () => abrirFuncion('Panel de administración') },
-        { key: 'admin-users', label: 'Gestión de usuarios', icon: 'people-outline', onPress: () => abrirFuncion('Gestión de usuarios') },
+        { key: 'admin-users', label: 'Gestión de usuarios', icon: 'people-outline', onPress: () => setMostrarAdminUsuarios(true) },
         { key: 'admin-cats', label: 'Categorías', icon: 'pricetags-outline', onPress: () => abrirFuncion('Categorías') },
         { key: 'admin-mod', label: 'Moderación de mensajes', icon: 'flag-outline', onPress: () => abrirFuncion('Moderación de mensajes') },
       ]

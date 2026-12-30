@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StoreProvider, useStore } from './src/context/StoreContext';
+
 import HomeScreen from './src/screens/HomeScreen';
 import CategoriesScreen from './src/screens/CategoriesScreen';
 import CatalogScreen from './src/screens/CatalogScreen';
@@ -13,6 +14,7 @@ import MoreScreen from './src/screens/MoreScreen';
 import WishlistListsScreen from './src/screens/WishlistListsScreen';
 import WishlistScreen from './src/screens/WishlistScreen';
 import CartScreen from './src/screens/CartScreen';
+
 import BottomTabBar from './src/components/BottomTabBar';
 import ToastBanner from './src/components/ToastBanner';
 import { COLORS } from './src/theme/colors';
@@ -25,6 +27,7 @@ function MainApp() {
   const [quoteInitialItem, setQuoteInitialItem] = useState(undefined); // undefined = cerrado | objeto/null = abierto
   const [selectedWishlistId, setSelectedWishlistId] = useState(null);
   const { cartCount, toast, hideToast } = useStore();
+  const [showAdminUsers, setShowAdminUsers] = useState(false);
 
   const handleNavigateTab = useCallback((tab, options) => {
     setSelectedItem(null);
