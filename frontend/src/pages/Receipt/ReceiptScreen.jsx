@@ -107,7 +107,7 @@ export default function ReceiptScreen() {
 
               <div className="card-section">
                 <DetailListSection
-                  title="Datos del Vendedor"
+                  title="Datos del vendedor"
                   items={[
                     { label: "Nombre:", value: boleta.vendedor.nombre || "-" },
                     { label: "RUT:", value: boleta.vendedor.rut || "-" },
@@ -118,8 +118,8 @@ export default function ReceiptScreen() {
 
             <div className="card-section">
               <FinancialTableSection
-                title="Detalle del Comprobante"
-                headers={["Producto / Servicio", "Precio Unitario", "Cantidad", "Subtotal"]}
+                title="Detalle del comprobante"
+                headers={["Producto / servicio", "Precio unitario", "Cantidad", "Subtotal"]}
                 rows={boleta.items.map((i) => [
                   i.tipo === "servicio" ? `${i.nombre} (servicio)` : i.nombre,
                   pesos(i.precioUnitario),

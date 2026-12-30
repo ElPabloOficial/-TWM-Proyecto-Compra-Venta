@@ -263,13 +263,13 @@ const CategoryManagementScreen = () => {
                 <section className="category-page-header">
                     <div className="category-page-heading">
                         <p className="category-eyebrow">
-                            ADMINISTRACIÓN
+                            Administración
                         </p>
 
-                        <h1>Gestión Jerárquica de Categorías</h1>
+                        <h1>Gestión jerárquica de categorías</h1>
 
                         <p className="category-page-subtitle">
-                            Crea y modifica subcategorías para Productos y Servicios.                        </p>
+                            Crea y modifica subcategorías para productos y servicios.                        </p>
                     </div>
 
                 </section>
@@ -308,15 +308,15 @@ const CategoryManagementScreen = () => {
                                         </th>
 
                                         <th scope="col">
-                                            Productos / Servicios
+                                            Productos / servicios
                                         </th>
 
                                         <th scope="col">
-                                            Nivel Jerárquico
+                                            Nivel jerárquico
                                         </th>
 
                                         <th scope="col">
-                                            Acciones Permitidas
+                                            Acciones permitidas
                                         </th>
                                     </tr>
                                 </thead>

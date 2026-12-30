@@ -53,7 +53,7 @@ export default function AdminSidebar({ onSelect }) {
       <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', mb: 4 }}>
         <img src={logoImage} alt="Logo" style={{ width: 60 }} />
         <Typography sx={{ fontSize: '0.8rem', fontWeight: 600, mt: 1 }}>
-          Menu Administrador
+          Menú administrador
         </Typography>
       </Box>
 

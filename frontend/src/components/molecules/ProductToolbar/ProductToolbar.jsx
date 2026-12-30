@@ -8,7 +8,7 @@ const ProductToolbar = ({ total, orden, onOrden, filtro, onFiltro, onVerTodos })
 
       <div className="inv-toolbar-actions">
         <button type="button" className="inv-link-red" onClick={onVerTodos}>
-          Ver Todos
+          Ver todos
         </button>
 
         <select

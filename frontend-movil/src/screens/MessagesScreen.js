@@ -573,7 +573,7 @@ export default function MessagesScreen({
           </TouchableOpacity>
 
           <View style={styles.titleCol}>
-            <Text style={styles.pageTitle}>Mis Mensajes</Text>
+            <Text style={styles.pageTitle}>Mis mensajes</Text>
             <Text style={styles.pageSubtitle}>
               {rol === 'vendedor'
                 ? 'Conversaciones y preguntas de tus ventas'
@@ -653,7 +653,7 @@ export default function MessagesScreen({
                 <View style={styles.sectionHeader}>
                   <Text style={styles.sectionTitle}>Recientes</Text>
                   <Text style={styles.sectionMeta}>
-                    {totalSinLeer} Sin Leer
+                    {totalSinLeer} sin leer
                   </Text>
                 </View>
                 <View style={styles.listGap}>

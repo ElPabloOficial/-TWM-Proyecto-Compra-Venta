@@ -403,7 +403,7 @@ function ProductFormModal({
             onPress={onClose}
             disabled={guardando}
             accessibilityRole="button"
-            accessibilityLabel="Volver a Inventario"
+            accessibilityLabel="Volver a inventario"
           >
             <Ionicons name="arrow-back" size={16} color={COLORS.primaryDark} />
             <Text style={styles.formBackText}>Inventario</Text>
@@ -429,7 +429,7 @@ function ProductFormModal({
               maxLength={100}
             />
 
-            <Text style={styles.fieldLabel}>SKU / Código</Text>
+            <Text style={styles.fieldLabel}>SKU / código</Text>
             <TextInput
               style={styles.input}
               value={form.sku}
@@ -875,7 +875,7 @@ export default function InventoryScreen({ onBack }) {
     try {
       await eliminarProducto(productoEliminar.id);
       setProductoEliminar(null);
-      showToast('Producto eliminado correctamente', 'success');
+      showToast('Producto eliminado correctamente', 'delete');
       await cargarDatos(true);
     } catch (e) {
       showToast(e?.message || 'No se pudo eliminar el producto', 'error');

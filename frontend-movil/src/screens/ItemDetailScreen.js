@@ -475,6 +475,7 @@ export default function ItemDetailScreen({
       await crearPregunta(tipo, Number(id), questionText.trim());
       setQuestionText('');
       setQuestionSuccess('Tu pregunta fue enviada correctamente.');
+      showToast('Tu pregunta fue enviada correctamente.', 'success');
       await recargarPreguntas();
     } catch (e) {
       setQuestionError(e?.message || 'No se pudo enviar la pregunta.');
@@ -959,7 +960,7 @@ export default function ItemDetailScreen({
                 onPress={handleSolicitarCotizacion}
                 accessibilityRole="button"
               >
-                <Text style={styles.quoteButtonText}>Solicitar Cotización</Text>
+                <Text style={styles.quoteButtonText}>Solicitar cotización</Text>
               </TouchableOpacity>
             </View>
 
@@ -967,8 +968,8 @@ export default function ItemDetailScreen({
             <View style={styles.card}>
               <Text style={styles.cardTitle}>
                 {isService
-                  ? 'Descripción del Servicio'
-                  : 'Descripción del Producto'}
+                  ? 'Descripción del servicio'
+                  : 'Descripción del producto'}
               </Text>
 
               {item.descripcion ? (
@@ -1008,8 +1009,8 @@ export default function ItemDetailScreen({
               <View style={styles.sectionHeaderRow}>
                 <Text style={styles.cardTitleNoMargin}>
                   {isService
-                    ? 'Opiniones de Clientes'
-                    : 'Opiniones de Compradores'}
+                    ? 'Opiniones de clientes'
+                    : 'Opiniones de compradores'}
                 </Text>
                 <TouchableOpacity
                   onPress={() => setMostrarResenas((v) => !v)}
@@ -1082,7 +1083,7 @@ export default function ItemDetailScreen({
             <View style={styles.card}>
               <View style={styles.sectionHeaderRow}>
                 <Text style={styles.cardTitleNoMargin}>
-                  Preguntas y Respuestas
+                  Preguntas y respuestas
                 </Text>
                 <TouchableOpacity
                   onPress={() => setMostrarPreguntas((v) => !v)}
@@ -1124,7 +1125,7 @@ export default function ItemDetailScreen({
                       <ActivityIndicator color={COLORS.white} />
                     ) : (
                       <Text style={styles.sendQuestionText}>
-                        Enviar Pregunta
+                        Enviar pregunta
                       </Text>
                     )}
                   </TouchableOpacity>

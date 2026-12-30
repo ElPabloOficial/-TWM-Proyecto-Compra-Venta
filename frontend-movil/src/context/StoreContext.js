@@ -231,13 +231,13 @@ export function StoreProvider({ children }) {
         if (yaEsFav) {
           await eliminarDeWishlist(item.tipo, item.id);
           setFavoriteKeys((prev) => prev.filter((k) => k !== item.clave));
-          showToast(`${item.nombre} se quitó de favoritos`, 'info');
+          showToast(`${item.nombre} se quitó de favoritos`, 'delete');
         } else {
           await agregarAWishlist(item.tipo, item.id);
           setFavoriteKeys((prev) =>
             prev.includes(item.clave) ? prev : [...prev, item.clave]
           );
-          showToast(`${item.nombre} se guardó en favoritos`);
+          showToast(`${item.nombre} se guardó en favoritos`, 'success');
         }
         return { ok: true };
       } catch (e) {

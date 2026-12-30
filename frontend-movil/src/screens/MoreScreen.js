@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -15,6 +15,7 @@ import MessagesScreen from './MessagesScreen';
 import NotificationsScreen from './NotificationsScreen';
 import InventoryScreen from './InventoryScreen';
 import SellerServicesScreen from './SellerServicesScreen';
+import PurchaseHistoryScreen from './PurchaseHistoryScreen';
 import { COLORS } from '../theme/colors';
 
 function MenuRow({ icon, label, badge, onPress, isLast }) {
@@ -69,13 +70,12 @@ function MenuSection({ title, items }) {
 }
 
 export default function MoreScreen({
+  activeSub = null,
+  onOpenSub,
+  onBack,
   onNavigateTab,
   onOpenCatalog,
   onOpenItem,
-  initialShowAuth = false,
-  onClearInitialAuth,
-  initialShowMessages = false,
-  onClearInitialMessages,
 }) {
   const insets = useSafeAreaInsets();
   const {
@@ -87,99 +87,54 @@ export default function MoreScreen({
     showToast,
   } = useStore();
 
-  const [mostrarPerfil, setMostrarPerfil] = useState(initialShowAuth);
-  const [mostrarDirecciones, setMostrarDirecciones] = useState(false);
-  const [mostrarMensajes, setMostrarMensajes] = useState(initialShowMessages);
-  const [mostrarNotificaciones, setMostrarNotificaciones] = useState(false);
-  const [mostrarInventario, setMostrarInventario] = useState(false);
-  const [mostrarServicios, setMostrarServicios] = useState(false);
+  const abrirSub = (sub) => {
+    onOpenSub?.(sub);
+  };
 
-  useEffect(() => {
-    if (initialShowAuth) {
-      setMostrarDirecciones(false);
-      setMostrarMensajes(false);
-      setMostrarNotificaciones(false);
-      setMostrarInventario(false);
-      setMostrarServicios(false);
-      setMostrarPerfil(true);
-      onClearInitialAuth?.();
-    }
-  }, [initialShowAuth, onClearInitialAuth]);
-
-  useEffect(() => {
-    if (initialShowMessages) {
-      setMostrarDirecciones(false);
-      setMostrarNotificaciones(false);
-      setMostrarInventario(false);
-      setMostrarServicios(false);
-      setMostrarPerfil(false);
-      setMostrarMensajes(true);
-      onClearInitialMessages?.();
-    }
-  }, [initialShowMessages, onClearInitialMessages]);
-
-  // Al volver de direcciones o notificaciones, recargar el perfil de origen.
-  if (mostrarPerfil && (!user || !(mostrarDirecciones || mostrarNotificaciones || mostrarMensajes))) {
+  if (activeSub === 'perfil') {
     return (
       <ProfileScreen
-        onAddresses={() => setMostrarDirecciones(true)}
-        onNotifications={() => setMostrarNotificaciones(true)}
+        onAddresses={() => abrirSub('direcciones')}
+        onNotifications={() => abrirSub('notificaciones')}
         onSearchCatalog={onOpenCatalog}
-        onBack={() => setMostrarPerfil(false)}
-        onGoHome={() => {
-          setMostrarPerfil(false);
-          onNavigateTab?.('inicio');
-        }}
+        onBack={onBack}
+        onGoHome={() => onNavigateTab?.('inicio')}
       />
     );
   }
 
-  if (mostrarDirecciones && user) {
+  if (activeSub === 'direcciones' && user) {
     return (
       <AddressesScreen
-        onBack={() => setMostrarDirecciones(false)}
-        onSearchCatalog={(filters) => {
-          setMostrarDirecciones(false);
-          onOpenCatalog?.(filters);
-        }}
+        onBack={onBack}
+        onSearchCatalog={onOpenCatalog}
         onNavigateTab={onNavigateTab}
       />
     );
   }
 
-  if (mostrarMensajes && user) {
+  if (activeSub === 'mensajes' && user) {
     return (
       <MessagesScreen
-        onBack={() => setMostrarMensajes(false)}
-        onSearchCatalog={(filters) => {
-          setMostrarMensajes(false);
-          onOpenCatalog?.(filters);
-        }}
+        onBack={onBack}
+        onSearchCatalog={onOpenCatalog}
         onNavigateTab={onNavigateTab}
-        onOpenItem={(item) => {
-          setMostrarMensajes(false);
-          onOpenItem?.(item);
-        }}
+        onOpenItem={onOpenItem}
       />
     );
   }
 
-  if (mostrarNotificaciones && user) {
+  if (activeSub === 'historial' && user) {
+    return <PurchaseHistoryScreen onBack={onBack} />;
+  }
+
+  if (activeSub === 'notificaciones' && user) {
     return (
       <NotificationsScreen
-        onBack={() => setMostrarNotificaciones(false)}
-        onSearchCatalog={(filters) => {
-          setMostrarNotificaciones(false);
-          onOpenCatalog?.(filters);
-        }}
-        onOpenItem={(item) => {
-          setMostrarNotificaciones(false);
-          onOpenItem?.(item);
-        }}
-        onOpenMessages={() => {
-          setMostrarNotificaciones(false);
-          setMostrarMensajes(true);
-        }}
+        onBack={onBack}
+        onSearchCatalog={onOpenCatalog}
+        onOpenItem={onOpenItem}
+        onOpenMessages={() => abrirSub('mensajes')}
       />
     );
   }
@@ -190,18 +145,27 @@ export default function MoreScreen({
   const esVendedor = ['vendedor', 'ambos'].includes(tipoUsuario);
   const esAdmin = ['admin', 'administrador'].includes(tipoUsuario);
 
-  if (mostrarInventario && user && esVendedor) {
-    return <InventoryScreen onBack={() => setMostrarInventario(false)} />;
+  if (activeSub === 'inventario' && user && esVendedor) {
+    return <InventoryScreen onBack={onBack} />;
   }
 
-  if (mostrarServicios && user && esVendedor) {
-    return <SellerServicesScreen onBack={() => setMostrarServicios(false)} />;
+  if (activeSub === 'servicios' && user && esVendedor) {
+    return <SellerServicesScreen onBack={onBack} />;
   }
+
+  const abrirHistorial = () => {
+    if (!user) {
+      showToast('Inicia sesión para ver tus pedidos', 'info');
+      abrirSub('perfil');
+      return;
+    }
+    abrirSub('historial');
+  };
 
   const abrirFuncion = (nombre, requiereSesion = true) => {
     if (requiereSesion && !user) {
       showToast(`Inicia sesión para ver ${nombre.toLowerCase()}`, 'info');
-      setMostrarPerfil(true);
+      abrirSub('perfil');
       return;
     }
     showToast(`${nombre}: pantalla pendiente`, 'info');
@@ -225,13 +189,13 @@ export default function MoreScreen({
       onPress: () => {
         if (!user) {
           showToast('Inicia sesión para ver tus notificaciones', 'info');
-          setMostrarPerfil(true);
+          abrirSub('perfil');
           return;
         }
-        setMostrarNotificaciones(true);
+        abrirSub('notificaciones');
       },
     },
-    { key: 'pedidos', label: 'Mis pedidos', icon: 'bag-check-outline', onPress: () => abrirFuncion('Mis pedidos') },
+    { key: 'pedidos', label: 'Mis pedidos', icon: 'bag-check-outline', onPress: abrirHistorial },
     { key: 'envios', label: 'Seguimiento de envíos', icon: 'cube-outline', onPress: () => abrirFuncion('Seguimiento de envíos') },
     { key: 'cotizaciones', label: 'Mis cotizaciones', icon: 'document-text-outline', onPress: () => abrirFuncion('Mis cotizaciones') },
     {
@@ -241,10 +205,10 @@ export default function MoreScreen({
       onPress: () => {
         if (!user) {
           showToast('Inicia sesión para ver tus mensajes', 'info');
-          setMostrarPerfil(true);
+          abrirSub('perfil');
           return;
         }
-        setMostrarMensajes(true);
+        abrirSub('mensajes');
       },
     },
     { key: 'resenas', label: 'Mis reseñas', icon: 'star-outline', onPress: () => abrirFuncion('Mis reseñas') },
@@ -252,7 +216,7 @@ export default function MoreScreen({
   ];
 
   const cuentaItems = [
-    { key: 'perfil', label: 'Mi perfil', icon: 'person-outline', onPress: () => setMostrarPerfil(true) },
+    { key: 'perfil', label: 'Mi perfil', icon: 'person-outline', onPress: () => abrirSub('perfil') },
     {
       key: 'direcciones',
       label: 'Mis direcciones',
@@ -260,13 +224,13 @@ export default function MoreScreen({
       onPress: () => {
         if (!user) {
           showToast('Inicia sesión para ver tus direcciones', 'info');
-          setMostrarPerfil(true);
+          abrirSub('perfil');
           return;
         }
-        setMostrarDirecciones(true);
+        abrirSub('direcciones');
       },
     },
-    { key: 'historial', label: 'Historial de compras', icon: 'time-outline', onPress: () => abrirFuncion('Historial') },
+    { key: 'historial', label: 'Historial de compras', icon: 'time-outline', onPress: abrirHistorial },
   ];
 
   const vendedorItems = esVendedor
@@ -275,13 +239,13 @@ export default function MoreScreen({
           key: 'inventario',
           label: 'Inventario',
           icon: 'layers-outline',
-          onPress: () => setMostrarInventario(true),
+          onPress: () => abrirSub('inventario'),
         },
         {
           key: 'servicios',
           label: 'Mis servicios',
           icon: 'construct-outline',
-          onPress: () => setMostrarServicios(true),
+          onPress: () => abrirSub('servicios'),
         },
         { key: 'cotizaciones-v', label: 'Cotizaciones recibidas', icon: 'receipt-outline', onPress: () => abrirFuncion('Cotizaciones recibidas') },
         { key: 'despachos', label: 'Costos de envío', icon: 'car-outline', onPress: () => abrirFuncion('Costos de envío') },
@@ -314,7 +278,7 @@ export default function MoreScreen({
           <TouchableOpacity
             activeOpacity={0.75}
             style={styles.accountBanner}
-            onPress={() => setMostrarPerfil(true)}
+            onPress={() => abrirSub('perfil')}
           >
             <View style={styles.avatar}>
               <Text style={styles.avatarInitial}>{inicial}</Text>
@@ -345,7 +309,7 @@ export default function MoreScreen({
             <TouchableOpacity
               activeOpacity={0.85}
               style={styles.loginButton}
-              onPress={() => setMostrarPerfil(true)}
+              onPress={() => abrirSub('perfil')}
             >
               <Text style={styles.loginButtonText}>Ingresar</Text>
             </TouchableOpacity>

@@ -274,7 +274,7 @@ const OrdersScreen = () => {
     <SellerTemplate>
       <div className="inv-head">
         <div>
-          <h1 className="inv-title">Gestión de Pedidos</h1>
+          <h1 className="inv-title">Gestión de pedidos</h1>
           <div className="inv-subtitle">
             Revisa las compras de tus clientes y actualiza el estado de cada envío.
           </div>
@@ -288,7 +288,7 @@ const OrdersScreen = () => {
       ) : !sinDatosPorError && (
         <>
       <div className="inv-stats">
-        <StatCard titulo="Total de Pedidos" valor={pedidos.length} />
+        <StatCard titulo="Total de pedidos" valor={pedidos.length} />
         <StatCard titulo="Por despachar" valor={pendientes} />
         <StatCard titulo="En camino" valor={enCamino} />
         <StatCard titulo="Ventas totales" valor={`$ ${ventasTotales.toLocaleString("es-CL")}`} />
@@ -303,7 +303,7 @@ const OrdersScreen = () => {
 
           <div className="inv-toolbar-actions">
             <button type="button" className="inv-link-red" onClick={verTodos}>
-              Ver Todos
+              Ver todos
             </button>
 
             <select
@@ -338,7 +338,7 @@ const OrdersScreen = () => {
           <table className="inv-table">
             <thead>
               <tr>
-                <th>N° Pedido</th>
+                <th>N° pedido</th>
                 <th>Cliente</th>
                 <th>Fecha</th>
                 <th>Productos</th>

@@ -18,7 +18,7 @@ export default function OfferBanner({ oferta, onPressOffer, onPressSeeOffers }) 
           accessibilityRole="button"
         >
           <Text style={styles.badge}>
-            {oferta ? 'OFERTA DEL DÍA' : 'CATÁLOGO'}
+            {oferta ? 'Oferta del día' : 'Catálogo'}
           </Text>
 
           {oferta ? (

@@ -128,7 +128,7 @@ const ReviewsScreen = () => {
     <SellerTemplate activo="resenas">
       <div className="inv-head">
         <div>
-          <h1 className="inv-title">Gestión de Reseñas</h1>
+          <h1 className="inv-title">Gestión de reseñas</h1>
           <div className="inv-subtitle">
             Revisa lo que opinan tus clientes sobre tus productos y servicios.
           </div>
@@ -146,8 +146,8 @@ const ReviewsScreen = () => {
       ) : (
         <>
           <div className="inv-stats">
-            <StatCard titulo="Total de Reseñas" valor={total} />
-            <StatCard titulo="Calificación Promedio" valor={promedio} />
+            <StatCard titulo="Total de reseñas" valor={total} />
+            <StatCard titulo="Calificación promedio" valor={promedio} />
           </div>
 
           <div className="inv-panel">
@@ -159,7 +159,7 @@ const ReviewsScreen = () => {
 
               <div className="inv-toolbar-actions">
                 <button type="button" className="inv-link-red" onClick={verTodas}>
-                  Ver Todas
+                  Ver todas
                 </button>
 
                 <select

@@ -106,7 +106,7 @@ const InventoryScreen = () => {
     <SellerTemplate>
       <div className="inv-head">
         <div>
-          <h1 className="inv-title">Gestión de Inventario</h1>
+          <h1 className="inv-title">Gestión de inventario</h1>
           <div className="inv-subtitle">
             Monitorea existencias, alertas de stock y pedidos en tiempo real.
           </div>
@@ -117,7 +117,7 @@ const InventoryScreen = () => {
           onClick={() => navigate("/inventario/nuevo")}
           sx={{ border: "2px solid #EC3333" }}
         >
-          + Nuevo Producto
+          + Nuevo producto
         </CustomButton>
       </div>
 
@@ -128,10 +128,10 @@ const InventoryScreen = () => {
       ) : !sinDatosPorError && (
         <>
       <div className="inv-stats">
-        <StatCard titulo="Total de Productos" valor={productos.length} />
-        <StatCard titulo="Stock Total" valor={stockTotal} />
+        <StatCard titulo="Total de productos" valor={productos.length} />
+        <StatCard titulo="Stock total" valor={stockTotal} />
         <StatCard
-          titulo="Valor Total del Inventario"
+          titulo="Valor total del inventario"
           valor={`$ ${valorTotal.toLocaleString("es-CL")}`}
         />
         <StatCard titulo="Productos en oferta" valor={enOferta} />

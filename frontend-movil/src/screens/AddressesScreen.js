@@ -175,10 +175,10 @@ export default function AddressesScreen({ onBack, onSearchCatalog, onNavigateTab
     try {
       if (editando) {
         await actualizarDireccion(editandoId, form);
-        showToast('Dirección actualizada.');
+        showToast('Dirección actualizada correctamente', 'success');
       } else {
         await crearDireccion(form);
-        showToast('Dirección guardada.');
+        showToast('Dirección guardada correctamente', 'success');
       }
       setMostrarForm(false);
       setEditandoId(null);
@@ -205,7 +205,7 @@ export default function AddressesScreen({ onBack, onSearchCatalog, onNavigateTab
         setEditandoId(null);
         setForm(FORM_VACIO);
       }
-      showToast('Dirección eliminada.', 'info');
+      showToast('Dirección eliminada correctamente', 'delete');
       await cargar(false);
     } catch (e) {
       showToast(e?.message || 'No se pudo eliminar la dirección.', 'error');
@@ -448,7 +448,7 @@ export default function AddressesScreen({ onBack, onSearchCatalog, onNavigateTab
 
               <View style={[styles.row2, styles.rowSpacing]}>
                 <View style={styles.flex}>
-                  <Text style={styles.label}>Pasaje / Depto</Text>
+                  <Text style={styles.label}>Pasaje / depto</Text>
                   <TextInput
                     style={styles.input}
                     value={form.pasaje}
@@ -460,7 +460,7 @@ export default function AddressesScreen({ onBack, onSearchCatalog, onNavigateTab
                 </View>
 
                 <View style={styles.flex}>
-                  <Text style={styles.label}>Sector / Villa</Text>
+                  <Text style={styles.label}>Sector / villa</Text>
                   <TextInput
                     style={styles.input}
                     value={form.sector}

@@ -86,7 +86,7 @@ export default function CreateQuoteScreen() {
       <Box sx={{ maxWidth: 1000, margin: '0 auto', padding: 4 }}>
         {/* Breadcrumb */}
         <Typography sx={{ fontSize: '0.8rem', color: '#555', mb: 1 }}>
-          <span style={{ cursor: 'pointer' }} onClick={() => navigate('/mis-cotizaciones')}>Mis Cotizaciones</span> <span style={{ margin: '0 8px' }}>›</span>
+          <span style={{ cursor: 'pointer' }} onClick={() => navigate('/mis-cotizaciones')}>Mis cotizaciones</span> <span style={{ margin: '0 8px' }}>›</span>
           <strong style={{ color: '#000' }}>Nueva cotización</strong>
         </Typography>
 

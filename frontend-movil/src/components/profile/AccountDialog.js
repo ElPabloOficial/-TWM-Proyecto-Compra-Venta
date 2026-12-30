@@ -82,7 +82,7 @@ export default function AccountDialog({ mode, empresa, onClose, onDone }) {
         await cambiarClave(form.actual, form.nueva);
         await onDone('Contraseña actualizada');
       } else if (mode === 'quitar') {
-        await onDone('Empresa desvinculada', await quitarEmpresa(empresa.rut));
+        await onDone('Empresa desvinculada', await quitarEmpresa(empresa.rut), undefined, 'delete');
       } else {
         const body = conEmpresa ? prepararEmpresa(form, mode === 'editar') : {};
         if (mode === 'vendedor') {

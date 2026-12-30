@@ -25,6 +25,7 @@ import { obtenerUsuarioDetalle } from "../../../services/adminService";
 import {
   soloLetras,
   soloDigitos,
+  soloCorreo,
   esNombreValido,
   esCorreoValido,
   esTelefonoValido,
@@ -299,6 +300,10 @@ const UserFormDialog = ({ open, usuario = null, ruts = [], onClose, onGuardar })
       fallarEnTab(0, "La contraseña debe tener entre 8 y 72 caracteres.");
       return;
     }
+    if ((!editando || form.clave) && /\s/.test(form.clave)) {
+      fallarEnTab(0, "La contraseña no puede contener espacios.");
+      return;
+    }
     const fechaISO = fechaAISO(form.fechaNacimiento);
     if (!fechaISO) {
       fallarEnTab(0, "La fecha de nacimiento debe ser real, desde 1940, y tener el formato dd/mm/aaaa.");
@@ -451,7 +456,7 @@ const UserFormDialog = ({ open, usuario = null, ruts = [], onClose, onGuardar })
             {(!editando || tabActiva === 0) && (
               <>
                 <TextField
-                  label="Rut"
+                  label="RUT"
                   placeholder="12.345.678-5"
                   size="small"
                   disabled={editando}
@@ -471,7 +476,7 @@ const UserFormDialog = ({ open, usuario = null, ruts = [], onClose, onGuardar })
                   type="email"
                   size="small"
                   value={form.correo}
-                  onChange={handleChange("correo")}
+                  onChange={(e) => setForm({ ...form, correo: soloCorreo(e.target.value) })}
                   slotProps={{ htmlInput: { maxLength: 100 } }}
                 />
                 <TextField

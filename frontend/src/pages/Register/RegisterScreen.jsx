@@ -25,6 +25,7 @@ import formatRut, { isValidRut } from '../../services/format';
 import {
   soloLetras,
   soloDigitos,
+  soloCorreo,
   telefonoADigitos,
   esNombreValido,
   esCorreoValido as isValidEmail,
@@ -532,6 +533,7 @@ export default function RegisterScreen() {
               type: 'email',
               autoComplete: 'email',
               className: 'register-full-width',
+              onChange: (event) => update(event.target.name, soloCorreo(event.target.value)),
               inputProps: { maxLength: 100 },
             })}
           </div>
@@ -551,17 +553,16 @@ export default function RegisterScreen() {
                     fontWeight: 700,
                     fontSize: '0.85rem',
                     letterSpacing: '0.5px',
-                    textTransform: 'uppercase',
                   }}
                 >
                   {formData.conEmpresa
-                    ? 'Datos de Empresa'
+                    ? 'Datos de empresa'
                     : '¿Tienes empresa?'}
                 </Typography>
               </Box>
               {formData.conEmpresa && (
                 <div className="register-fields">
-                  {field('rutEmpresa', 'RUT de Empresa', {
+                  {field('rutEmpresa', 'RUT de empresa', {
                     required: true,
                     placeholder: '76.123.456-7',
                     onChange: handleRutChange,
@@ -573,17 +574,17 @@ export default function RegisterScreen() {
                     autoComplete: 'organization',
                     inputProps: { maxLength: 100 },
                   })}
-                  {field('giro', 'Giro Comercial (opcional)', {
+                  {field('giro', 'Giro comercial (opcional)', {
                     placeholder: 'Ej: Venta al por menor de alimentos',
                     inputProps: { maxLength: 100 },
                   })}
-                  {field('paginaWeb', 'Página Web (opcional)', {
+                  {field('paginaWeb', 'Página web (opcional)', {
                     type: 'url',
                     placeholder: 'https://mitienda.cl',
                     autoComplete: 'url',
                     inputProps: { maxLength: 100 },
                   })}
-                  {field('telefonoEmpresa', 'Teléfono de Empresa (opcional)', {
+                  {field('telefonoEmpresa', 'Teléfono de empresa (opcional)', {
                     type: 'tel',
                     placeholder: '9 1234 5678',
                     onChange: (event) => update(event.target.name, telefonoADigitos(event.target.value)),

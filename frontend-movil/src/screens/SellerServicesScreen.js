@@ -341,7 +341,7 @@ function ServiceFormModal({
             onPress={onClose}
             disabled={guardando}
             accessibilityRole="button"
-            accessibilityLabel="Volver a Servicios"
+            accessibilityLabel="Volver a servicios"
           >
             <Ionicons name="arrow-back" size={16} color={COLORS.primaryDark} />
             <Text style={styles.formBackText}>Servicios</Text>
@@ -710,7 +710,7 @@ export default function SellerServicesScreen({ onBack }) {
     try {
       await eliminarServicio(servicioEliminar.id);
       setServicioEliminar(null);
-      showToast('Servicio eliminado correctamente', 'success');
+      showToast('Servicio eliminado correctamente', 'delete');
       await cargarDatos(true);
     } catch (e) {
       showToast(e?.message || 'No se pudo eliminar el servicio', 'error');

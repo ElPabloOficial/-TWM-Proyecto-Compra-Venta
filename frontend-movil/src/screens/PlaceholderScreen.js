@@ -56,7 +56,7 @@ export default function PlaceholderScreen({ tabKey, onGoHome }) {
           style={styles.button}
           onPress={onGoHome}
         >
-          <Text style={styles.buttonText}>Volver a Inicio</Text>
+          <Text style={styles.buttonText}>Volver a inicio</Text>
         </TouchableOpacity>
       </View>
     </View>

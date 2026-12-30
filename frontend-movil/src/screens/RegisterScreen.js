@@ -32,6 +32,7 @@ import {
   esUrlValida,
   formatearFechaInput,
   hoyISO,
+  soloCorreo,
   soloDigitos,
   soloLetras,
   telefonoADigitos,
@@ -404,7 +405,7 @@ export default function RegisterScreen({ onBackToLogin, onCompleteNeedsProfile }
 
         <View style={styles.row2}>
           <View style={styles.col}>
-            <Text style={styles.label}>RUT de Empresa</Text>
+            <Text style={styles.label}>RUT de empresa</Text>
             <TextInput
               style={[styles.input, errMsg(`emp_rut_${idx}`) && styles.inputError]}
               value={emp.rut}
@@ -443,7 +444,7 @@ export default function RegisterScreen({ onBackToLogin, onCompleteNeedsProfile }
 
         <View style={[styles.row2, styles.rowSpacing]}>
           <View style={styles.col}>
-            <Text style={styles.label}>Giro Comercial</Text>
+            <Text style={styles.label}>Giro comercial</Text>
             <TextInput
               style={styles.input}
               value={emp.giro}
@@ -455,7 +456,7 @@ export default function RegisterScreen({ onBackToLogin, onCompleteNeedsProfile }
           </View>
 
           <View style={styles.col}>
-            <Text style={styles.label}>Página Web</Text>
+            <Text style={styles.label}>Página web</Text>
             <TextInput
               style={[styles.input, errMsg(`emp_web_${idx}`) && styles.inputError]}
               value={emp.paginaWeb}
@@ -474,7 +475,7 @@ export default function RegisterScreen({ onBackToLogin, onCompleteNeedsProfile }
         </View>
 
         <View style={styles.rowSpacing}>
-          <Text style={styles.label}>Teléfono de Empresa (opcional)</Text>
+          <Text style={styles.label}>Teléfono de empresa (opcional)</Text>
           <View style={[styles.inputWithIcon, errMsg(`emp_tel_${idx}`) && styles.inputError]}>
             <Text style={styles.phonePrefix}>+56</Text>
             <TextInput
@@ -520,7 +521,7 @@ export default function RegisterScreen({ onBackToLogin, onCompleteNeedsProfile }
 
         {!emp.mismaDireccion && (
           <View style={styles.localDirWrap}>
-            <Text style={styles.subLabel}>Dirección Local (opcional)</Text>
+            <Text style={styles.subLabel}>Dirección local (opcional)</Text>
 
             <View style={styles.row2}>
               <View style={styles.col}>
@@ -681,7 +682,7 @@ export default function RegisterScreen({ onBackToLogin, onCompleteNeedsProfile }
             >
               <Ionicons name="arrow-back" size={20} color={COLORS.primaryDark} />
             </TouchableOpacity>
-            <Text style={styles.pageTitle}>Crear Cuenta</Text>
+            <Text style={styles.pageTitle}>Crear cuenta</Text>
           </View>
 
           <Text style={styles.question}>¿Qué tipo de cuenta deseas crear?</Text>
@@ -791,7 +792,7 @@ export default function RegisterScreen({ onBackToLogin, onCompleteNeedsProfile }
               </View>
 
               <View style={styles.col}>
-                <Text style={styles.label}>Fecha de Nacimiento</Text>
+                <Text style={styles.label}>Fecha de nacimiento</Text>
                 <View
                   style={[
                     styles.inputWithIcon,
@@ -828,7 +829,7 @@ export default function RegisterScreen({ onBackToLogin, onCompleteNeedsProfile }
               <TextInput
                 style={[styles.input, errMsg('email') && styles.inputError]}
                 value={form.email}
-                onChangeText={(text) => updateField('email', text)}
+                onChangeText={(text) => updateField('email', soloCorreo(text))}
                 placeholder="nombre@correo.cl"
                 placeholderTextColor={COLORS.textTertiary}
                 keyboardType="email-address"

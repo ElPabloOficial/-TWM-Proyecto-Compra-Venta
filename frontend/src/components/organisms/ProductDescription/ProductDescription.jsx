@@ -134,8 +134,8 @@ export default function ProductDescription({
         }}
       >
         {isService
-          ? "Descripción del Servicio"
-          : "Descripción del Producto"}
+          ? "Descripción del servicio"
+          : "Descripción del producto"}
       </Box>
 
       {product.descripcion && (

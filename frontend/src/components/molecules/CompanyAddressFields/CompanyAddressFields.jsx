@@ -106,7 +106,7 @@ const CompanyAddressFields = ({ form, onChange, estilo = "dialog", titulo = "Dir
   if (estilo === "perfil") {
     return (
       <Box sx={{ display: "flex", flexDirection: "column", gap: 2, pt: 2, borderTop: "1px solid #E5E7EB" }}>
-        <Typography sx={{ fontSize: "0.8rem", fontWeight: 700, color: "#555", textTransform: "uppercase", letterSpacing: "0.5px" }}>
+        <Typography sx={{ fontSize: "0.8rem", fontWeight: 700, color: "#555", letterSpacing: "0.5px" }}>
           Dirección del local (opcional)
         </Typography>
 

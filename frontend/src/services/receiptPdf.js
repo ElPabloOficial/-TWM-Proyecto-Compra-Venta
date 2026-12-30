@@ -82,7 +82,7 @@ function dibujarEncabezadoTabla(doc, y) {
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(9);
     doc.setTextColor(40, 40, 40);
-    doc.text('Producto / Servicio', MARGEN + 2, y + 5.4);
+    doc.text('Producto / servicio', MARGEN + 2, y + 5.4);
     doc.text('Precio unit.', COL_PRECIO, y + 5.4, { align: 'right' });
     doc.text('Cant.', COL_CANT, y + 5.4, { align: 'right' });
     doc.text('Subtotal', COL_SUBTOTAL - 2, y + 5.4, { align: 'right' });

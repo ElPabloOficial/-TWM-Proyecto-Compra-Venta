@@ -41,10 +41,10 @@ function validarTelefonos(lista) {
 
 export function prepararPerfil(form, original) {
   const nombre = form.nombre.trim();
-  const correo = form.correo.trim();
+  const correo = form.correo ?? '';
   const fechanacimiento = ddmmaaaaAISO(form.fecha);
   if (!esNombreValido(nombre)) throw new Error('Escribe tu nombre con al menos 3 letras.');
-  if (correo && !esCorreoValido(correo)) throw new Error('Revisa tu correo electrónico.');
+  if (correo && !esCorreoValido(correo)) throw new Error('Revisa tu correo electrónico (no uses espacios ni símbolos inválidos).');
   if (original.correo && !correo) throw new Error('Para reemplazar tu correo, ingresa uno nuevo.');
   if (original.fechanacimiento || form.fecha) {
     if (!fechanacimiento || fechanacimiento < '1940-01-01' || fechanacimiento > hoyISO()) {

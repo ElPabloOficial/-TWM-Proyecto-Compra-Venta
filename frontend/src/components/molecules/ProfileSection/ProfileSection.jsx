@@ -20,7 +20,6 @@ export default function ProfileSection({ title, children }) {
           fontWeight: 700,
           fontSize: '0.85rem',
           letterSpacing: '0.5px',
-          textTransform: 'uppercase',
           mb: 1.5,
         }}
       >

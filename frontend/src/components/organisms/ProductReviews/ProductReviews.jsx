@@ -118,8 +118,8 @@ export default function ProductReviews({
                 sx={{ fontSize: 16, m: 0, mb: 2 }}
             >
                 {isService
-                    ? "Opiniones de Clientes"
-                    : "Opiniones de Compradores"}
+                    ? "Opiniones de clientes"
+                    : "Opiniones de compradores"}
             </Box>
 
             {/* Resumen */}
@@ -263,7 +263,7 @@ export default function ProductReviews({
                     component="h2"
                     sx={{ fontSize: 16, m: 0 }}
                 >
-                    Preguntas y Respuestas Públicas
+                    Preguntas y respuestas públicas
                 </Box>
             
                 <CustomButton
@@ -317,7 +317,7 @@ export default function ProductReviews({
                             sx={{ width: "200px" }}
                             onClick={enviarPregunta}
                         >
-                            Enviar Pregunta
+                            Enviar pregunta
                         </CustomButton>
                     </Box>
                 </Box>

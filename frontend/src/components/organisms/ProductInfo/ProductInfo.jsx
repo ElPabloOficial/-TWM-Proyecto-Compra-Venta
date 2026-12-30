@@ -558,7 +558,7 @@ export default function ProductInfo({
           }}
         >
           <CustomButton sx={{ flex: "1 1 130px" }} onClick={agregarAlCarrito}>
-            Agregar al Carrito
+            Agregar al carrito
           </CustomButton>
 
           <CustomButton
@@ -566,7 +566,7 @@ export default function ProductInfo({
             sx={{ flex: "1 1 145px" }}
             onClick={solicitarCotizacion}
           >
-            Solicitar Cotización
+            Solicitar cotización
           </CustomButton>
 
           <CustomIconButton

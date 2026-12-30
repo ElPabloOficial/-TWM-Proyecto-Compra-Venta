@@ -36,9 +36,9 @@ const AdminUserTable = ({ usuarios, onVer, onEditar, onEliminar }) => {
     <Table size="small">
       <TableHead>
         <TableRow>
-          <TableCell>Rut</TableCell>
+          <TableCell>RUT</TableCell>
           <TableCell>Nombre</TableCell>
-          <TableCell>Correo Electrónico</TableCell>
+          <TableCell>Correo electrónico</TableCell>
           <TableCell>Tipo</TableCell>
           <TableCell>Estado</TableCell>
           <TableCell>Registro</TableCell>

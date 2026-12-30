@@ -45,7 +45,7 @@ const opciones = [
   },
   {
     id: "cotizaciones",
-    label: "Mis Cotizaciones", // las que pidió como cliente (la del vendedor está en su menú de gestión)
+    label: "Mis cotizaciones", // las que pidió como cliente (la del vendedor está en su menú de gestión)
     icon: <ReceiptLongIcon fontSize="small" />,
     ruta: "/mis-cotizaciones",
   },

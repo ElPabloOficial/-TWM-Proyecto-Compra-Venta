@@ -17,7 +17,7 @@ export default function ProfilePassword({ onChange }) {
 
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' }, gap: 2 }}>
-      <ProfileField label="Contraseña Actual" type={verActual ? 'text' : 'password'} placeholder="••••••••" onChange={(e) => onChange?.('passwordActual', e.target.value)} endIcon={toggleIcon(verActual, setVerActual)} />
+      <ProfileField label="Contraseña actual" type={verActual ? 'text' : 'password'} placeholder="••••••••" onChange={(e) => onChange?.('passwordActual', e.target.value)} endIcon={toggleIcon(verActual, setVerActual)} />
       <ProfileField label="Nueva contraseña" type={verNueva ? 'text' : 'password'} placeholder="••••••••" onChange={(e) => onChange?.('passwordNueva', e.target.value)} endIcon={toggleIcon(verNueva, setVerNueva)} />
       <ProfileField label="Confirmar nueva contraseña" type={verConfirmar ? 'text' : 'password'} placeholder="••••••••" onChange={(e) => onChange?.('passwordConfirmar', e.target.value)} endIcon={toggleIcon(verConfirmar, setVerConfirmar)} />
     </Box>

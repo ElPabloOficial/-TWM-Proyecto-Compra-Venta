@@ -98,7 +98,7 @@ const ReturnManagement = () => {
     <SellerTemplate>
       <div className="inv-head">
         <div>
-          <h1 className="inv-title">Gestión de Devoluciones</h1>
+          <h1 className="inv-title">Gestión de devoluciones</h1>
           <div className="inv-subtitle">
             Revisa, aprueba o rechaza las solicitudes de devolución de tus clientes.
           </div>

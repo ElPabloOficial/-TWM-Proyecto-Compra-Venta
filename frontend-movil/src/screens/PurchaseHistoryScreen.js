@@ -80,7 +80,7 @@ export default function PurchaseHistoryScreen({ onBack }) {
             <Text style={styles.orderDate}>{fecha(pedido.fecha)} | {pedido.estado}</Text>
           </View>
           <View style={styles.totalBlock}>
-            <Text style={styles.totalLabel}>Total de la Compra</Text>
+            <Text style={styles.totalLabel}>Total de la compra</Text>
             <Text style={styles.totalValue}>{dinero(pedido.total)}</Text>
           </View>
           <TouchableOpacity style={styles.pdfButton} onPress={() => accionPendiente('Descargar boleta PDF')}>
@@ -136,7 +136,7 @@ export default function PurchaseHistoryScreen({ onBack }) {
         refreshControl={<RefreshControl refreshing={refrescando} onRefresh={() => cargar(true)} tintColor={COLORS.primary} />}
       >
         <View style={styles.titleRow}>
-          <TouchableOpacity style={styles.backButton} onPress={onBack} accessibilityLabel="Volver a Más">
+          <TouchableOpacity style={styles.backButton} onPress={onBack} accessibilityLabel="Volver a más">
             <Ionicons name="arrow-back" size={23} color={COLORS.textPrimary} />
           </TouchableOpacity>
           <Text style={styles.pageTitle}>Historial de compras</Text>

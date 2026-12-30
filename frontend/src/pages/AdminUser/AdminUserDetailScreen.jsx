@@ -24,7 +24,7 @@ const CLASE_ESTADO = { completada: "completed", anulada: "cancelled", pendiente:
 const Migas = ({ actual, onVolver }) => (
   <nav className="ud-migas" aria-label="Ruta de navegación">
     <button type="button" className="ud-miga-link" onClick={onVolver}>
-      Gestión de Usuarios
+      Gestión de usuarios
     </button>
     <span className="ud-miga-sep">›</span>
     <strong>{actual}</strong>

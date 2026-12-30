@@ -49,17 +49,46 @@ export const esNombreValido = (texto) => {
   return t.length >= 3 && /^[\p{L}][\p{L}\s'-]*$/u.test(t);
 };
 
+// Correo: elimina espacios y caracteres inválidos (como / # $ % ! ? * =); deja solo [A-Za-z0-9._+-] y un @.
+export const soloCorreo = (texto, max = 100) => {
+  const limpio = String(texto ?? '')
+    .replace(/[^A-Za-z0-9._+\-@]/g, '')
+    .replace(/\.{2,}/g, '.');
+  const arroba = limpio.indexOf('@');
+  if (arroba === -1) return limpio.slice(0, max);
+  const local = limpio.slice(0, arroba);
+  const dominio = limpio.slice(arroba + 1).replace(/@/g, '');
+  return `${local}@${dominio}`.slice(0, max);
+};
+
 export const esCorreoValido = (texto) => {
-  const t = String(texto ?? '').trim();
-  return t.length <= 100 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t);
+  const t = String(texto ?? '');
+  if (!t || t.length > 100 || /\s/.test(t)) return false;
+  const partes = t.split('@');
+  if (partes.length !== 2) return false;
+  const [local, dominio] = partes;
+  if (!local || local.length > 64 || local.startsWith('.') || local.endsWith('.') || local.includes('..')) {
+    return false;
+  }
+  if (!/^[A-Za-z0-9._+-]+$/.test(local)) return false;
+  if (!dominio || dominio.length > 253 || dominio.includes('..')) return false;
+  const etiquetas = dominio.split('.');
+  if (etiquetas.length < 2) return false;
+  const tld = etiquetas[etiquetas.length - 1];
+  if (!/^[A-Za-z]{2,24}$/.test(tld)) return false;
+  return etiquetas.every((e) => e.length >= 1 && e.length <= 63 && /^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/.test(e));
 };
 
 // Teléfono chileno: 9 dígitos sin empezar en 0 (ej. 912345678 celular o 212345678 fijo).
 // Coincide con CHECK (Numero >= 99999999) de la BD, que guarda el número sin el +56.
 export const esTelefonoValido = (texto) => /^[1-9]\d{8}$/.test(String(texto ?? ''));
 
-// Página web: debe empezar con http:// o https://.
-export const esUrlValida = (texto) => /^https?:\/\/\S+\.\S+$/i.test(String(texto ?? '').trim());
+// Página web: debe empezar con http:// o https:// y tener un dominio válido sin espacios.
+export const esUrlValida = (texto) => {
+  const t = String(texto ?? '');
+  if (!t || t.length > 100 || /\s/.test(t)) return false;
+  return /^https?:\/\/(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,24}(?::\d{1,5})?(?:[/?#][^\s]*)?$/i.test(t);
+};
 
 // Un teléfono guardado como "+56 9 8765 4321" se lleva a sus 9 dígitos: "987654321".
 export const telefonoADigitos = (texto) => {

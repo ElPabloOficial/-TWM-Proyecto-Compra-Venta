@@ -1,7 +1,7 @@
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 
-const columnas = ["SKU", "Producto", "Categoría", "Stock", "Precio Unitario", "Oferta", "Estado", "Acciones"];
+const columnas = ["SKU", "Producto", "Categoría", "Stock", "Precio unitario", "Oferta", "Estado", "Acciones"];
 
 const textosOferta = {
   vigente: "Vigente",
@@ -88,7 +88,7 @@ const ProductTable = ({ productos, categorias = [], error = "", onEditar, onElim
                   )}
                 </td>
                 <td className={`inv-estado ${p.stock > 0 ? "ok" : "sin"}`}>
-                  {p.stock > 0 ? "En Stock" : "Sin stock"}
+                  {p.stock > 0 ? "En stock" : "Sin stock"}
                   {p.visible === false && <div className="inv-estado-oculto">Oculto en tienda</div>}
                 </td>
                 <td>

@@ -7,7 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useStore } from '../../context/StoreContext';
 import { COLORS as C } from '../../theme/colors';
 import { formatearRut } from '../../services/format';
-import { formatearFechaInput, soloLetras } from '../../services/validaciones';
+import { formatearFechaInput, soloCorreo, soloLetras } from '../../services/validaciones';
 import {
   datosPersonales, fechaLocal, guardarPerfil, obtenerPerfil, prepararPerfil,
 } from '../../services/profileService';
@@ -106,7 +106,7 @@ export default function ProfileDetails({ onBack, onGoHome, onAddresses, onNotifi
     proceed(() => setDialog({ mode, empresa }));
   }
 
-  async function done(message, next, token) {
+  async function done(message, next, token, toastType = 'success') {
     if (next) {
       setPerfil(next);
       setForm(datosPersonales(next));
@@ -114,12 +114,12 @@ export default function ProfileDetails({ onBack, onGoHome, onAddresses, onNotifi
         await actualizarSesionPerfil(next, token);
       } catch {
         setDialog(null);
-        showToast('Cambios guardados. Vuelve a iniciar sesión para actualizar los datos en este equipo.', 'info');
+        showToast('Cambios guardados. Vuelve a iniciar sesión para actualizar los datos en este equipo.', 'success');
         return;
       }
     }
     setDialog(null);
-    showToast(message, 'success');
+    showToast(message, toastType);
   }
 
   async function save() {
@@ -170,7 +170,7 @@ export default function ProfileDetails({ onBack, onGoHome, onAddresses, onNotifi
                   keyboardType="number-pad" onChangeText={(v) => set('fecha', formatearFechaInput(v))} />
               </View>
               <Field label="Correo electrónico" value={form.correo} keyboardType="email-address"
-                autoCapitalize="none" onChangeText={(v) => set('correo', v)} />
+                autoCapitalize="none" autoCorrect={false} onChangeText={(v) => set('correo', soloCorreo(v))} />
               <Phones values={form.telefonos} onChange={(v) => set('telefonos', v)} />
             </View>
             <AccountType perfil={perfil} open={open} />

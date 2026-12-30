@@ -17,7 +17,7 @@ const TABS = [
   { key: 'todas', label: 'Todas', filtro: () => true },
   {
     key: 'mensajes',
-    label: 'Mensajes & Preguntas',
+    label: 'Mensajes y preguntas',
     filtro: (n) => n.tipo === 'mensaje',
   },
   { key: 'ofertas', label: 'Ofertas', filtro: (n) => n.tipo === 'oferta' },
@@ -243,7 +243,10 @@ export default function NotificationsScreen({
           <TouchableOpacity
             activeOpacity={0.8}
             style={styles.markAllBtn}
-            onPress={markAllNotificationsRead}
+            onPress={() => {
+              markAllNotificationsRead();
+              showToast('Todas las notificaciones marcadas como leídas', 'success');
+            }}
             accessibilityRole="button"
           >
             <Ionicons
@@ -322,8 +325,8 @@ export default function NotificationsScreen({
           </View>
         ) : (
           <>
-            {renderSeccion('HOY', hoy)}
-            {renderSeccion('ANTERIORES', anteriores)}
+            {renderSeccion('Hoy', hoy)}
+            {renderSeccion('Anteriores', anteriores)}
           </>
         )}
       </ScrollView>

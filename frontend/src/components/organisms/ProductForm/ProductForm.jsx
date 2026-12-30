@@ -136,7 +136,7 @@ const ProductForm = ({ producto = null, categorias = [], onGuardar, onCancelar }
 
   return (
     <div className="addp-card">
-      <div className="addp-section-title primero">Información General</div>
+      <div className="addp-section-title primero">Información general</div>
       <div className="addp-section-desc">
         Detalles primarios que identifican de forma única el producto en el sistema.
       </div>
@@ -155,7 +155,7 @@ const ProductForm = ({ producto = null, categorias = [], onGuardar, onCancelar }
           />
         </div>
         <div className="addp-field">
-          <label className="addp-label" htmlFor="sku">SKU / Código</label>
+          <label className="addp-label" htmlFor="sku">SKU / código</label>
           <input
             id="sku"
             className="addp-input"
@@ -198,7 +198,7 @@ const ProductForm = ({ producto = null, categorias = [], onGuardar, onCancelar }
         </div>
       </div>
 
-      <div className="addp-section-title">Precios e Inventario</div>
+      <div className="addp-section-title">Precios e inventario</div>
       <div className="addp-section-desc">
         Configuración de valores comerciales y niveles de almacenamiento de stock.
       </div>
@@ -264,7 +264,7 @@ const ProductForm = ({ producto = null, categorias = [], onGuardar, onCancelar }
       </div>
       <CaracteristicasEditor filas={filasCarac} onChange={setFilasCarac} />
 
-      <div className="addp-subtitle">Imagen del Producto</div>
+      <div className="addp-subtitle">Imagen del producto</div>
       <ImageUpload
         value={form.imagen}
         onChange={(archivo) => setForm({ ...form, imagen: archivo })}
@@ -386,7 +386,7 @@ const ProductForm = ({ producto = null, categorias = [], onGuardar, onCancelar }
             fontWeight: 700,
           }}
         >
-          {editando ? "Guardar Cambios" : "Guardar Producto"}
+          {editando ? "Guardar cambios" : "Guardar producto"}
         </CustomButton>
       </div>
     </div>

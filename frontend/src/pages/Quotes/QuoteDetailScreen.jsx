@@ -184,12 +184,12 @@ const QuoteDetailScreen = () => {
         </div>
 
         <section className="quote-items-card">
-          <h2>Productos / Servicios cotizados</h2>
+          <h2>Productos / servicios cotizados</h2>
           <div className="quotes-table-scroll">
             <table className="quote-items-table">
               <thead>
                 <tr>
-                  <th>Producto / Servicio</th>
+                  <th>Producto / servicio</th>
                   <th>Precio unitario</th>
                   <th>Cantidad</th>
                   <th>Subtotal</th>
@@ -287,7 +287,7 @@ const QuoteDetailScreen = () => {
             onClick={() => navigate(volverA)}
             className="quote-return-button"
           >
-            Volver a Mis Cotizaciones
+            Volver a Mis cotizaciones
           </Button>
         </div>
         <Alert severity="info" className="quote-action-note">

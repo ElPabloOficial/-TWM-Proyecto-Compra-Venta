@@ -9,7 +9,16 @@ export default function ToastBanner({ toast, onDismiss }) {
   if (!toast) return null;
 
   const isError = toast.type === 'error';
+  const isDelete = toast.type === 'delete';
   const isInfo = toast.type === 'info';
+
+  const iconName = isDelete
+    ? 'trash-outline'
+    : isError
+      ? 'alert-circle-outline'
+      : isInfo
+        ? 'information-circle-outline'
+        : 'checkmark-circle-outline';
 
   return (
     <View
@@ -21,21 +30,12 @@ export default function ToastBanner({ toast, onDismiss }) {
         onPress={onDismiss}
         style={[
           styles.toast,
-          isError && styles.toastError,
+          (isError || isDelete) && styles.toastDanger,
           isInfo && styles.toastInfo,
         ]}
+        accessibilityRole="alert"
       >
-        <Ionicons
-          name={
-            isError
-              ? 'alert-circle-outline'
-              : isInfo
-                ? 'information-circle-outline'
-                : 'checkmark-circle-outline'
-          }
-          size={18}
-          color={COLORS.white}
-        />
+        <Ionicons name={iconName} size={18} color={COLORS.white} />
         <Text style={styles.text} numberOfLines={2}>
           {toast.message}
         </Text>
@@ -55,13 +55,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#222222',
+    backgroundColor: COLORS.success, // verde para guardado / creado / actualizado
     paddingHorizontal: 14,
     paddingVertical: 11,
-    borderRadius: 8,
+    borderRadius: 10,
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.18,
+    shadowRadius: 4,
   },
-  toastError: {
-    backgroundColor: COLORS.primaryDark,
+  toastDanger: {
+    backgroundColor: COLORS.primaryDark, // rojo para eliminado / error
   },
   toastInfo: {
     backgroundColor: '#333333',
@@ -69,7 +74,7 @@ const styles = StyleSheet.create({
   text: {
     color: COLORS.white,
     fontSize: 13,
-    fontWeight: '500',
+    fontWeight: '600',
     flexShrink: 1,
   },
 });

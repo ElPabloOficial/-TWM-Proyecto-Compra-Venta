@@ -142,7 +142,7 @@ export default function NewQuoteScreen({
     ]);
     setSelectorVisible(false);
     setBusqueda('');
-    showToast('Ítem agregado a la cotización.', 'info');
+    showToast('Ítem agregado a la cotización.', 'success');
   };
 
   // BACKEND: POST /api/cotizaciones (crea una cotización por vendedor involucrado)

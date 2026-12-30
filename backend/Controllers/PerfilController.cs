@@ -65,17 +65,7 @@ public class PerfilController : ControllerBase
     private static string LimpiarRut(string? rut) =>
         new string((rut ?? "").Where(c => !char.IsWhiteSpace(c) && c != '.').ToArray()).ToUpperInvariant();
 
-    private static bool EsCorreoValido(string valor)
-    {
-        try
-        {
-            return new MailAddress(valor).Address == valor;
-        }
-        catch (FormatException)
-        {
-            return false;
-        }
-    }
+    private static bool EsCorreoValido(string valor) => UsuarioContactoHelper.EsCorreoValido(valor);
 
     // GET: api/perfil
     [HttpGet]
@@ -144,26 +134,33 @@ public class PerfilController : ControllerBase
             }
 
             // ---------- Correo ----------
-            var correoNuevo = Vacio(dto.correo);
+            var correoNuevo = string.IsNullOrEmpty(dto.correo) ? null : dto.correo;
             if (correoNuevo != null)
             {
-                var correoActual = u.correos.OrderBy(c => c.correo1).FirstOrDefault();
-                if (correoActual == null || correoActual.correo1 != correoNuevo)
+                if (correoNuevo.Any(char.IsWhiteSpace))
                 {
-                    if (correoNuevo.Length > 100 || !EsCorreoValido(correoNuevo))
+                    errores.Add("correo: no puede contener espacios.");
+                }
+                else
+                {
+                    var correoActual = u.correos.OrderBy(c => c.correo1).FirstOrDefault();
+                    if (correoActual == null || correoActual.correo1 != correoNuevo)
                     {
-                        errores.Add("correo: el formato no es válido.");
-                    }
-                    else if (await _context.correos.AnyAsync(c => c.correo1 == correoNuevo))
-                    {
-                        errores.Add("correo: ya está registrado.");
-                        hayConflicto = true;
-                    }
-                    else
-                    {
-                        // El correo es la clave primaria de su tabla: para cambiarlo se reemplaza la fila
-                        if (correoActual != null) _context.correos.Remove(correoActual);
-                        _context.correos.Add(new correo { correo1 = correoNuevo, id_usuario = rut });
+                        if (correoNuevo.Length > 100 || !EsCorreoValido(correoNuevo))
+                        {
+                            errores.Add("correo: el formato no es válido.");
+                        }
+                        else if (await _context.correos.AnyAsync(c => c.correo1 == correoNuevo))
+                        {
+                            errores.Add("correo: ya está registrado.");
+                            hayConflicto = true;
+                        }
+                        else
+                        {
+                            // El correo es la clave primaria de su tabla: para cambiarlo se reemplaza la fila
+                            if (correoActual != null) _context.correos.Remove(correoActual);
+                            _context.correos.Add(new correo { correo1 = correoNuevo, id_usuario = rut });
+                        }
                     }
                 }
             }
