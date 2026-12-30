@@ -16,6 +16,24 @@ export async function productosDevolvibles() {
   );
 }
 
+export function fechaDevolucion(fecha) {
+  const [year, month, day] = String(fecha ?? '').slice(0, 10).split('-');
+  const mes = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'][Number(month) - 1];
+  return mes && day ? Number(day) + ' ' + mes + ' ' + year : '';
+}
+
+export async function obtenerDatosVenta(id) {
+  const venta = await pedir('/ventas/' + id);
+  const medio = venta.pago?.medio || venta.metodo_pago;
+  const ultimos = String(venta.pago?.ult4digitos ?? '');
+  return {
+    id,
+    vendedor: venta.vendedor?.nombre,
+    pago: medio && /^\d{4}$/.test(ultimos) ? medio + ' •••• ' + ultimos : medio,
+    iva: Number.isFinite(venta.iva) ? venta.iva : null,
+  };
+}
+
 export async function solicitarDevolucion(line, cantidad, tipo, razon, detalle, imagen) {
   if (!line || !Number.isInteger(cantidad) || cantidad < 1 || cantidad > line.disponibles) {
     throw new Error('Revisa el producto y la cantidad disponible.');

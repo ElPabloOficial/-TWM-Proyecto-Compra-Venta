@@ -1,20 +1,30 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Action, ActivityPage, Filters, s, useActivity } from '../components/activity/ActivityUI';
+import { Action, ActivityPage, s, useActivity } from '../components/activity/ActivityUI';
 import ImagePickerCard from '../components/ImagePickerCard';
 import SelectPicker from '../components/SelectPicker';
 import { formatoCLP } from '../services/format';
-import { fechaLocal } from '../services/profileService';
-import { productosDevolvibles, solicitarDevolucion } from '../services/returnService';
+import { fechaDevolucion, obtenerDatosVenta, productosDevolvibles, solicitarDevolucion } from '../services/returnService';
 import { COLORS as C } from '../theme/colors';
 
 const reasons = ['Producto defectuoso', 'No es lo que esperaba', 'Llegó incompleto', 'Producto equivocado', 'Otro']
   .map((nombre) => ({ id: nombre, nombre }));
-const choices = [['Reembolso', 'Reembolso'], ['Cambio', 'Cambio de producto']];
+function RequestForm({ lines, line, onSelect, onBack, onSent }) {
+  const [sale, setSale] = useState(null);
+  const { venta, producto, disponibles } = line;
+  const info = sale?.id === venta ? sale : null;
+  useEffect(() => {
+    let active = true;
+    obtenerDatosVenta(venta).then((data) => {
+      if (active) setSale(data);
+    }).catch(() => {
+      // El historial permite solicitar la devolución aunque no se pueda leer la boleta.
+      if (active) setSale(null);
+    });
+    return () => { active = false; };
+  }, [venta]);
 
-function RequestForm({ lines, onBack, onSent }) {
-  const [id, setId] = useState(lines.length === 1 ? lines[0].id : '');
   const [qty, setQty] = useState(1);
   const [reason, setReason] = useState('');
   const [type, setType] = useState('Reembolso');
@@ -23,12 +33,13 @@ function RequestForm({ lines, onBack, onSent }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const sending = useRef(false);
-  const line = lines.find((item) => item.id === id);
+  const unit = producto.precio == null ? null : producto.precio / producto.cantidad;
+  const factor = 1 + (info?.iva ?? 0);
   const max = 200 - reason.length - 3;
 
   function selectProduct(value) {
-    if (value === id) return;
-    setId(value);
+    if (value === line.id) return;
+    onSelect(value);
     setQty(1);
     setDetail('');
     setReason('');
@@ -54,69 +65,76 @@ function RequestForm({ lines, onBack, onSent }) {
   return (
     <View style={s.stack} pointerEvents={busy ? 'none' : 'auto'}>
       <View style={s.card}>
-        <Text style={s.name}>Compra y producto</Text>
-        <SelectPicker title="Selecciona la compra y el producto" placeholder="Elegir un producto"
-          options={lines} value={id} onSelect={selectProduct} />
-        {line && (
-          <>
-            <View style={s.row}>
-              {!!line.producto.imagen && <Image style={styles.photo} source={{ uri: line.producto.imagen }} />}
-              <View style={s.flex}>
-                <Text style={s.name}>{line.producto.nombre}</Text>
-                <Text style={s.meta}>Pedido #{line.venta} · {fechaLocal(line.fecha)}</Text>
-              </View>
+        {lines.length > 1 && (
+          <SelectPicker compact title="Selecciona la compra y el producto" options={lines} value={line.id} onSelect={selectProduct} />
+        )}
+        <View style={s.row}>
+          {producto.imagen ? <Image style={styles.photo} source={{ uri: producto.imagen }} /> : (
+            <View style={styles.photo}><Ionicons name="cube-outline" color={C.textSecondary} size={26} /></View>
+          )}
+          <View style={s.flex}>
+            <Text style={s.name}>{producto.nombre}</Text>
+            <Text style={s.meta}>{info?.vendedor ? info.vendedor + ' · ' : ''}{producto.cantidad} {producto.cantidad === 1 ? 'unidad' : 'unidades'}</Text>
+            {unit != null && <Text style={s.body}>{formatoCLP(unit * factor)} {info?.iva == null ? 'neto' : 'c/u'}</Text>}
+          </View>
+        </View>
+        <View style={[s.row, styles.separator]}>
+          <Text style={[s.body, s.flex]}>Unidades a devolver</Text>
+          {disponibles <= 100 ? (
+            <View style={{ minWidth: 108 }}>
+              <SelectPicker compact title="Cantidad" value={qty} onSelect={setQty}
+                options={Array.from({ length: disponibles }, (_, i) => ({ id: i + 1, nombre: (i + 1) + ' de ' + disponibles }))} />
             </View>
-            <View style={s.row}>
-              <View style={s.flex}>
-                <Text style={s.body}>Cantidad</Text>
-                <Text style={s.meta}>Disponibles: {line.disponibles}</Text>
+          ) : (
+            <TextInput accessibilityLabel="Cantidad" keyboardType="number-pad" style={styles.detail}
+              value={String(qty || '')} placeholder={'Máx. ' + disponibles}
+              onChangeText={(v) => setQty(Math.min(disponibles, Number(v.replace(/\D/g, ''))))} />
+          )}
+        </View>
+      </View>
+      <View style={s.card}>
+        <Text style={s.name}>Motivo de la devolución</Text>
+        <SelectPicker compact title="Motivo" placeholder="Selecciona un motivo" value={reason}
+          onSelect={setReason} options={reasons} />
+        <Text style={s.name}>¿Qué prefieres?</Text>
+        <View style={s.row}>
+          {['Reembolso', 'Cambio'].map((choice) => (
+            <TouchableOpacity key={choice} accessibilityRole="radio" accessibilityState={{ checked: type === choice }}
+              style={[s.flex, s.action, choice === type && styles.chosen]} onPress={() => setType(choice)}>
+              <Text style={choice === type ? s.link : s.body}>{choice}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+        {type === 'Reembolso' && (
+          <>
+            {unit != null && (
+              <View style={s.row}>
+                <Text style={[s.meta, s.flex]}>{info?.iva == null ? 'Subtotal sin IVA' : 'Monto a reembolsar'}</Text>
+                <Text style={s.name}>{formatoCLP(producto.precio * qty / producto.cantidad * factor)}</Text>
               </View>
-              {[-1, 1].map((delta) => {
-                const disabled = qty + delta < 1 || qty + delta > line.disponibles;
-                return (
-                  <React.Fragment key={delta}>
-                    {delta === 1 && <Text style={s.name}>{qty}</Text>}
-                    <TouchableOpacity style={s.back} accessibilityRole="button" disabled={disabled}
-                      accessibilityLabel={delta === 1 ? 'Aumentar cantidad' : 'Disminuir cantidad'}
-                      onPress={() => setQty(qty + delta)}>
-                      <Ionicons name={delta === 1 ? 'add' : 'remove'} color={disabled ? C.border : C.primaryDark} size={20} />
-                    </TouchableOpacity>
-                  </React.Fragment>
-                );
-              })}
+            )}
+            <View style={s.row}>
+              <Text style={s.meta}>Medio de pago</Text>
+              <Text style={[s.body, styles.right]}>{info?.pago || 'No disponible'}</Text>
             </View>
           </>
         )}
       </View>
-      {line && (
-        <>
-          <View style={s.card}>
-            <Text style={s.name}>Motivo de la devolución</Text>
-            <SelectPicker title="Motivo" placeholder="Selecciona un motivo" value={reason}
-              onSelect={setReason} options={reasons} />
-            <TextInput accessibilityLabel="Detalle opcional" placeholder="Agrega un detalle (opcional)"
-              placeholderTextColor={C.textSecondary} multiline style={styles.detail}
-              value={detail} maxLength={max} onChangeText={setDetail} />
-            <Text style={detail.length > max ? s.link : s.meta}>{detail.length} / {max} caracteres</Text>
-          </View>
-          <ImagePickerCard key={id} title="Evidencia (opcional)" value={picture} onChange={setPicture} disabled={busy} />
-          <View style={s.card}>
-            <Text style={s.name}>¿Qué prefieres?</Text>
-            <Filters options={choices} value={type} onChange={setType} />
-            {type === 'Cambio' ? <Text style={s.body}>Solicitas el cambio de {qty} unidad(es).</Text> : (
-              <>
-                {line.producto.precio != null && (
-                  <Text style={s.body}>Subtotal: {formatoCLP(line.producto.precio * qty / line.producto.cantidad)}</Text>
-                )}
-                <Text style={s.meta}>El importe final se calcula con el IVA de la compra al aprobarse la solicitud.</Text>
-              </>
-            )}
-          </View>
-          {!!error && <Text style={s.link} accessibilityRole="alert">{error}</Text>}
-          <Action primary label={busy ? 'Enviando…' : 'Enviar solicitud'} disabled={busy || detail.length > max} onPress={submit} />
-          <Action label="Cancelar" disabled={busy} onPress={onBack} />
-        </>
-      )}
+      <View style={s.card}>
+        <Text style={s.name}>Detalle (opcional)</Text>
+        <TextInput accessibilityLabel="Detalle opcional" placeholder="Cuéntanos qué ocurrió"
+          placeholderTextColor={C.textSecondary} multiline style={styles.detail}
+          value={detail} maxLength={max} onChangeText={setDetail} />
+        {detail.length >= max - 20 && <Text style={s.meta}>{detail.length} / {max} caracteres</Text>}
+        <ImagePickerCard compact key={line.id} title="Foto (opcional)" value={picture} onChange={setPicture} disabled={busy} />
+      </View>
+      {!!error && <Text style={s.link} accessibilityRole="alert">{error}</Text>}
+      <View style={s.row}>
+        <View style={s.flex}><Action label="Cancelar" disabled={busy} onPress={onBack} /></View>
+        <View style={{ flex: 1.55 }}>
+          <Action primary label={busy ? 'Enviando…' : 'Enviar solicitud'} disabled={busy || !qty || detail.length > max} onPress={submit} />
+        </View>
+      </View>
     </View>
   );
 }
@@ -124,8 +142,11 @@ function RequestForm({ lines, onBack, onSent }) {
 export default function RefundRequest({ onBack, onSearchCatalog, onTrack }) {
   const state = useActivity(productosDevolvibles);
   const [sent, setSent] = useState(null);
+  const [id, setId] = useState(null);
+  const line = state.data?.find((row) => row.id === id) ?? state.data?.[0];
+  const subtitle = line ? ['Pedido #' + line.venta, fechaDevolucion(line.fecha)].filter(Boolean).join(' · ') : 'Elige un producto de tus compras';
   return (
-    <ActivityPage title="Solicitar devolución" subtitle="Elige un producto de tus compras"
+    <ActivityPage title="Solicitar devolución" subtitle={subtitle}
       onBack={onBack} onSearchCatalog={onSearchCatalog}>
       <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
         {sent ? (
@@ -146,14 +167,17 @@ export default function RefundRequest({ onBack, onSearchCatalog, onTrack }) {
             <Text style={s.body}>No tienes productos con unidades disponibles para devolver.</Text>
             <Action label="Actualizar" onPress={state.reload} />
           </View>
-        ) : <RequestForm lines={state.data} onBack={onBack} onSent={setSent} />}
+        ) : <RequestForm line={line} onSelect={setId} lines={state.data} onBack={onBack} onSent={setSent} />}
       </ScrollView>
     </ActivityPage>
   );
 }
 
 const styles = StyleSheet.create({
-  photo: { width: 60, height: 60, borderRadius: 10, backgroundColor: C.surfaceMuted },
-  detail: { minHeight: 82, textAlignVertical: 'top', borderRadius: 9, padding: 11,
+  photo: { width: 56, height: 56, alignItems: 'center', justifyContent: 'center', borderRadius: 10, backgroundColor: C.surfaceMuted },
+  chosen: { backgroundColor: '#FFF1F2', borderColor: C.primary },
+  separator: { paddingTop: 10, borderTopWidth: 1, borderColor: C.border },
+  right: { flex: 1, textAlign: 'right' },
+  detail: { minHeight: 44, maxHeight: 100, textAlignVertical: 'top', borderRadius: 9, padding: 11,
     borderColor: C.border, borderWidth: 1, color: C.textPrimary, fontSize: 14 },
 });

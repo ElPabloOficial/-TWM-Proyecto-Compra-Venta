@@ -20,6 +20,7 @@ export default function ImagePickerCard({
   value,
   onChange,
   disabled = false,
+  compact = false,
 }) {
   const [errorLocal, setErrorLocal] = useState('');
 
@@ -58,6 +59,29 @@ export default function ImagePickerCard({
       setErrorLocal('No se pudo abrir el selector de imágenes.');
     }
   };
+
+  if (compact) {
+    return (
+      <View>
+        <View style={styles.inline}>
+          <Ionicons name="image-outline" size={18} color={COLORS.textSecondary} />
+          <Text style={styles.actionBtnText}>{previewUri ? 'Foto adjunta' : title}</Text>
+          {!!previewUri && <Image source={{ uri: previewUri }} style={styles.thumb} />}
+          <TouchableOpacity style={styles.change} onPress={elegirImagen} disabled={disabled} accessibilityRole="button">
+            {!!previewUri && <Text numberOfLines={1} style={styles.filename}>{value?.fileName}</Text>}
+            <Text style={styles.removeBtnText}>{previewUri ? 'Cambiar' : 'Adjuntar'}</Text>
+          </TouchableOpacity>
+          {!!previewUri && (
+            <TouchableOpacity hitSlop={8} disabled={disabled} accessibilityRole="button" accessibilityLabel="Quitar foto"
+              onPress={() => { setErrorLocal(''); onChange?.(null); }}>
+              <Ionicons name="close" size={20} color={COLORS.textSecondary} />
+            </TouchableOpacity>
+          )}
+        </View>
+        {!!errorLocal && <Text accessibilityRole="alert" style={styles.errorText}>{errorLocal}</Text>}
+      </View>
+    );
+  }
 
   return (
     <View style={styles.card}>
@@ -128,6 +152,10 @@ export default function ImagePickerCard({
 }
 
 const styles = StyleSheet.create({
+  inline: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  change: { flex: 1, flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', minHeight: 38, gap: 6 },
+  filename: { flexShrink: 1, fontSize: 12, color: COLORS.textSecondary },
+  thumb: { width: 28, height: 28, borderRadius: 4 },
   card: {
     backgroundColor: COLORS.white,
     borderRadius: 12,
