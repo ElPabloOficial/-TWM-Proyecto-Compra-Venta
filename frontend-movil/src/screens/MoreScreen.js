@@ -13,18 +13,11 @@ import ProfileScreen from './ProfileScreen';
 import AddressesScreen from './AddressesScreen';
 import MessagesScreen from './MessagesScreen';
 import AdminUserScreen from './AdminUserScreen';
-import ReturnTrackingScreen from './ReturnTrackingScreen';
-import ReturnManagement from './ReturnManagement';
-import RefundRequest from './RefundRequest';
-import MyReviewsScreen from './MyReviewsScreen';
-import ReviewsScreen from './ReviewsScreen';
+import MensaggeModerationScreen from './MenssageModerationScreen';
 import NotificationsScreen from './NotificationsScreen';
 import InventoryScreen from './InventoryScreen';
 import SellerServicesScreen from './SellerServicesScreen';
 import PurchaseHistoryScreen from './PurchaseHistoryScreen';
-import OrderTrackingScreen from './OrderTrackingScreen';
-import ShipmentTrackingScreen from './ShipmentTrackingScreen';
-import ShippingCostsScreen from './ShippingCostsScreen';
 import { COLORS } from '../theme/colors';
 
 function MenuRow({ icon, label, badge, onPress, isLast }) {
@@ -85,7 +78,6 @@ export default function MoreScreen({
   onNavigateTab,
   onOpenCatalog,
   onOpenItem,
-  idVenta: idVentaSeguimiento = null,
 }) {
   const insets = useSafeAreaInsets();
   const {
@@ -97,8 +89,8 @@ export default function MoreScreen({
     showToast,
   } = useStore();
 
-  const abrirSub = (sub, parametros) => {
-    onOpenSub?.(sub, parametros);
+  const abrirSub = (sub) => {
+    onOpenSub?.(sub);
   };
 
   if (activeSub === 'perfil') {
@@ -135,16 +127,7 @@ export default function MoreScreen({
   }
 
   if (activeSub === 'historial' && user) {
-    return (
-      <PurchaseHistoryScreen
-        onBack={onBack}
-        onTrackOrder={(idVenta) => abrirSub('seguimiento-envio', { idVenta })}
-      />
-    );
-  }
-
-  if (activeSub === 'seguimiento-envio' && user && idVentaSeguimiento != null) {
-    return <OrderTrackingScreen idVenta={idVentaSeguimiento} onBack={onBack} />;
+    return <PurchaseHistoryScreen onBack={onBack} />;
   }
 
   if (activeSub === 'notificaciones' && user) {
@@ -158,53 +141,27 @@ export default function MoreScreen({
     );
   }
 
+  if (mostrarAdminUsuarios && user) {
+    return (
+      <AdminUserScreen
+        onBack={() => setMostrarAdminUsuarios(false)}
+      />
+    );
+  }
+
+  if (mostraradminmenssageModeration && user) {
+    return (
+      <MensaggeModerationScreen
+        onBack={() => setMostrarAdminMenssageModeration(false)}
+      />
+    );
+  }
+
   const tipoUsuario = String(user?.tipousuario ?? user?.role ?? '')
     .trim()
     .toLowerCase();
   const esVendedor = ['vendedor', 'ambos'].includes(tipoUsuario);
   const esAdmin = ['admin', 'administrador'].includes(tipoUsuario);
-
-  if (activeSub === 'admin-users' && esAdmin && typeof AdminUserScreen === 'function') {
-    return <AdminUserScreen onBack={onBack} />;
-  }
-
-  if (activeSub === 'admin-envios' && esAdmin) {
-    return <ShippingCostsScreen key={user.rut} onBack={onBack} />;
-  }
-
-  if (activeSub === 'devolucion' && user) {
-    return <RefundRequest key={user.rut} onBack={onBack} onSearchCatalog={onOpenCatalog}
-      onTrack={() => abrirSub('seguimiento-devoluciones')} />;
-  }
-
-  if (activeSub === 'seguimiento-devoluciones' && user) {
-    return <ReturnTrackingScreen key={user.rut} onBack={onBack} onSearchCatalog={onOpenCatalog}
-      onHistory={() => abrirSub('historial')} onMessages={() => abrirSub('mensajes')}
-      onRequest={() => abrirSub('devolucion')} />;
-  }
-
-  if (activeSub === 'mis-resenas' && user) {
-    return <MyReviewsScreen key={user.rut} onBack={onBack} onSearchCatalog={onOpenCatalog} onOpenItem={onOpenItem} />;
-  }
-
-  if (activeSub === 'devoluciones' && esVendedor) {
-    return <ReturnManagement key={user.rut} onBack={onBack} onSearchCatalog={onOpenCatalog} />;
-  }
-
-  if (activeSub === 'resenas' && esVendedor) {
-    return <ReviewsScreen onBack={onBack} onSearchCatalog={onOpenCatalog} />;
-  }
-
-  if (activeSub === 'seguimiento-despachos' && esVendedor) {
-    return (
-      <ShipmentTrackingScreen
-        key={user.rut}
-        onBack={onBack}
-        onSearchCatalog={onOpenCatalog}
-        onOpenOrder={(idVenta) => abrirSub('seguimiento-envio', { idVenta })}
-      />
-    );
-  }
 
   if (activeSub === 'inventario' && user && esVendedor) {
     return <InventoryScreen onBack={onBack} />;
@@ -272,11 +229,8 @@ export default function MoreScreen({
         abrirSub('mensajes');
       },
     },
-    { key: 'resenas', label: 'Mis reseñas', icon: 'star-outline', onPress: () => user ? abrirSub('mis-resenas') : abrirFuncion('Mis reseñas') },
-    { key: 'seguimiento-devoluciones', label: 'Seguimiento de devoluciones', icon: 'time-outline',
-      onPress: () => user ? abrirSub('seguimiento-devoluciones') : abrirFuncion('Seguimiento de devoluciones') },
-    { key: 'devolucion', label: 'Solicitar devolución', icon: 'return-up-back-outline',
-      onPress: () => user ? abrirSub('devolucion') : abrirFuncion('Solicitar devolución') },
+    { key: 'resenas', label: 'Mis reseñas', icon: 'star-outline', onPress: () => abrirFuncion('Mis reseñas') },
+    { key: 'devoluciones', label: 'Devoluciones', icon: 'return-up-back-outline', onPress: () => abrirFuncion('Devoluciones') },
   ];
 
   const cuentaItems = [
@@ -311,15 +265,7 @@ export default function MoreScreen({
           onPress: () => abrirSub('servicios'),
         },
         { key: 'cotizaciones-v', label: 'Cotizaciones recibidas', icon: 'receipt-outline', onPress: () => abrirFuncion('Cotizaciones recibidas') },
-        {
-          key: 'seguimiento-despachos',
-          label: 'Seguimiento de despachos',
-          icon: 'cube-outline',
-          onPress: () => abrirSub('seguimiento-despachos'),
-        },
         { key: 'despachos', label: 'Costos de envío', icon: 'car-outline', onPress: () => abrirFuncion('Costos de envío') },
-        { key: 'devoluciones-v', label: 'Gestión de devoluciones', icon: 'file-tray-full-outline', onPress: () => abrirSub('devoluciones') },
-        { key: 'resenas-v', label: 'Reseñas recibidas', icon: 'star-half-outline', onPress: () => abrirSub('resenas') },
         { key: 'reportes', label: 'Reportes de ventas', icon: 'bar-chart-outline', onPress: () => abrirFuncion('Reportes de ventas') },
       ]
     : [];
@@ -327,10 +273,9 @@ export default function MoreScreen({
   const adminItems = esAdmin
     ? [
         { key: 'admin', label: 'Panel de administración', icon: 'shield-checkmark-outline', onPress: () => abrirFuncion('Panel de administración') },
-        { key: 'admin-users', label: 'Gestión de usuarios', icon: 'people-outline', onPress: () => typeof AdminUserScreen === 'function' ? abrirSub('admin-users') : abrirFuncion('Gestión de usuarios') },
+        { key: 'admin-users', label: 'Gestión de usuarios', icon: 'people-outline', onPress: () => setMostrarAdminUsuarios(true) },
         { key: 'admin-cats', label: 'Categorías', icon: 'pricetags-outline', onPress: () => abrirFuncion('Categorías') },
-        { key: 'admin-envios', label: 'Costos de envío', icon: 'car-outline', onPress: () => abrirSub('admin-envios') },
-        { key: 'admin-mod', label: 'Moderación de mensajes', icon: 'flag-outline', onPress: () => abrirFuncion('Moderación de mensajes') },
+        { key: 'admin-mod', label: 'Moderación de mensajes', icon: 'flag-outline', onPress: () => setMostrarAdminMenssageModeration(true) },
       ]
     : [];
 
