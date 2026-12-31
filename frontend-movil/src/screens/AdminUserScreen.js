@@ -1,98 +1,153 @@
 
-import React, { useMemo, useState } from 'react';
-import {
-  Image,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-  Alert,
-} from 'react-native';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import {ActivityIndicator,Alert,Image,KeyboardAvoidingView,Modal,Platform,RefreshControl,ScrollView,StyleSheet,
+  Text,TextInput,TouchableOpacity,View,} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../context/StoreContext';
 import { COLORS } from '../theme/colors';
 
+import {
+  listarUsuarios,
+  crearUsuario,
+  actualizarUsuario,
+  eliminarUsuario as eliminarUsuarioApi,
+} from '../services/adminService';
+
 const LOGO = require('../../assets/logo.png');
 
-// Datos temporales para visualizar el diseño.
-// Posteriormente se reemplazarán por los usuarios del backend.
-const USUARIOS_DEMO = [
-  { id: 1, nombre: 'Carlos Gómez', rut: '22222222-2', tipo: 'Cliente y vendedor', fecha: '12/12/2014', correo: 'jorge.espinoza458@yahoo.com', estado: 'Inactivo' },
-  { id: 2, nombre: 'Carlos Gómez', rut: '22222222-2', tipo: 'Tipo: Cliente y vendedor', fecha: '12/12/2014', correo: 'jorge.espinoza458@yahoo.com', estado: 'Activo' },
-  { id: 3, nombre: 'Carlos Gómez', rut: '22222222-2', tipo: 'Cliente', fecha: '12/12/2014', correo: 'jorge.espinoza458@yahoo.com', estado: 'Activo' },
-  { id: 4, nombre: 'Carlos Gómez', rut: '22222222-2', tipo: 'Cliente y vendedor', fecha: '12/12/2014', correo: 'jorge.espinoza458@yahoo.com', estado: 'Inactivo' },
-  { id: 5, nombre: 'Carlos Gómez', rut: '22222222-2', tipo: 'Vendedor', fecha: '12/12/2014', correo: 'jorge.espinoza458@yahoo.com', estado: 'Activo' },
-  { id: 6, nombre: 'Carlos Gómez', rut: '22222222-2', tipo: 'Cliente', fecha: '12/12/2014', correo: 'jorge.espinoza458@yahoo.com', estado: 'Inactivo' },
-  { id: 7, nombre: 'Carlos Gómez', rut: '22222222-2', tipo: 'Vendedor', fecha: '12/12/2014', correo: 'jorge.espinoza458@yahoo.com', estado: 'Activo' },
+const TIPOS = [
+  'Todos',
+  'cliente',
+  'vendedor',
+  'cliente y vendedor',
+  'administrador',
 ];
 
-const TIPOS = ['Todos', 'Cliente', 'Vendedor', 'Cliente y vendedor'];
-const ESTADOS = ['Todos', 'Activo', 'Inactivo'];
+const ESTADOS = ['Todos', 'activo', 'inactivo'];
+
+const normalizar = (texto) =>
+  String(texto ?? '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+
+const limpiarRut = (rut) => String(rut ?? '').replace(/[.-]/g, '');
+
+const fecha = (valor) => {
+  if (!valor) return 'No disponible';
+
+  const partes = String(valor).slice(0, 10).split('-');
+
+  if (partes.length !== 3) return String(valor);
+
+  return `${partes[2]}/${partes[1]}/${partes[0]}`;
+};
+
+const nombreTipo = (tipo) => {
+  const valor = normalizar(tipo);
+
+  if (valor === 'admin' || valor === 'administrador') {
+    return 'Administrador';
+  }
+
+  if (valor === 'cliente y vendedor') return 'Cliente y vendedor';
+  if (valor === 'vendedor') return 'Vendedor';
+
+  return 'Cliente';
+};
+
+const estadoUsuario = (estado) =>
+  normalizar(estado) === 'activo' ? 'Activo' : 'Inactivo';
+
+const FORMULARIO_VACIO = {
+  rut: '',
+  nombre: '',
+  correo: '',
+  clave: '',
+  fechaNacimiento: '',
+  tipo: 'cliente',
+};
 
 export default function AdminUserScreen({ onBack }) {
   const insets = useSafeAreaInsets();
-  const { openNotifications, unreadNotificationsCount, showToast } = useStore();
 
-  const [usuarios, setUsuarios] = useState(USUARIOS_DEMO);
+  const {
+    openNotifications,
+    unreadNotificationsCount,
+    showToast,
+  } = useStore();
+
+  const [usuarios, setUsuarios] = useState([]);
+
   const [busqueda, setBusqueda] = useState('');
   const [filtroTipo, setFiltroTipo] = useState('Todos');
   const [filtroEstado, setFiltroEstado] = useState('Todos');
 
-  // Filtrar usuarios por nombre, RUT, tipo y estado.
+  const [cargando, setCargando] = useState(true);
+  const [refrescando, setRefrescando] = useState(false);
+  const [guardando, setGuardando] = useState(false);
+
+  const [error, setError] = useState('');
+
+  const [modalVisible, setModalVisible] = useState(false);
+  const [usuarioEditando, setUsuarioEditando] = useState(null);
+  const [formulario, setFormulario] = useState(FORMULARIO_VACIO);
+
+  // --------------------------------------------------
+  // CARGAR USUARIOS DESDE EL BACKEND
+  // --------------------------------------------------
+
+  const cargarUsuarios = useCallback(async (refresh = false) => {
+    if (refresh) {
+      setRefrescando(true);
+    } else {
+      setCargando(true);
+    }
+
+    try {
+      const lista = await listarUsuarios();
+
+      setUsuarios(lista);
+      setError('');
+    } catch (e) {
+      setError(e?.message || 'No se pudieron cargar los usuarios.');
+    } finally {
+      setCargando(false);
+      setRefrescando(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    cargarUsuarios();
+  }, [cargarUsuarios]);
+
+  // --------------------------------------------------
+  // FILTROS Y BÚSQUEDA
+  // --------------------------------------------------
+
   const usuariosFiltrados = useMemo(() => {
-    const texto = busqueda.trim().toLowerCase();
+    const texto = normalizar(busqueda.trim());
+    const textoRut = limpiarRut(texto);
 
     return usuarios.filter((usuario) => {
       const coincideBusqueda =
-        usuario.nombre.toLowerCase().includes(texto) ||
-        usuario.rut.toLowerCase().includes(texto);
+        texto === '' ||
+        normalizar(usuario.nombre).includes(texto) ||
+        (textoRut !== '' &&
+          limpiarRut(usuario.rut).includes(textoRut));
 
       const coincideTipo =
         filtroTipo === 'Todos' ||
-        usuario.tipo.toLowerCase().includes(filtroTipo.toLowerCase());
+        normalizar(usuario.tipo) === normalizar(filtroTipo);
 
       const coincideEstado =
         filtroEstado === 'Todos' ||
-        usuario.estado === filtroEstado;
+        normalizar(usuario.estado) === normalizar(filtroEstado);
 
       return coincideBusqueda && coincideTipo && coincideEstado;
     });
   }, [usuarios, busqueda, filtroTipo, filtroEstado]);
-
-  const mostrarAccionPendiente = (accion) => {
-    showToast(`${accion}: función pendiente de conectar.`, 'info');
-  };
-
-  const verUsuario = (usuario) => {
-    Alert.alert(
-      'Información del usuario',
-      `Nombre: ${usuario.nombre}\nRUT: ${usuario.rut}\nTipo: ${usuario.tipo}\nCorreo: ${usuario.correo}\nEstado: ${usuario.estado}`,
-      [{ text: 'Cerrar' }]
-    );
-  };
-
-  const eliminarUsuario = (usuario) => {
-    Alert.alert(
-      'Eliminar usuario',
-      `¿Estás seguro de que deseas eliminar a ${usuario.nombre}?`,
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Eliminar',
-          style: 'destructive',
-          onPress: () => {
-            setUsuarios((actuales) =>
-              actuales.filter((u) => u.id !== usuario.id)
-            );
-            showToast('Usuario eliminado de la lista temporal.', 'success');
-          },
-        },
-      ]
-    );
-  };
 
   const cambiarFiltroTipo = () => {
     const indice = TIPOS.indexOf(filtroTipo);
@@ -104,8 +159,195 @@ export default function AdminUserScreen({ onBack }) {
     setFiltroEstado(ESTADOS[(indice + 1) % ESTADOS.length]);
   };
 
+  // --------------------------------------------------
+  // CREAR Y EDITAR USUARIOS
+  // --------------------------------------------------
+
+  const abrirNuevo = () => {
+    setUsuarioEditando(null);
+    setFormulario(FORMULARIO_VACIO);
+    setModalVisible(true);
+  };
+
+  const abrirEditar = (usuario) => {
+    setUsuarioEditando(usuario);
+
+    setFormulario({
+      rut: usuario.rut ?? '',
+      nombre: usuario.nombre ?? '',
+      correo: usuario.correo ?? '',
+      clave: '',
+      fechaNacimiento: usuario.fechaNacimiento ?? '',
+      tipo: usuario.tipo ?? 'cliente',
+    });
+
+    setModalVisible(true);
+  };
+
+  const cerrarModal = () => {
+    if (guardando) return;
+
+    setModalVisible(false);
+    setUsuarioEditando(null);
+    setFormulario(FORMULARIO_VACIO);
+  };
+
+  const cambiarCampo = (campo, valor) => {
+    setFormulario((actual) => ({
+      ...actual,
+      [campo]: valor,
+    }));
+  };
+
+  const guardarUsuario = async () => {
+    const datos = {
+      ...formulario,
+      rut: formulario.rut.trim(),
+      nombre: formulario.nombre.trim(),
+      correo: formulario.correo.trim(),
+      fechaNacimiento: formulario.fechaNacimiento.trim(),
+      tipo: formulario.tipo,
+    };
+
+    if (!datos.nombre || !datos.correo || !datos.fechaNacimiento) {
+      Alert.alert(
+        'Datos incompletos',
+        'Completa el nombre, correo y fecha de nacimiento.'
+      );
+      return;
+    }
+
+    if (!usuarioEditando && (!datos.rut || !datos.clave)) {
+      Alert.alert(
+        'Datos incompletos',
+        'Para crear un usuario debes ingresar su RUT y contraseña.'
+      );
+      return;
+    }
+
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(datos.fechaNacimiento)) {
+      Alert.alert(
+        'Fecha incorrecta',
+        'Ingresa la fecha en formato AAAA-MM-DD. Ejemplo: 2000-12-25.'
+      );
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(datos.correo)) {
+      Alert.alert('Correo incorrecto', 'Ingresa un correo válido.');
+      return;
+    }
+
+    setGuardando(true);
+
+    try {
+      if (usuarioEditando) {
+        const actualizado = await actualizarUsuario(
+          usuarioEditando.rut,
+          datos
+        );
+
+        setUsuarios((actuales) =>
+          actuales.map((u) =>
+            u.id === usuarioEditando.id ? actualizado : u
+          )
+        );
+
+        showToast('Usuario actualizado correctamente.', 'success');
+      } else {
+        const nuevo = await crearUsuario(datos);
+
+        setUsuarios((actuales) => [...actuales, nuevo]);
+
+        // Limpiar filtros para mostrar el usuario recién creado.
+        setBusqueda('');
+        setFiltroTipo('Todos');
+        setFiltroEstado('Todos');
+
+        showToast('Usuario creado correctamente.', 'success');
+      }
+
+      setModalVisible(false);
+      setUsuarioEditando(null);
+      setFormulario(FORMULARIO_VACIO);
+    } catch (e) {
+      Alert.alert(
+        'No se pudo guardar',
+        e?.message || 'Ocurrió un error al guardar el usuario.'
+      );
+    } finally {
+      setGuardando(false);
+    }
+  };
+
+  // --------------------------------------------------
+  // VER INFORMACIÓN
+  // --------------------------------------------------
+
+  const verUsuario = (usuario) => {
+    Alert.alert(
+      'Información del usuario',
+      `Nombre: ${usuario.nombre}\n\n` +
+      `RUT: ${usuario.rut}\n\n` +
+      `Correo: ${usuario.correo}\n\n` +
+      `Tipo: ${nombreTipo(usuario.tipo)}\n\n` +
+      `Fecha de registro: ${fecha(usuario.registro)}\n\n` +
+      `Estado: ${estadoUsuario(usuario.estado)}`,
+      [{ text: 'Cerrar' }]
+    );
+  };
+
+  // --------------------------------------------------
+  // ELIMINAR USUARIOS
+  // --------------------------------------------------
+
+  const eliminarUsuario = (usuario) => {
+    if (usuario.tieneRegistros) {
+      Alert.alert(
+        'No se puede eliminar',
+        `No es posible eliminar a ${usuario.nombre} porque tiene ventas, productos u otros registros asociados.`
+      );
+      return;
+    }
+
+    Alert.alert(
+      'Eliminar usuario',
+      `¿Seguro que deseas eliminar a "${usuario.nombre}"?\n\nEsta acción no se puede deshacer.`,
+      [
+        {
+          text: 'Cancelar',
+          style: 'cancel',
+        },
+        {
+          text: 'Eliminar',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await eliminarUsuarioApi(usuario.rut);
+
+              setUsuarios((actuales) =>
+                actuales.filter((u) => u.id !== usuario.id)
+              );
+
+              showToast('Usuario eliminado correctamente.', 'success');
+            } catch (e) {
+              Alert.alert(
+                'Error al eliminar',
+                e?.message || 'No se pudo eliminar el usuario.'
+              );
+            }
+          },
+        },
+      ]
+    );
+  };
+
+  // --------------------------------------------------
+  // TARJETA DE USUARIO
+  // --------------------------------------------------
+
   const renderUsuario = (usuario) => {
-    const activo = usuario.estado === 'Activo';
+    const activo = normalizar(usuario.estado) === 'activo';
 
     return (
       <View key={usuario.id} style={styles.userCard}>
@@ -125,7 +367,7 @@ export default function AdminUserScreen({ onBack }) {
 
             <TouchableOpacity
               style={styles.actionButton}
-              onPress={() => mostrarAccionPendiente('Editar usuario')}
+              onPress={() => abrirEditar(usuario)}
             >
               <Ionicons name="pencil" size={14} color="#333333" />
               <Text style={styles.actionText}>Editar</Text>
@@ -142,18 +384,168 @@ export default function AdminUserScreen({ onBack }) {
         </View>
 
         <Text style={styles.userDetails}>
-          Rut: {usuario.rut} | Tipo: {usuario.tipo} | Registro: {usuario.fecha}
+          Rut: {usuario.rut} | Tipo: {nombreTipo(usuario.tipo)} | Registro: {fecha(usuario.registro)}
         </Text>
 
         <Text style={styles.userDetails} numberOfLines={1}>
           Correo electrónico: {usuario.correo} | Estado:{' '}
           <Text style={activo ? styles.activeText : styles.inactiveText}>
-            {usuario.estado}
+            {activo ? 'Activo' : 'Inactivo'}
           </Text>
         </Text>
       </View>
     );
   };
+
+  // --------------------------------------------------
+  // FORMULARIO DE CREACIÓN Y EDICIÓN
+  // --------------------------------------------------
+
+  const renderFormulario = () => (
+    <Modal
+      visible={modalVisible}
+      transparent
+      animationType="slide"
+      onRequestClose={cerrarModal}
+    >
+      <KeyboardAvoidingView
+        style={styles.modalOverlay}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <View style={styles.modalContent}>
+          <View style={styles.modalHeader}>
+            <Text style={styles.modalTitle}>
+              {usuarioEditando ? 'Editar usuario' : 'Nuevo usuario'}
+            </Text>
+
+            <TouchableOpacity
+              onPress={cerrarModal}
+              disabled={guardando}
+            >
+              <Ionicons name="close" size={25} color="#444444" />
+            </TouchableOpacity>
+          </View>
+
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+            <Text style={styles.inputLabel}>RUT</Text>
+            <TextInput
+              style={[
+                styles.formInput,
+                usuarioEditando && styles.disabledInput,
+              ]}
+              value={formulario.rut}
+              onChangeText={(v) => cambiarCampo('rut', v)}
+              placeholder="Ej: 12345678-9"
+              editable={!usuarioEditando}
+              autoCapitalize="none"
+            />
+
+            <Text style={styles.inputLabel}>Nombre completo</Text>
+            <TextInput
+              style={styles.formInput}
+              value={formulario.nombre}
+              onChangeText={(v) => cambiarCampo('nombre', v)}
+              placeholder="Nombre del usuario"
+            />
+
+            <Text style={styles.inputLabel}>Correo electrónico</Text>
+            <TextInput
+              style={styles.formInput}
+              value={formulario.correo}
+              onChangeText={(v) => cambiarCampo('correo', v)}
+              placeholder="correo@ejemplo.com"
+              keyboardType="email-address"
+              autoCapitalize="none"
+            />
+
+            <Text style={styles.inputLabel}>
+              {usuarioEditando
+                ? 'Nueva contraseña (opcional)'
+                : 'Contraseña'}
+            </Text>
+            <TextInput
+              style={styles.formInput}
+              value={formulario.clave}
+              onChangeText={(v) => cambiarCampo('clave', v)}
+              placeholder="Contraseña"
+              secureTextEntry
+            />
+
+            <Text style={styles.inputLabel}>Fecha de nacimiento</Text>
+            <TextInput
+              style={styles.formInput}
+              value={formulario.fechaNacimiento}
+              onChangeText={(v) =>
+                cambiarCampo('fechaNacimiento', v)
+              }
+              placeholder="AAAA-MM-DD"
+            />
+
+            <Text style={styles.inputLabel}>Tipo de usuario</Text>
+
+            <View style={styles.roleOptions}>
+              {TIPOS.filter((t) => t !== 'Todos').map((tipo) => {
+                const seleccionado =
+                  normalizar(formulario.tipo) === normalizar(tipo);
+
+                return (
+                  <TouchableOpacity
+                    key={tipo}
+                    style={[
+                      styles.roleOption,
+                      seleccionado && styles.roleOptionSelected,
+                    ]}
+                    onPress={() => cambiarCampo('tipo', tipo)}
+                  >
+                    <Text
+                      style={[
+                        styles.roleOptionText,
+                        seleccionado && styles.roleOptionTextSelected,
+                      ]}
+                    >
+                      {nombreTipo(tipo)}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+
+            <TouchableOpacity
+              style={[
+                styles.saveButton,
+                guardando && styles.disabledButton,
+              ]}
+              onPress={guardarUsuario}
+              disabled={guardando}
+            >
+              {guardando ? (
+                <ActivityIndicator color={COLORS.white} />
+              ) : (
+                <Text style={styles.saveButtonText}>
+                  {usuarioEditando ? 'Guardar cambios' : 'Crear usuario'}
+                </Text>
+              )}
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.cancelButton}
+              onPress={cerrarModal}
+              disabled={guardando}
+            >
+              <Text style={styles.cancelButtonText}>Cancelar</Text>
+            </TouchableOpacity>
+          </ScrollView>
+        </View>
+      </KeyboardAvoidingView>
+    </Modal>
+  );
+
+  // --------------------------------------------------
+  // PANTALLA PRINCIPAL
+  // --------------------------------------------------
 
   return (
     <View style={styles.screen}>
@@ -190,6 +582,13 @@ export default function AdminUserScreen({ onBack }) {
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refrescando}
+            onRefresh={() => cargarUsuarios(true)}
+            tintColor={COLORS.primary}
+          />
+        }
       >
         {/* TITULO */}
         <Text style={styles.panelLabel}>Panel de administrador</Text>
@@ -234,14 +633,16 @@ export default function AdminUserScreen({ onBack }) {
           )}
         </View>
 
-        {/* FILTROS Y NUEVO USUARIO */}
+        {/* FILTROS */}
         <View style={styles.filterRow}>
           <TouchableOpacity
             style={styles.filterButton}
             onPress={cambiarFiltroTipo}
           >
             <Ionicons name="options-outline" size={15} color="#444444" />
-            <Text style={styles.filterText}>Tipo: {filtroTipo}</Text>
+            <Text style={styles.filterText}>
+              Tipo: {filtroTipo === 'Todos' ? 'Todos' : nombreTipo(filtroTipo)}
+            </Text>
             <Ionicons name="chevron-down" size={13} color="#444444" />
           </TouchableOpacity>
 
@@ -250,13 +651,15 @@ export default function AdminUserScreen({ onBack }) {
             onPress={cambiarFiltroEstado}
           >
             <Ionicons name="options-outline" size={15} color="#444444" />
-            <Text style={styles.filterText}>Estado: {filtroEstado}</Text>
+            <Text style={styles.filterText}>
+              Estado: {filtroEstado === 'Todos' ? 'Todos' : estadoUsuario(filtroEstado)}
+            </Text>
             <Ionicons name="chevron-down" size={13} color="#444444" />
           </TouchableOpacity>
 
           <TouchableOpacity
             style={styles.newButton}
-            onPress={() => mostrarAccionPendiente('Nuevo usuario')}
+            onPress={abrirNuevo}
           >
             <Ionicons name="add" size={15} color={COLORS.white} />
             <Text style={styles.newButtonText}>Nuevo</Text>
@@ -270,7 +673,27 @@ export default function AdminUserScreen({ onBack }) {
           </Text>
         </View>
 
-        {usuariosFiltrados.length > 0 ? (
+        {cargando ? (
+          <View style={styles.stateBox}>
+            <ActivityIndicator size="large" color={COLORS.primary} />
+            <Text style={styles.emptyText}>Cargando usuarios...</Text>
+          </View>
+        ) : error ? (
+          <View style={styles.stateBox}>
+            <Ionicons
+              name="alert-circle-outline"
+              size={35}
+              color={COLORS.primary}
+            />
+            <Text style={styles.emptyText}>{error}</Text>
+            <TouchableOpacity
+              style={styles.retryButton}
+              onPress={() => cargarUsuarios()}
+            >
+              <Text style={styles.retryText}>Reintentar</Text>
+            </TouchableOpacity>
+          </View>
+        ) : usuariosFiltrados.length > 0 ? (
           usuariosFiltrados.map(renderUsuario)
         ) : (
           <View style={styles.emptyBox}>
@@ -285,9 +708,15 @@ export default function AdminUserScreen({ onBack }) {
           </View>
         )}
       </ScrollView>
+
+      {renderFormulario()}
     </View>
   );
 }
+
+// --------------------------------------------------
+// ESTILOS
+// --------------------------------------------------
 
 const styles = StyleSheet.create({
   screen: {
@@ -295,7 +724,6 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
   },
 
-  // ENCABEZADO
   brandHeader: {
     backgroundColor: COLORS.primary,
     paddingHorizontal: 16,
@@ -332,7 +760,6 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.white,
   },
 
-  // CONTENIDO
   scroll: {
     flex: 1,
   },
@@ -375,7 +802,6 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
 
-  // BUSCADOR
   searchBox: {
     height: 42,
     backgroundColor: COLORS.white,
@@ -395,7 +821,6 @@ const styles = StyleSheet.create({
     paddingVertical: 0,
   },
 
-  // FILTROS
   filterRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -436,7 +861,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
 
-  // LISTADO
   listHeader: {
     marginBottom: 7,
   },
@@ -510,8 +934,16 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
 
-  // SIN RESULTADOS
   emptyBox: {
+    backgroundColor: COLORS.white,
+    borderRadius: 14,
+    padding: 28,
+    alignItems: 'center',
+    gap: 10,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  stateBox: {
     backgroundColor: COLORS.white,
     borderRadius: 14,
     padding: 28,
@@ -524,5 +956,110 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
     fontSize: 13,
     textAlign: 'center',
+  },
+  retryButton: {
+    backgroundColor: COLORS.primary,
+    borderRadius: 9,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+  },
+  retryText: {
+    color: COLORS.white,
+    fontWeight: '700',
+  },
+
+  // MODAL
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    justifyContent: 'center',
+    padding: 18,
+  },
+  modalContent: {
+    backgroundColor: COLORS.white,
+    borderRadius: 18,
+    padding: 18,
+    maxHeight: '90%',
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  modalTitle: {
+    fontSize: 19,
+    fontWeight: '800',
+    color: '#29252E',
+  },
+  inputLabel: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#444444',
+    marginBottom: 6,
+    marginTop: 10,
+  },
+  formInput: {
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 11,
+    fontSize: 13,
+    color: COLORS.textPrimary,
+    backgroundColor: '#FFFFFF',
+  },
+  disabledInput: {
+    backgroundColor: '#F0F0F0',
+    color: '#888888',
+  },
+  roleOptions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 7,
+    marginTop: 4,
+  },
+  roleOption: {
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 9,
+    paddingHorizontal: 10,
+    paddingVertical: 9,
+  },
+  roleOptionSelected: {
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
+  },
+  roleOptionText: {
+    fontSize: 11,
+    color: '#444444',
+    fontWeight: '600',
+  },
+  roleOptionTextSelected: {
+    color: COLORS.white,
+  },
+  saveButton: {
+    backgroundColor: COLORS.primary,
+    borderRadius: 11,
+    padding: 14,
+    alignItems: 'center',
+    marginTop: 22,
+  },
+  saveButtonText: {
+    color: COLORS.white,
+    fontWeight: '700',
+    fontSize: 14,
+  },
+  disabledButton: {
+    opacity: 0.6,
+  },
+  cancelButton: {
+    padding: 13,
+    alignItems: 'center',
+    marginTop: 5,
+  },
+  cancelButtonText: {
+    color: '#555555',
+    fontWeight: '600',
   },
 });
