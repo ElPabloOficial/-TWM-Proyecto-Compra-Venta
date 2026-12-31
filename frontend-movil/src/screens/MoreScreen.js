@@ -24,6 +24,7 @@ import SellerServicesScreen from './SellerServicesScreen';
 import PurchaseHistoryScreen from './PurchaseHistoryScreen';
 import OrderTrackingScreen from './OrderTrackingScreen';
 import ShipmentTrackingScreen from './ShipmentTrackingScreen';
+import ShippingCostsScreen from './ShippingCostsScreen';
 import { COLORS } from '../theme/colors';
 
 function MenuRow({ icon, label, badge, onPress, isLast }) {
@@ -165,6 +166,10 @@ export default function MoreScreen({
 
   if (activeSub === 'admin-users' && esAdmin && typeof AdminUserScreen === 'function') {
     return <AdminUserScreen onBack={onBack} />;
+  }
+
+  if (activeSub === 'admin-envios' && esAdmin) {
+    return <ShippingCostsScreen key={user.rut} onBack={onBack} />;
   }
 
   if (activeSub === 'devolucion' && user) {
@@ -324,6 +329,7 @@ export default function MoreScreen({
         { key: 'admin', label: 'Panel de administración', icon: 'shield-checkmark-outline', onPress: () => abrirFuncion('Panel de administración') },
         { key: 'admin-users', label: 'Gestión de usuarios', icon: 'people-outline', onPress: () => typeof AdminUserScreen === 'function' ? abrirSub('admin-users') : abrirFuncion('Gestión de usuarios') },
         { key: 'admin-cats', label: 'Categorías', icon: 'pricetags-outline', onPress: () => abrirFuncion('Categorías') },
+        { key: 'admin-envios', label: 'Costos de envío', icon: 'car-outline', onPress: () => abrirSub('admin-envios') },
         { key: 'admin-mod', label: 'Moderación de mensajes', icon: 'flag-outline', onPress: () => abrirFuncion('Moderación de mensajes') },
       ]
     : [];
