@@ -23,6 +23,7 @@ import InventoryScreen from './InventoryScreen';
 import SellerServicesScreen from './SellerServicesScreen';
 import PurchaseHistoryScreen from './PurchaseHistoryScreen';
 import OrderTrackingScreen from './OrderTrackingScreen';
+import ShipmentTrackingScreen from './ShipmentTrackingScreen';
 import { COLORS } from '../theme/colors';
 
 function MenuRow({ icon, label, badge, onPress, isLast }) {
@@ -189,6 +190,17 @@ export default function MoreScreen({
     return <ReviewsScreen onBack={onBack} onSearchCatalog={onOpenCatalog} />;
   }
 
+  if (activeSub === 'seguimiento-despachos' && esVendedor) {
+    return (
+      <ShipmentTrackingScreen
+        key={user.rut}
+        onBack={onBack}
+        onSearchCatalog={onOpenCatalog}
+        onOpenOrder={(idVenta) => abrirSub('seguimiento-envio', { idVenta })}
+      />
+    );
+  }
+
   if (activeSub === 'inventario' && user && esVendedor) {
     return <InventoryScreen onBack={onBack} />;
   }
@@ -294,6 +306,12 @@ export default function MoreScreen({
           onPress: () => abrirSub('servicios'),
         },
         { key: 'cotizaciones-v', label: 'Cotizaciones recibidas', icon: 'receipt-outline', onPress: () => abrirFuncion('Cotizaciones recibidas') },
+        {
+          key: 'seguimiento-despachos',
+          label: 'Seguimiento de despachos',
+          icon: 'cube-outline',
+          onPress: () => abrirSub('seguimiento-despachos'),
+        },
         { key: 'despachos', label: 'Costos de envío', icon: 'car-outline', onPress: () => abrirFuncion('Costos de envío') },
         { key: 'devoluciones-v', label: 'Gestión de devoluciones', icon: 'file-tray-full-outline', onPress: () => abrirSub('devoluciones') },
         { key: 'resenas-v', label: 'Reseñas recibidas', icon: 'star-half-outline', onPress: () => abrirSub('resenas') },

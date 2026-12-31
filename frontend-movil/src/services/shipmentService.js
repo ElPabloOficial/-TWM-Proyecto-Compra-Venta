@@ -46,6 +46,20 @@ const adaptarDespacho = (d) => ({
   })),
 });
 
+// Transportistas registrados en la tabla EmpresaDespacho (GET /despachos/empresas)
+export async function listarTransportistas() {
+  const datos = await pedir('/despachos/empresas');
+  return (datos ?? [])
+    .map((e) => (typeof e === 'string' ? e : e?.nombre))
+    .filter(Boolean);
+}
+
+// GET /api/despachos/mis-despachos: lista los despachos de las ventas del vendedor.
+export async function listarDespachosVendedor() {
+  const datos = await pedir('/despachos/mis-despachos');
+  return (datos ?? []).map(adaptarDespacho);
+}
+
 export async function obtenerDespacho(idVenta) {
   if (idVenta == null || idVenta === '') {
     throw new Error('No se recibió el identificador de la compra.');
@@ -57,5 +71,25 @@ export async function obtenerDespacho(idVenta) {
     throw new Error('No encontramos información de despacho para esta compra.');
   }
 
+  return adaptarDespacho(datos);
+}
+
+// PUT /api/despachos/venta/{idVenta}/avanzar: pasa el despacho a la etapa siguiente.
+// Para pasar a "Despachado" pide seguimiento y medidas del paquete (y transportista si no viene en la compra).
+export async function avanzarDespacho(
+  idVenta,
+  { transportista, seguimiento, ancho, alto, fondo } = {}
+) {
+  const body = {};
+  if (transportista) body.transportista = transportista;
+  if (String(seguimiento ?? '').trim()) body.seguimiento = String(seguimiento).trim();
+  if (Number(ancho) > 0) body.ancho = Number(ancho);
+  if (Number(alto) > 0) body.alto = Number(alto);
+  if (Number(fondo) > 0) body.fondo = Number(fondo);
+
+  const datos = await pedir(
+    `/despachos/venta/${encodeURIComponent(idVenta)}/avanzar`,
+    { method: 'PUT', body }
+  );
   return adaptarDespacho(datos);
 }

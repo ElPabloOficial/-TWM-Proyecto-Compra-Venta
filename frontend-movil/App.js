@@ -29,7 +29,7 @@ function mismaRuta(a, b) {
     case 'tab':
       return a.tab === b.tab;
     case 'moreSub':
-      return a.sub === b.sub;
+      return a.sub === b.sub && (a.sub !== 'seguimiento-envio' || a.idVenta === b.idVenta);
     case 'item':
       return a.tipo === b.tipo && a.id === b.id;
     case 'wishlist':
@@ -50,8 +50,9 @@ function MainApp() {
   const activeTab = route.tab || 'inicio';
   const customerActivity = route.name === 'moreSub' && user &&
     ['mis-resenas', 'devolucion', 'seguimiento-devoluciones'].includes(route.sub);
-  const sellerActivity = route.name === 'moreSub' && ['resenas', 'devoluciones'].includes(route.sub) &&
+  const sellerActivity = route.name === 'moreSub' && ['resenas', 'devoluciones', 'seguimiento-despachos'].includes(route.sub) &&
     ['vendedor', 'ambos'].includes(String(user?.tipousuario ?? user?.role ?? '').trim().toLowerCase());
+  const sellerShipments = sellerActivity && route.sub === 'seguimiento-despachos';
 
   const pushRoute = useCallback((nextRouteOrFn) => {
     setNav((prev) => {
@@ -258,10 +259,13 @@ function MainApp() {
       <ToastBanner toast={toast} onDismiss={hideToast} />
       <BottomTabBar
         variant={customerActivity ? 'cliente' : sellerActivity ? 'vendedor' : undefined}
-        activeTab={customerActivity ? 'perfil' : activeTab}
+        activeTab={customerActivity ? 'perfil' : sellerShipments ? 'pedidos' : activeTab}
         onSelectTab={(tab) => {
           if (['perfil', 'inventario', 'servicios'].includes(tab)) return handleOpenMoreSub(tab);
-          if (tab === 'pedidos') return showToast('Pedidos aún no está disponible', 'info');
+          if (tab === 'pedidos') {
+            if (sellerShipments) return;
+            return showToast('Pedidos aún no está disponible', 'info');
+          }
           resetToTab(tab);
         }}
         cartCount={cartCount}
