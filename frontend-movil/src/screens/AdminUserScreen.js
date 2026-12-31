@@ -1,18 +1,11 @@
-
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect, useCallback } from 'react';
 import {ActivityIndicator,Alert,Image,KeyboardAvoidingView,Modal,Platform,RefreshControl,ScrollView,StyleSheet,
   Text,TextInput,TouchableOpacity,View,} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../context/StoreContext';
 import { COLORS } from '../theme/colors';
-
-import {
-  listarUsuarios,
-  crearUsuario,
-  actualizarUsuario,
-  eliminarUsuario as eliminarUsuarioApi,
-} from '../services/adminService';
+import {listarUsuarios,crearUsuario,actualizarUsuario,eliminarUsuario as eliminarUsuarioApi,} from '../services/adminService';
 
 const LOGO = require('../../assets/logo.png');
 
@@ -94,10 +87,7 @@ export default function AdminUserScreen({ onBack }) {
   const [usuarioEditando, setUsuarioEditando] = useState(null);
   const [formulario, setFormulario] = useState(FORMULARIO_VACIO);
 
-  // --------------------------------------------------
   // CARGAR USUARIOS DESDE EL BACKEND
-  // --------------------------------------------------
-
   const cargarUsuarios = useCallback(async (refresh = false) => {
     if (refresh) {
       setRefrescando(true);
@@ -122,10 +112,7 @@ export default function AdminUserScreen({ onBack }) {
     cargarUsuarios();
   }, [cargarUsuarios]);
 
-  // --------------------------------------------------
-  // FILTROS Y BÚSQUEDA
-  // --------------------------------------------------
-
+  // FILTROS Y BUSQUEDA 
   const usuariosFiltrados = useMemo(() => {
     const texto = normalizar(busqueda.trim());
     const textoRut = limpiarRut(texto);
@@ -159,10 +146,7 @@ export default function AdminUserScreen({ onBack }) {
     setFiltroEstado(ESTADOS[(indice + 1) % ESTADOS.length]);
   };
 
-  // --------------------------------------------------
   // CREAR Y EDITAR USUARIOS
-  // --------------------------------------------------
-
   const abrirNuevo = () => {
     setUsuarioEditando(null);
     setFormulario(FORMULARIO_VACIO);
@@ -280,10 +264,7 @@ export default function AdminUserScreen({ onBack }) {
     }
   };
 
-  // --------------------------------------------------
   // VER INFORMACIÓN
-  // --------------------------------------------------
-
   const verUsuario = (usuario) => {
     Alert.alert(
       'Información del usuario',
@@ -342,10 +323,7 @@ export default function AdminUserScreen({ onBack }) {
     );
   };
 
-  // --------------------------------------------------
   // TARJETA DE USUARIO
-  // --------------------------------------------------
-
   const renderUsuario = (usuario) => {
     const activo = normalizar(usuario.estado) === 'activo';
 
@@ -397,10 +375,7 @@ export default function AdminUserScreen({ onBack }) {
     );
   };
 
-  // --------------------------------------------------
   // FORMULARIO DE CREACIÓN Y EDICIÓN
-  // --------------------------------------------------
-
   const renderFormulario = () => (
     <Modal
       visible={modalVisible}
@@ -543,13 +518,9 @@ export default function AdminUserScreen({ onBack }) {
     </Modal>
   );
 
-  // --------------------------------------------------
   // PANTALLA PRINCIPAL
-  // --------------------------------------------------
-
   return (
     <View style={styles.screen}>
-      {/* ENCABEZADO */}
       <View
         style={[
           styles.brandHeader,
@@ -590,7 +561,6 @@ export default function AdminUserScreen({ onBack }) {
           />
         }
       >
-        {/* TITULO */}
         <Text style={styles.panelLabel}>Panel de administrador</Text>
 
         <View style={styles.titleRow}>
@@ -633,7 +603,6 @@ export default function AdminUserScreen({ onBack }) {
           )}
         </View>
 
-        {/* FILTROS */}
         <View style={styles.filterRow}>
           <TouchableOpacity
             style={styles.filterButton}
@@ -713,10 +682,6 @@ export default function AdminUserScreen({ onBack }) {
     </View>
   );
 }
-
-// --------------------------------------------------
-// ESTILOS
-// --------------------------------------------------
 
 const styles = StyleSheet.create({
   screen: {
