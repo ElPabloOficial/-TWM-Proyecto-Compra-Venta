@@ -390,7 +390,7 @@ export default function MessagesScreen({
 
         <KeyboardAvoidingView
           style={styles.flex}
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          behavior="padding"
         >
           <View style={styles.chatHeader}>
             <TouchableOpacity
@@ -791,7 +791,7 @@ export default function MessagesScreen({
       >
         <KeyboardAvoidingView
           style={styles.modalBackdrop}
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          behavior="padding"
         >
           <View
             style={[

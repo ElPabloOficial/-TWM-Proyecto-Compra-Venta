@@ -385,7 +385,7 @@ export default function AdminUserScreen({ onBack }) {
     >
       <KeyboardAvoidingView
         style={styles.modalOverlay}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior="padding"
       >
         <View style={styles.modalContent}>
           <View style={styles.modalHeader}>

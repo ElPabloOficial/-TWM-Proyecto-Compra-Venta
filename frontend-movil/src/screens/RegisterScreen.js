@@ -665,12 +665,13 @@ export default function RegisterScreen({ onBackToLogin, onCompleteNeedsProfile }
 
       <KeyboardAvoidingView
         style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior="padding"
       >
         <ScrollView
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
         >
           {/* Botón volver + Crear Cuenta */}
           <View style={styles.titleRow}>

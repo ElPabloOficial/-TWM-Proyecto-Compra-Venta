@@ -138,7 +138,7 @@ export default function ProfileDetails({ onBack, onGoHome, onAddresses, onNotifi
   }
 
   return (
-    <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={styles.screen} behavior="padding">
       <HomeHeader searchValue={search} onSearchChange={setSearch}
         onSearchSubmit={() => proceed(() => onSearchCatalog?.(search.trim() ? { q: search.trim() } : {}))}
         onNotificationsPress={() => proceed(onNotifications)} unreadCount={unreadNotificationsCount} />

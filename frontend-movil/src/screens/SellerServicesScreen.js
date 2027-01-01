@@ -20,6 +20,7 @@ import DatePickerField from '../components/DatePickerField';
 import SelectPicker from '../components/SelectPicker';
 import ImagePickerCard from '../components/ImagePickerCard';
 import { useStore } from '../context/StoreContext';
+import useKeyboardVisible from '../hooks/useKeyboardVisible';
 import {
   formatoMiles,
   isoADDMMAAAA,
@@ -295,12 +296,13 @@ function ServiceFormModal({
   };
 
   const ofertaNum = Number(form.oferta || 0);
+  const tecladoAbierto = useKeyboardVisible();
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView
         style={styles.modalScreen}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior="padding"
       >
         <View style={[styles.formHeader, { paddingTop: Math.max(insets.top, 8) + 6 }]}>
           <View style={styles.headerLeft}>
@@ -334,6 +336,7 @@ function ServiceFormModal({
           style={styles.modalScroll}
           contentContainerStyle={styles.modalContent}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
           showsVerticalScrollIndicator={false}
         >
           <TouchableOpacity
@@ -534,36 +537,37 @@ function ServiceFormModal({
           )}
         </ScrollView>
 
-        <View
-          style={[
-            styles.modalFooter,
-            // Evita que el pie se expanda cuando Android suma la altura del teclado a insets.bottom.
-            { paddingBottom: Math.max(Math.min(insets.bottom, 48), 12) },
-          ]}
-        >
-          <TouchableOpacity
-            activeOpacity={0.75}
-            style={styles.cancelBtn}
-            onPress={onClose}
-            disabled={guardando}
+        {!tecladoAbierto && (
+          <View
+            style={[
+              styles.modalFooter,
+              { paddingBottom: Math.max(Math.min(insets.bottom, 48), 12) },
+            ]}
           >
-            <Text style={styles.cancelBtnText}>Cancelar</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            activeOpacity={0.85}
-            style={[styles.saveBtn, guardando && styles.btnDisabled]}
-            onPress={handleGuardar}
-            disabled={guardando}
-          >
-            {guardando ? (
-              <ActivityIndicator size="small" color={COLORS.white} />
-            ) : (
-              <Text style={styles.saveBtnText}>
-                {editando ? 'Guardar cambios' : 'Guardar servicio'}
-              </Text>
-            )}
-          </TouchableOpacity>
-        </View>
+            <TouchableOpacity
+              activeOpacity={0.75}
+              style={styles.cancelBtn}
+              onPress={onClose}
+              disabled={guardando}
+            >
+              <Text style={styles.cancelBtnText}>Cancelar</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              activeOpacity={0.85}
+              style={[styles.saveBtn, guardando && styles.btnDisabled]}
+              onPress={handleGuardar}
+              disabled={guardando}
+            >
+              {guardando ? (
+                <ActivityIndicator size="small" color={COLORS.white} />
+              ) : (
+                <Text style={styles.saveBtnText}>
+                  {editando ? 'Guardar cambios' : 'Guardar servicio'}
+                </Text>
+              )}
+            </TouchableOpacity>
+          </View>
+        )}
       </KeyboardAvoidingView>
     </Modal>
   );

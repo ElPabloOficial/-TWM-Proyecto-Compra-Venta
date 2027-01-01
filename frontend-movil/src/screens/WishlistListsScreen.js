@@ -335,7 +335,7 @@ export default function WishlistListsScreen({ onOpenList, onNavigateTab, onOpenC
       <Modal visible={modalVisible} transparent animationType="slide" onRequestClose={cerrarModalForm}>
         <KeyboardAvoidingView
           style={styles.modalBackdrop}
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          behavior="padding"
         >
           <View style={styles.modalCard}>
             <View style={styles.modalHeading}>

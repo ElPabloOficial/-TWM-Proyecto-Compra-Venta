@@ -141,20 +141,12 @@ export default function MoreScreen({
     );
   }
 
-  if (mostrarAdminUsuarios && user) {
-    return (
-      <AdminUserScreen
-        onBack={() => setMostrarAdminUsuarios(false)}
-      />
-    );
+  if (activeSub === 'admin-usuarios' && user) {
+    return <AdminUserScreen onBack={onBack} />;
   }
 
-  if (mostraradminmenssageModeration && user) {
-    return (
-      <MensaggeModerationScreen
-        onBack={() => setMostrarAdminMenssageModeration(false)}
-      />
-    );
+  if (activeSub === 'admin-moderacion' && user) {
+    return <MensaggeModerationScreen onBack={onBack} />;
   }
 
   const tipoUsuario = String(user?.tipousuario ?? user?.role ?? '')
@@ -273,9 +265,9 @@ export default function MoreScreen({
   const adminItems = esAdmin
     ? [
         { key: 'admin', label: 'Panel de administración', icon: 'shield-checkmark-outline', onPress: () => abrirFuncion('Panel de administración') },
-        { key: 'admin-users', label: 'Gestión de usuarios', icon: 'people-outline', onPress: () => setMostrarAdminUsuarios(true) },
+        { key: 'admin-users', label: 'Gestión de usuarios', icon: 'people-outline', onPress: () => abrirSub('admin-usuarios') },
         { key: 'admin-cats', label: 'Categorías', icon: 'pricetags-outline', onPress: () => abrirFuncion('Categorías') },
-        { key: 'admin-mod', label: 'Moderación de mensajes', icon: 'flag-outline', onPress: () => setMostrarAdminMenssageModeration(true) },
+        { key: 'admin-mod', label: 'Moderación de mensajes', icon: 'flag-outline', onPress: () => abrirSub('admin-moderacion') },
       ]
     : [];
 

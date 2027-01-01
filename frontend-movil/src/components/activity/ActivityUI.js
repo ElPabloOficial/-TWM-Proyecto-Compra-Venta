@@ -29,7 +29,7 @@ export function ActivityPage({ title, subtitle, onBack, onSearchCatalog, seller 
   const [query, setQuery] = useState('');
   const { unreadNotificationsCount } = useStore();
   return (
-    <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={s.screen} behavior="padding">
       <HomeHeader hideSearch={seller} roundedSearch searchValue={query} onSearchChange={setQuery} unreadCount={unreadNotificationsCount}
         onSearchSubmit={() => onSearchCatalog(query.trim() ? { q: query.trim() } : {})} />
       <View style={[s.row, s.heading]}>

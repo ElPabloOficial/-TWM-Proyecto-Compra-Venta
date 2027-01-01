@@ -182,7 +182,7 @@ function AdvanceShipmentModal({ despacho, onClose, onConfirmar }) {
     >
       <KeyboardAvoidingView
         style={styles.modalBackdrop}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior="padding"
       >
         <View
           style={[

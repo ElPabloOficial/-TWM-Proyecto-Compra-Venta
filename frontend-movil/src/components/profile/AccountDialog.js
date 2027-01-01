@@ -104,7 +104,7 @@ export default function AccountDialog({ mode, empresa, onClose, onDone }) {
   return (
     <Modal transparent animationType="slide" onRequestClose={() => !busy && onClose()}>
       <KeyboardAvoidingView style={[styles.backdrop, { paddingTop: insets.top + 18 }]}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        behavior="padding">
         <View style={[styles.sheet, { paddingBottom: Math.max(Math.min(insets.bottom, 48), 16) }]}>
           <Text style={styles.title}>{titles[mode]}</Text>
           <ScrollView style={styles.scroll} keyboardShouldPersistTaps="handled">

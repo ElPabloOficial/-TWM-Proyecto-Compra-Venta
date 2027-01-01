@@ -15,6 +15,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../context/StoreContext';
+import useKeyboardVisible from '../hooks/useKeyboardVisible';
 import { cargarRutRecordado } from '../services/authService';
 import { formatearRut, isValidRut } from '../services/format';
 import ProfileDetails from '../components/profile/ProfileDetails';
@@ -39,6 +40,7 @@ export default function ProfileScreen({ onGoHome, onBack, onAddresses, onNotific
   const [intentado, setIntentado] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState('');
+  const tecladoAbierto = useKeyboardVisible();
 
   // Carga el último RUT y la preferencia "Recuérdame" al abrir el login
   useEffect(() => {
@@ -138,11 +140,15 @@ export default function ProfileScreen({ onGoHome, onBack, onAddresses, onNotific
 
       <KeyboardAvoidingView
         style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior="padding"
       >
         <ScrollView
-          contentContainerStyle={styles.content}
+          contentContainerStyle={[
+            styles.content,
+            tecladoAbierto && styles.contentKeyboardOpen,
+          ]}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.formWrap}>
@@ -309,6 +315,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 22,
     paddingBottom: 32,
+  },
+  contentKeyboardOpen: {
+    justifyContent: 'flex-start',
+    paddingTop: 12,
+    paddingBottom: 24,
   },
   formWrap: {
     width: '100%',

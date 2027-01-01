@@ -1,9 +1,13 @@
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { COLORS } from '../theme/colors';
+
 const LOGO = require('../../assets/logo.png');
 
 
 export default function AdminMensaggesScreen() {
   return (
-    <View style={styles.container}>
+    <View style={styles.screen}>
       <Text> Moderacion de mensajes / En proceso </Text>
     </View>
   );
