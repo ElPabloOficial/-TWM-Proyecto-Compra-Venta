@@ -15,6 +15,7 @@ import MoreScreen from './src/screens/MoreScreen';
 import WishlistListsScreen from './src/screens/WishlistListsScreen';
 import WishlistScreen from './src/screens/WishlistScreen';
 import CartScreen from './src/screens/CartScreen';
+import QuoteDetailScreen from './src/screens/QuoteDetailScreen';
 
 import BottomTabBar from './src/components/BottomTabBar';
 import ToastBanner from './src/components/ToastBanner';
@@ -34,6 +35,8 @@ function mismaRuta(a, b) {
       return a.tipo === b.tipo && a.id === b.id;
     case 'wishlist':
       return a.listaId === b.listaId;
+    case 'quoteDetail':
+      return a.id === b.id;
     case 'notifications':
       return true;
     default:
@@ -157,6 +160,14 @@ function MainApp() {
     }));
   }, [pushRoute]);
 
+  const handleOpenQuote = useCallback((id) => {
+    pushRoute((prev) => ({
+      name: 'quoteDetail',
+      tab: prev.tab || 'mas',
+      id: String(id),
+    }));
+  }, [pushRoute]);
+
   const handleOpenCatalog = useCallback(
     (filters = {}) => {
       pushRoute((prev) => ({
@@ -193,6 +204,13 @@ function MainApp() {
             onSuccess={goBack}
             onNavigateAuth={() => handleNavigateTab('mas', { openAuth: true })}
           />
+        ) : route.name === 'quoteDetail' ? (
+          <QuoteDetailScreen
+            key={route.id}
+            quoteId={route.id}
+            onBack={goBack}
+            onSearchCatalog={handleOpenCatalog}
+          />
         ) : route.name === 'item' ? (
           <ItemDetailScreen
             key={`${route.tipo}-${route.id}`}
@@ -228,6 +246,7 @@ function MainApp() {
             onOpenCatalog={handleOpenCatalog}
             onOpenItem={handleOpenItem}
             onNewQuote={handleNewQuote}
+            onOpenQuote={handleOpenQuote}
           />
         ) : activeTab === 'inicio' ? (
           <HomeScreen

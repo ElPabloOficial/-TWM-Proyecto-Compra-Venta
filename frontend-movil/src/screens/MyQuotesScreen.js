@@ -73,7 +73,7 @@ function totalCotizacion(cotizacion) {
   );
 }
 
-function QuoteCard({ cotizacion, estado, expandido, onToggle }) {
+function QuoteCard({ cotizacion, estado, onOpen }) {
   const dias = calcularDiasRestantes(cotizacion.expirationDate);
   const vigente = ['Solicitada', 'Respondida'].includes(estado);
   const total = totalCotizacion(cotizacion);
@@ -95,7 +95,7 @@ function QuoteCard({ cotizacion, estado, expandido, onToggle }) {
         </View>
       </View>
 
-      <Text style={styles.itemSummary} numberOfLines={expandido ? undefined : 2}>
+      <Text style={styles.itemSummary} numberOfLines={2}>
         {items.length > 0
           ? items.map((item) => `${item.name ?? 'Artículo'}${Number(item.quantity) > 1 ? ` x${item.quantity}` : ''}`).join(', ')
           : 'Sin artículos disponibles'}
@@ -103,22 +103,6 @@ function QuoteCard({ cotizacion, estado, expandido, onToggle }) {
       <Text style={[styles.statusMessage, estado === 'Respondida' && styles.statusMessageHighlight]}>
         {MENSAJES[estado] ?? `Estado: ${estado}`}
       </Text>
-
-      {expandido && (
-        <View style={styles.itemDetails}>
-          <Text style={styles.sellerInfo}>Vendedor: {cotizacion.seller?.name ?? 'Por asignar'}</Text>
-          {items.map((item, index) => (
-            <View style={styles.itemRow} key={`${item.tipo}-${item.id}-${index}`}>
-              <Text style={styles.itemName} numberOfLines={2}>
-                {item.name ?? 'Artículo'} · {Number(item.quantity) || 0} {Number(item.quantity) === 1 ? 'unidad' : 'unidades'}
-              </Text>
-              <Text style={styles.itemPrice}>
-                {Number(item.unitPrice) > 0 ? formatoCLP(item.unitPrice) : 'Por cotizar'}
-              </Text>
-            </View>
-          ))}
-        </View>
-      )}
 
       <View style={styles.cardFooter}>
         <View style={styles.totalBlock}>
@@ -132,25 +116,23 @@ function QuoteCard({ cotizacion, estado, expandido, onToggle }) {
         </View>
         <TouchableOpacity
           activeOpacity={0.75}
-          onPress={onToggle}
+          onPress={onOpen}
           accessibilityRole="button"
-          accessibilityState={{ expanded: expandido }}
-          accessibilityLabel={expandido ? 'Ocultar detalles de la cotización' : 'Ver detalles de la cotización'}
+          accessibilityLabel={`Ver detalle de la cotización ${cotizacion.id}`}
           style={styles.detailButton}
         >
-          <Text style={styles.detailButtonText}>{expandido ? 'Ocultar' : 'Ver detalles'}</Text>
-          <Ionicons name={expandido ? 'chevron-up' : 'chevron-down'} size={15} color={COLORS.primary} />
+          <Text style={styles.detailButtonText}>Ver detalle</Text>
+          <Ionicons name="chevron-forward" size={15} color={COLORS.primary} />
         </TouchableOpacity>
       </View>
     </View>
   );
 }
 
-export default function MyQuotesScreen({ onBack, onNewQuote, onSearchCatalog }) {
+export default function MyQuotesScreen({ onBack, onNewQuote, onOpenQuote, onSearchCatalog }) {
   const { unreadNotificationsCount } = useStore();
   const [quotes, setQuotes] = useState([]);
   const [filter, setFilter] = useState('Todas');
-  const [expandedId, setExpandedId] = useState(null);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -317,8 +299,7 @@ export default function MyQuotesScreen({ onBack, onNewQuote, onSearchCatalog }) 
                 key={quote.id}
                 cotizacion={quote}
                 estado={quote.visibleStatus}
-                expandido={expandedId === quote.id}
-                onToggle={() => setExpandedId(expandedId === quote.id ? null : quote.id)}
+                onOpen={() => onOpenQuote?.(quote.id)}
               />
             ))}
           </View>
@@ -375,11 +356,6 @@ const styles = StyleSheet.create({
   itemSummary: { color: '#333333', fontSize: 13, lineHeight: 19, marginTop: 12 },
   statusMessage: { color: COLORS.textSecondary, fontSize: 11.5, lineHeight: 16, marginTop: 4 },
   statusMessageHighlight: { color: COLORS.primary, fontWeight: '700' },
-  itemDetails: { borderTopWidth: 1, borderColor: COLORS.border, marginTop: 10, paddingTop: 9 },
-  sellerInfo: { color: COLORS.textSecondary, fontSize: 11.5, marginBottom: 7 },
-  itemRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8, paddingVertical: 4 },
-  itemName: { flex: 1, color: COLORS.textPrimary, fontSize: 12 },
-  itemPrice: { color: COLORS.textPrimary, fontSize: 12, fontWeight: '700' },
   cardFooter: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8,
     borderTopWidth: 1, borderColor: COLORS.border, marginTop: 11, paddingTop: 10,

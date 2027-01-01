@@ -80,6 +80,7 @@ export default function MoreScreen({
   onOpenCatalog,
   onOpenItem,
   onNewQuote,
+  onOpenQuote,
 }) {
   const insets = useSafeAreaInsets();
   const {
@@ -137,6 +138,7 @@ export default function MoreScreen({
       <MyQuotesScreen
         onBack={onBack}
         onNewQuote={onNewQuote}
+        onOpenQuote={onOpenQuote}
         onSearchCatalog={onOpenCatalog}
       />
     );
