@@ -149,6 +149,14 @@ function MainApp() {
     [pushRoute]
   );
 
+  const handleNewQuote = useCallback(() => {
+    pushRoute((prev) => ({
+      name: 'quote',
+      tab: prev.tab || 'mas',
+      initialItem: null,
+    }));
+  }, [pushRoute]);
+
   const handleOpenCatalog = useCallback(
     (filters = {}) => {
       pushRoute((prev) => ({
@@ -219,6 +227,7 @@ function MainApp() {
             onNavigateTab={handleNavigateTab}
             onOpenCatalog={handleOpenCatalog}
             onOpenItem={handleOpenItem}
+            onNewQuote={handleNewQuote}
           />
         ) : activeTab === 'inicio' ? (
           <HomeScreen

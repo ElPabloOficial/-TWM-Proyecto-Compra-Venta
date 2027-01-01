@@ -18,6 +18,7 @@ import NotificationsScreen from './NotificationsScreen';
 import InventoryScreen from './InventoryScreen';
 import SellerServicesScreen from './SellerServicesScreen';
 import PurchaseHistoryScreen from './PurchaseHistoryScreen';
+import MyQuotesScreen from './MyQuotesScreen';
 import { COLORS } from '../theme/colors';
 
 function MenuRow({ icon, label, badge, onPress, isLast }) {
@@ -78,6 +79,7 @@ export default function MoreScreen({
   onNavigateTab,
   onOpenCatalog,
   onOpenItem,
+  onNewQuote,
 }) {
   const insets = useSafeAreaInsets();
   const {
@@ -130,6 +132,16 @@ export default function MoreScreen({
     return <PurchaseHistoryScreen onBack={onBack} />;
   }
 
+  if (activeSub === 'mis-cotizaciones' && user) {
+    return (
+      <MyQuotesScreen
+        onBack={onBack}
+        onNewQuote={onNewQuote}
+        onSearchCatalog={onOpenCatalog}
+      />
+    );
+  }
+
   if (activeSub === 'notificaciones' && user) {
     return (
       <NotificationsScreen
@@ -172,6 +184,15 @@ export default function MoreScreen({
     abrirSub('historial');
   };
 
+  const abrirCotizaciones = () => {
+    if (!user) {
+      showToast('Inicia sesión para ver tus cotizaciones', 'info');
+      abrirSub('perfil');
+      return;
+    }
+    abrirSub('mis-cotizaciones');
+  };
+
   const abrirFuncion = (nombre, requiereSesion = true) => {
     if (requiereSesion && !user) {
       showToast(`Inicia sesión para ver ${nombre.toLowerCase()}`, 'info');
@@ -207,7 +228,7 @@ export default function MoreScreen({
     },
     { key: 'compras', label: 'Mis compras', icon: 'bag-check-outline', onPress: abrirHistorial },
     { key: 'envios', label: 'Seguimiento de envíos', icon: 'cube-outline', onPress: () => abrirFuncion('Seguimiento de envíos') },
-    { key: 'cotizaciones', label: 'Mis cotizaciones', icon: 'document-text-outline', onPress: () => abrirFuncion('Mis cotizaciones') },
+    { key: 'cotizaciones', label: 'Mis cotizaciones', icon: 'document-text-outline', onPress: abrirCotizaciones },
     {
       key: 'mensajes',
       label: 'Mensajes',
