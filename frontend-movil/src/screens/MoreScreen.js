@@ -20,6 +20,9 @@ import SellerServicesScreen from './SellerServicesScreen';
 import PurchaseHistoryScreen from './PurchaseHistoryScreen';
 import MyQuotesScreen from './MyQuotesScreen';
 import QuotesScreen from './QuotesScreen';
+import OrderTrackingScreen from './OrderTrackingScreen';
+import ReturnTrackingScreen from './ReturnTrackingScreen';
+import ShipmentTrackingScreen from './ShipmentTrackingScreen';
 import { COLORS } from '../theme/colors';
 
 function MenuRow({ icon, label, badge, onPress, isLast }) {
@@ -75,6 +78,7 @@ function MenuSection({ title, items }) {
 
 export default function MoreScreen({
   activeSub = null,
+  idVenta = null,
   onOpenSub,
   onBack,
   onNavigateTab,
@@ -162,6 +166,32 @@ export default function MoreScreen({
         onSearchCatalog={onOpenCatalog}
         onOpenItem={onOpenItem}
         onOpenMessages={() => abrirSub('mensajes')}
+        onOpenMoreSub={onOpenSub}
+      />
+    );
+  }
+
+  if (activeSub === 'seguimiento-envio' && user) {
+    return <OrderTrackingScreen idVenta={idVenta} onBack={onBack} />;
+  }
+
+  if (activeSub === 'seguimiento-devoluciones' && user) {
+    return (
+      <ReturnTrackingScreen
+        onBack={onBack}
+        onSearchCatalog={onOpenCatalog}
+        onHistory={() => abrirSub('historial')}
+        onMessages={() => abrirSub('mensajes')}
+      />
+    );
+  }
+
+  if (activeSub === 'seguimiento-despachos' && user && esVendedor) {
+    return (
+      <ShipmentTrackingScreen
+        onBack={onBack}
+        onSearchCatalog={onOpenCatalog}
+        onOpenOrder={(ventaId) => onOpenSub?.('seguimiento-envio', { idVenta: ventaId })}
       />
     );
   }
@@ -263,7 +293,19 @@ export default function MoreScreen({
       },
     },
     { key: 'resenas', label: 'Mis reseñas', icon: 'star-outline', onPress: () => abrirFuncion('Mis reseñas') },
-    { key: 'devoluciones', label: 'Devoluciones', icon: 'return-up-back-outline', onPress: () => abrirFuncion('Devoluciones') },
+    {
+      key: 'devoluciones',
+      label: 'Devoluciones',
+      icon: 'return-up-back-outline',
+      onPress: () => {
+        if (!user) {
+          showToast('Inicia sesión para ver tus devoluciones', 'info');
+          abrirSub('perfil');
+          return;
+        }
+        abrirSub('seguimiento-devoluciones');
+      },
+    },
   ];
 
   const cuentaItems = [
@@ -296,6 +338,12 @@ export default function MoreScreen({
           label: 'Mis servicios',
           icon: 'construct-outline',
           onPress: () => abrirSub('servicios'),
+        },
+        {
+          key: 'seguimiento-despachos',
+          label: 'Seguimiento de despachos',
+          icon: 'cube-outline',
+          onPress: () => abrirSub('seguimiento-despachos'),
         },
         { key: 'cotizaciones-v', label: 'Cotizaciones recibidas', icon: 'receipt-outline', onPress: abrirCotizacionesRecibidas },
         { key: 'despachos', label: 'Costos de envío', icon: 'car-outline', onPress: () => abrirFuncion('Costos de envío') },

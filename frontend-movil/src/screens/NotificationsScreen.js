@@ -60,6 +60,7 @@ export default function NotificationsScreen({
   onSearchCatalog,
   onOpenItem,
   onOpenMessages,
+  onOpenMoreSub,
 }) {
   const {
     notifications,
@@ -136,7 +137,33 @@ export default function NotificationsScreen({
       return;
     }
 
-    showToast('Esta sección aún no está disponible en la app móvil.', 'info');
+    const seguimientoMatch = ruta.match(/^\/seguimiento\/(\d+)/);
+    if (seguimientoMatch) {
+      onOpenMoreSub?.('seguimiento-envio', { idVenta: Number(seguimientoMatch[1]) });
+      return;
+    }
+
+    if (ruta.startsWith('/seguimiento-devoluciones')) {
+      onOpenMoreSub?.('seguimiento-devoluciones');
+      return;
+    }
+
+    if (ruta.startsWith('/mis-cotizaciones')) {
+      onOpenMoreSub?.('mis-cotizaciones');
+      return;
+    }
+
+    if (ruta.startsWith('/cotizaciones')) {
+      onOpenMoreSub?.('cotizaciones-recibidas');
+      return;
+    }
+
+    if (ruta.startsWith('/pedidos')) {
+      onOpenMoreSub?.('seguimiento-despachos');
+      return;
+    }
+
+    showToast('No hay una pantalla asociada para esta notificación.', 'info');
   };
 
   const renderTarjeta = (notif) => {

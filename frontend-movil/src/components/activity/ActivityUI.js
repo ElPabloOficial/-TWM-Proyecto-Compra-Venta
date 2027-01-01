@@ -33,16 +33,14 @@ export function ActivityPage({ title, subtitle, onBack, onSearchCatalog, seller 
       <HomeHeader hideSearch={seller} roundedSearch searchValue={query} onSearchChange={setQuery} unreadCount={unreadNotificationsCount}
         onSearchSubmit={() => onSearchCatalog(query.trim() ? { q: query.trim() } : {})} />
       <View style={[s.row, s.heading]}>
-        {!seller && (
+        {Boolean(onBack) && (
           <TouchableOpacity onPress={onBack} accessibilityLabel="Volver" accessibilityRole="button" style={s.back} hitSlop={5}>
             <Ionicons name="arrow-back" size={21} color={C.textPrimary} />
           </TouchableOpacity>
         )}
         <View style={s.flex}>
           {seller && (
-            <TouchableOpacity accessibilityRole="button" accessibilityHint="Volver" onPress={onBack} hitSlop={6}>
-              <Text style={[s.meta, s.selectedText, { fontWeight: '700' }]}>Panel de vendedor</Text>
-            </TouchableOpacity>
+            <Text style={[s.meta, s.selectedText, { fontWeight: '700' }]}>Panel de vendedor</Text>
           )}
           <Text style={[s.title, title.length > 25 && { fontSize: 18 }]} accessibilityRole="header">{title}</Text>
           {!!subtitle && <Text style={s.meta}>{subtitle}</Text>}

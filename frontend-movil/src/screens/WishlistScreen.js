@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import HomeHeader from '../components/HomeHeader';
+import WishlistPickerModal from '../components/WishlistPickerModal';
 import { useStore } from '../context/StoreContext';
 import { listarCatalogo } from '../services/catalogService';
 import { eliminarDeWishlist, listarListasDeseos, obtenerMiWishlist } from '../services/wishlistService';
@@ -20,13 +21,14 @@ const moneda = (valor) => valor == null ? 'Sin precio' : `$${Number(valor).toLoc
 const mismoId = (a, b) => String(a) === String(b);
 
 export default function WishlistScreen({ listaId, onBack, onNavigateTab, onOpenCatalog, onOpenItem }) {
-  const { user, addToCart, showToast, unreadNotificationsCount } = useStore();
+  const { user, addToCart, showToast, unreadNotificationsCount, refreshUserData } = useStore();
   const [nombreLista, setNombreLista] = useState('');
   const [items, setItems] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
   const [accionId, setAccionId] = useState(null);
   const [itemEliminando, setItemEliminando] = useState(null);
+  const [itemMoviendo, setItemMoviendo] = useState(null);
   const [busqueda, setBusqueda] = useState('');
 
   const cargar = useCallback(async () => {
@@ -183,6 +185,15 @@ export default function WishlistScreen({ listaId, onBack, onNavigateTab, onOpenC
                         <Ionicons name="cart-outline" size={17} color={COLORS.white} />
                         <Text style={styles.addButtonText}>{procesando ? 'Procesando...' : 'Añadir'}</Text>
                       </TouchableOpacity>
+                      <TouchableOpacity
+                        style={styles.moveButton}
+                        onPress={() => setItemMoviendo(item)}
+                        disabled={accionId != null}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Mover ${item.nombre} a otra lista`}
+                      >
+                        <Ionicons name="swap-horizontal-outline" size={19} color={COLORS.textPrimary} />
+                      </TouchableOpacity>
                       <TouchableOpacity style={styles.removeButton} onPress={() => setItemEliminando(item)} disabled={accionId != null} accessibilityRole="button" accessibilityLabel={`Quitar ${item.nombre} de la lista`}>
                         <Ionicons name="trash-outline" size={19} color={COLORS.primary} />
                       </TouchableOpacity>
@@ -194,6 +205,28 @@ export default function WishlistScreen({ listaId, onBack, onNavigateTab, onOpenC
           </View>
         )}
       </ScrollView>
+
+      <WishlistPickerModal
+        visible={Boolean(itemMoviendo)}
+        item={itemMoviendo}
+        mode="move"
+        sourceListId={listaId}
+        onClose={() => setItemMoviendo(null)}
+        onChanged={refreshUserData}
+        showToast={showToast}
+        onMoved={(destino) => {
+          const movido = itemMoviendo;
+          const quedaban = items.filter(
+            (p) => !(p.tipo === movido.tipo && mismoId(p.id, movido.id))
+          );
+          setItemMoviendo(null);
+          setItems(quedaban);
+          showToast(`${movido.nombre} se movió a «${destino.nombre}»`, 'success');
+          if (quedaban.length === 0) {
+            onBack?.();
+          }
+        }}
+      />
 
       <Modal
         visible={Boolean(itemEliminando)}
@@ -254,7 +287,8 @@ const styles = StyleSheet.create({
   addButton: { flex: 1, minHeight: 43, borderRadius: 12, backgroundColor: COLORS.primary, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 },
   addDisabled: { opacity: 0.45 },
   addButtonText: { color: COLORS.white, fontSize: 13, fontWeight: '700' },
-  removeButton: { width: 45, height: 43, borderRadius: 12, borderWidth: 1.2, borderColor: '#F3CDCD', alignItems: 'center', justifyContent: 'center' },
+  moveButton: { width: 43, height: 43, borderRadius: 12, borderWidth: 1.2, borderColor: '#D1D5DB', backgroundColor: COLORS.white, alignItems: 'center', justifyContent: 'center' },
+  removeButton: { width: 43, height: 43, borderRadius: 12, borderWidth: 1.2, borderColor: '#F3CDCD', alignItems: 'center', justifyContent: 'center' },
   stateBox: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 22, paddingVertical: 48, gap: 10 },
   stateTitle: { color: COLORS.textPrimary, fontSize: 17, fontWeight: '700', textAlign: 'center' },
   stateText: { color: COLORS.textSecondary, fontSize: 14, lineHeight: 20, textAlign: 'center' },

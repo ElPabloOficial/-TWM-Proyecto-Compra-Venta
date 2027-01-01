@@ -888,15 +888,6 @@ export default function InventoryScreen({ onBack }) {
     <View style={styles.screen}>
       <View style={[styles.header, { paddingTop: Math.max(insets.top, 8) + 6 }]}>
         <View style={styles.headerLeft}>
-          <TouchableOpacity
-            onPress={onBack}
-            style={styles.headerBackBtn}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-            accessibilityRole="button"
-            accessibilityLabel="Volver"
-          >
-            <Ionicons name="arrow-back" size={22} color={COLORS.white} />
-          </TouchableOpacity>
           <Image source={LOGO} style={styles.headerLogo} resizeMode="contain" />
           <Text style={styles.headerBrand}>Ahorraton</Text>
         </View>
@@ -936,23 +927,36 @@ export default function InventoryScreen({ onBack }) {
         }
       >
         <View style={styles.topBlock}>
-          <Text style={styles.eyebrow}>Panel de vendedor</Text>
           <View style={styles.titleRow}>
-            <Text style={styles.title}>Inventario</Text>
             <TouchableOpacity
-              activeOpacity={0.85}
-              style={styles.newBtn}
-              onPress={abrirNuevo}
+              activeOpacity={0.75}
+              style={styles.backSquare}
+              onPress={onBack}
               accessibilityRole="button"
-              accessibilityLabel="Nuevo producto"
+              accessibilityLabel="Volver"
             >
-              <Ionicons name="add" size={18} color={COLORS.white} />
-              <Text style={styles.newBtnText}>Nuevo producto</Text>
+              <Ionicons name="arrow-back" size={20} color={COLORS.textPrimary} />
             </TouchableOpacity>
+            <View style={styles.titleCol}>
+              <Text style={styles.eyebrow}>Panel de vendedor</Text>
+              <Text style={styles.title} numberOfLines={1}>
+                Inventario
+              </Text>
+            </View>
           </View>
           <Text style={styles.subtitle}>
             Monitorea existencias, alertas de stock y pedidos en tiempo real.
           </Text>
+          <TouchableOpacity
+            activeOpacity={0.85}
+            style={styles.newBtn}
+            onPress={abrirNuevo}
+            accessibilityRole="button"
+            accessibilityLabel="Nuevo producto"
+          >
+            <Ionicons name="add" size={18} color={COLORS.white} />
+            <Text style={styles.newBtnText}>Nuevo producto</Text>
+          </TouchableOpacity>
         </View>
 
         {Boolean(error) && (
@@ -1408,21 +1412,33 @@ const styles = StyleSheet.create({
   titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     gap: 10,
-    marginBottom: 6,
+    marginBottom: 8,
   },
-  title: { fontSize: 24, fontWeight: '800', color: COLORS.textPrimary, letterSpacing: -0.4 },
+  backSquare: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    backgroundColor: COLORS.white,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  titleCol: { flex: 1, minWidth: 0 },
+  title: { fontSize: 21, fontWeight: '800', color: COLORS.textPrimary, letterSpacing: -0.3 },
   newBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    justifyContent: 'center',
+    gap: 6,
     backgroundColor: COLORS.primaryDark,
-    paddingHorizontal: 13,
-    paddingVertical: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
     borderRadius: 10,
+    marginTop: 12,
   },
-  newBtnText: { color: COLORS.white, fontSize: 13, fontWeight: '700' },
+  newBtnText: { color: COLORS.white, fontSize: 14, fontWeight: '700' },
   subtitle: { fontSize: 13, lineHeight: 18, color: COLORS.textSecondary },
   errorBanner: {
     backgroundColor: COLORS.accentSoft,

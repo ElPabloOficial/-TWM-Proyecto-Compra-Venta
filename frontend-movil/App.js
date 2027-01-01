@@ -19,6 +19,7 @@ import QuoteDetailScreen from './src/screens/QuoteDetailScreen';
 
 import BottomTabBar from './src/components/BottomTabBar';
 import ToastBanner from './src/components/ToastBanner';
+import WishlistPickerModal from './src/components/WishlistPickerModal';
 import { COLORS } from './src/theme/colors';
 
 const MAX_HISTORY = 30;
@@ -47,7 +48,17 @@ function mismaRuta(a, b) {
 function MainApp() {
   // Pila de navegación real: cada navegación nueva guarda la pantalla anterior para que "volver" regrese exactamente ahí.
   const [nav, setNav] = useState({ route: INITIAL_ROUTE, history: [] });
-  const { user, cartCount, toast, hideToast, showToast, setOpenNotificationsHandler } = useStore();
+  const {
+    user,
+    cartCount,
+    toast,
+    hideToast,
+    showToast,
+    setOpenNotificationsHandler,
+    wishlistPickerItem,
+    closeWishlistPicker,
+    refreshUserData,
+  } = useStore();
 
   const route = nav.route;
   const activeTab = route.tab || 'inicio';
@@ -197,6 +208,7 @@ function MainApp() {
             onSearchCatalog={handleOpenCatalog}
             onOpenItem={handleOpenItem}
             onOpenMessages={() => handleNavigateTab('mas', { openMessages: true })}
+            onOpenMoreSub={handleOpenMoreSub}
           />
         ) : route.name === 'quote' ? (
           <NewQuoteScreen
@@ -285,18 +297,18 @@ function MainApp() {
           <PlaceholderScreen tabKey={activeTab} onGoHome={() => resetToTab('inicio')} />
         )}
       </View>
+      <WishlistPickerModal
+        visible={Boolean(wishlistPickerItem)}
+        item={wishlistPickerItem}
+        mode="save"
+        onClose={closeWishlistPicker}
+        onChanged={refreshUserData}
+        showToast={showToast}
+      />
       <ToastBanner toast={toast} onDismiss={hideToast} />
       <BottomTabBar
-        variant={customerActivity ? 'cliente' : sellerActivity ? 'vendedor' : undefined}
-        activeTab={customerActivity ? 'perfil' : sellerShipments ? 'pedidos' : activeTab}
-        onSelectTab={(tab) => {
-          if (['perfil', 'inventario', 'servicios'].includes(tab)) return handleOpenMoreSub(tab);
-          if (tab === 'pedidos') {
-            if (sellerShipments) return;
-            return showToast('Pedidos aún no está disponible', 'info');
-          }
-          resetToTab(tab);
-        }}
+        activeTab={activeTab}
+        onSelectTab={resetToTab}
         cartCount={cartCount}
       />
     </View>

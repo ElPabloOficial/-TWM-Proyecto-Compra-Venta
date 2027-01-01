@@ -44,6 +44,7 @@ export function StoreProvider({ children }) {
   const [notifications, setNotifications] = useState([]);
   const [readNotifIds, setReadNotifIds] = useState(new Set());
   const [toast, setToast] = useState(null);
+  const [wishlistPickerItem, setWishlistPickerItem] = useState(null);
   const timerRef = useRef(null);
   const openNotificationsRef = useRef(null);
 
@@ -218,34 +219,26 @@ export function StoreProvider({ children }) {
     }
   }, [cartItems, token, user]);
 
-  // BACKEND: alterna favorito en POST /api/wishlist/agregar o DELETE /api/wishlist/eliminar/{tipo}/{id}
-  const toggleFavorite = useCallback(
-    async (item) => {
+  // Al tocar el corazón se abre el selector de listas para elegir dónde guardar/quitar el ítem (o crear una nueva lista).
+  const openWishlistPicker = useCallback(
+    (item) => {
       if (!user || !token) {
         showToast('Inicia sesión para guardar favoritos', 'info');
         return { requiresAuth: true };
       }
-
-      const yaEsFav = favoriteKeys.includes(item.clave);
-      try {
-        if (yaEsFav) {
-          await eliminarDeWishlist(item.tipo, item.id);
-          setFavoriteKeys((prev) => prev.filter((k) => k !== item.clave));
-          showToast(`${item.nombre} se quitó de favoritos`, 'delete');
-        } else {
-          await agregarAWishlist(item.tipo, item.id);
-          setFavoriteKeys((prev) =>
-            prev.includes(item.clave) ? prev : [...prev, item.clave]
-          );
-          showToast(`${item.nombre} se guardó en favoritos`, 'success');
-        }
-        return { ok: true };
-      } catch (e) {
-        showToast(e.message ?? 'No se pudo actualizar favoritos.', 'error');
-        return { ok: false, error: e.message };
-      }
+      setWishlistPickerItem(item);
+      return { ok: true };
     },
-    [favoriteKeys, showToast, token, user]
+    [showToast, token, user]
+  );
+
+  const closeWishlistPicker = useCallback(() => {
+    setWishlistPickerItem(null);
+  }, []);
+
+  const toggleFavorite = useCallback(
+    async (item) => openWishlistPicker(item),
+    [openWishlistPicker]
   );
 
   const markNotificationRead = useCallback(
@@ -310,6 +303,7 @@ export function StoreProvider({ children }) {
       readNotifIds,
       unreadNotificationsCount,
       toast,
+      wishlistPickerItem,
       login,
       actualizarSesionPerfil,
       logout,
@@ -317,6 +311,8 @@ export function StoreProvider({ children }) {
       updateCartQuantity,
       removeFromCart,
       toggleFavorite,
+      openWishlistPicker,
+      closeWishlistPicker,
       isFavorite,
       markNotificationRead,
       markAllNotificationsRead,
@@ -338,6 +334,7 @@ export function StoreProvider({ children }) {
       readNotifIds,
       unreadNotificationsCount,
       toast,
+      wishlistPickerItem,
       login,
       actualizarSesionPerfil,
       logout,
@@ -345,6 +342,8 @@ export function StoreProvider({ children }) {
       updateCartQuantity,
       removeFromCart,
       toggleFavorite,
+      openWishlistPicker,
+      closeWishlistPicker,
       isFavorite,
       markNotificationRead,
       markAllNotificationsRead,
