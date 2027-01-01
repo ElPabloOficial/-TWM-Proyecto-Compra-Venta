@@ -53,7 +53,8 @@ function MainApp() {
   const activeTab = route.tab || 'inicio';
   const customerActivity = route.name === 'moreSub' && user &&
     ['mis-resenas', 'devolucion', 'seguimiento-devoluciones'].includes(route.sub);
-  const sellerActivity = route.name === 'moreSub' && ['resenas', 'devoluciones', 'seguimiento-despachos'].includes(route.sub) &&
+  const sellerActivity = route.name === 'moreSub' &&
+    ['resenas', 'devoluciones', 'seguimiento-despachos', 'cotizaciones-recibidas'].includes(route.sub) &&
     ['vendedor', 'ambos'].includes(String(user?.tipousuario ?? user?.role ?? '').trim().toLowerCase());
   const sellerShipments = sellerActivity && route.sub === 'seguimiento-despachos';
 

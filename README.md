@@ -15,7 +15,7 @@ Aplicación web y móvil de compra y venta que conecta clientes y vendedores. Pe
 ## Estructura del repositorio
 
 - `frontend/`: aplicación React con Vite. Las pantallas están en `src/pages`, los componentes reutilizables en `src/components`, y las llamadas a la API en `src/services`.
-- `frontend-movil/`: aplicación móvil con Expo y React Native. Las pantallas, componentes y llamadas a la API están en `src/screens`, `src/components` y `src/services`, respectivamente.
+- `frontend-movil/`: aplicación móvil desarrollada con Expo y React Native. Las pantallas, componentes y llamadas a la API se encuentran en `src/screens`, `src/components` y `src/services`, respectivamente.
 - `backend/`: API REST en ASP.NET Core. Incluye controladores, modelos, DTOs y servicios; usa Entity Framework Core con PostgreSQL y autenticación JWT.
 - `bd_proyecto/`: scripts SQL para crear el esquema, cargar datos iniciales, definir funciones y triggers.
 - `minuta/`: minutas del proyecto.
@@ -25,10 +25,10 @@ Aplicación web y móvil de compra y venta que conecta clientes y vendedores. Pe
 
 - Node.js compatible con Vite 8: **20.19 o superior** (o **22.12 o superior**).
 - npm.
-- Expo Go para probar en un teléfono físico (opcional).
-- Xcode para el simulador iOS y Android Studio para un emulador Android (opcionales).
 - **.NET SDK 10.0**.
 - **PostgreSQL** y una base de datos local o accesible para la aplicación.
+- Expo Go para realizar pruebas en un teléfono físico (opcional).
+- Xcode para el simulador iOS y Android Studio para un emulador Android (opcionales).
 
 ## Configuración inicial
 
@@ -115,7 +115,7 @@ Expo mostrará la dirección del servidor y un código QR:
 - **Teléfono físico:** instala Expo Go, conecta el teléfono y el computador a la misma red Wi-Fi y escanea el código QR.
 - **Emulador iOS:** ejecuta `npm run ios` (requiere Xcode y un simulador iOS configurado).
 - **Emulador Android:** ejecuta `npm run android` (requiere Android Studio y un emulador configurado).
-- **Navegador web:** ejecuta `npm run web`; la app estará disponible en `http://localhost:8081`.
+- **Navegador web:** ejecuta `npm run web`; la app estará disponible por defecto en `http://localhost:8081`.
 
 #### Conexión de la app móvil al backend
 
@@ -129,7 +129,9 @@ EXPO_PUBLIC_API_URL=http://<IP_LOCAL_DEL_COMPUTADOR>:5097/api
 
 Por ejemplo, reemplaza el marcador por una dirección como `192.168.1.25`. Reinicia Expo después de cambiar esta variable. El teléfono y el computador deben estar en la misma red y el firewall debe permitir la conexión al puerto `5097`.
 
-El perfil `http` del backend escucha solo en `localhost`, por lo que un teléfono físico no puede alcanzarlo con ese perfil. Para permitir pruebas desde la red local, inicia el backend sin el perfil y haz que escuche en todas las interfaces. En macOS o Linux:
+El perfil `http` del backend escucha solo en `localhost`, por lo que un teléfono físico no puede alcanzarlo con ese perfil. Para permitir pruebas desde la red local, inicia el backend sin el perfil y haz que escuche en todas las interfaces. 
+
+En macOS o Linux:
 
 ```bash
 cd backend

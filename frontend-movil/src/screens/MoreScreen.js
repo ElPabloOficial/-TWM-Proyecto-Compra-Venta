@@ -19,6 +19,7 @@ import InventoryScreen from './InventoryScreen';
 import SellerServicesScreen from './SellerServicesScreen';
 import PurchaseHistoryScreen from './PurchaseHistoryScreen';
 import MyQuotesScreen from './MyQuotesScreen';
+import QuotesScreen from './QuotesScreen';
 import { COLORS } from '../theme/colors';
 
 function MenuRow({ icon, label, badge, onPress, isLast }) {
@@ -96,6 +97,12 @@ export default function MoreScreen({
     onOpenSub?.(sub);
   };
 
+  const tipoUsuario = String(user?.tipousuario ?? user?.role ?? '')
+    .trim()
+    .toLowerCase();
+  const esVendedor = ['vendedor', 'ambos'].includes(tipoUsuario);
+  const esAdmin = ['admin', 'administrador'].includes(tipoUsuario);
+
   if (activeSub === 'perfil') {
     return (
       <ProfileScreen
@@ -144,6 +151,10 @@ export default function MoreScreen({
     );
   }
 
+  if (activeSub === 'cotizaciones-recibidas' && user && esVendedor) {
+    return <QuotesScreen onBack={onBack} onSearchCatalog={onOpenCatalog} />;
+  }
+
   if (activeSub === 'notificaciones' && user) {
     return (
       <NotificationsScreen
@@ -162,12 +173,6 @@ export default function MoreScreen({
   if (activeSub === 'admin-moderacion' && user) {
     return <MensaggeModerationScreen onBack={onBack} />;
   }
-
-  const tipoUsuario = String(user?.tipousuario ?? user?.role ?? '')
-    .trim()
-    .toLowerCase();
-  const esVendedor = ['vendedor', 'ambos'].includes(tipoUsuario);
-  const esAdmin = ['admin', 'administrador'].includes(tipoUsuario);
 
   if (activeSub === 'inventario' && user && esVendedor) {
     return <InventoryScreen onBack={onBack} />;
@@ -193,6 +198,19 @@ export default function MoreScreen({
       return;
     }
     abrirSub('mis-cotizaciones');
+  };
+
+  const abrirCotizacionesRecibidas = () => {
+    if (!user) {
+      showToast('Inicia sesión para ver las cotizaciones recibidas', 'info');
+      abrirSub('perfil');
+      return;
+    }
+    if (!esVendedor) {
+      showToast('Esta sección está disponible para vendedores.', 'info');
+      return;
+    }
+    abrirSub('cotizaciones-recibidas');
   };
 
   const abrirFuncion = (nombre, requiereSesion = true) => {
@@ -279,7 +297,7 @@ export default function MoreScreen({
           icon: 'construct-outline',
           onPress: () => abrirSub('servicios'),
         },
-        { key: 'cotizaciones-v', label: 'Cotizaciones recibidas', icon: 'receipt-outline', onPress: () => abrirFuncion('Cotizaciones recibidas') },
+        { key: 'cotizaciones-v', label: 'Cotizaciones recibidas', icon: 'receipt-outline', onPress: abrirCotizacionesRecibidas },
         { key: 'despachos', label: 'Costos de envío', icon: 'car-outline', onPress: () => abrirFuncion('Costos de envío') },
         { key: 'reportes', label: 'Reportes de ventas', icon: 'bar-chart-outline', onPress: () => abrirFuncion('Reportes de ventas') },
       ]
