@@ -191,19 +191,23 @@ export default function MoreScreen({
     );
   }
 
-<<<<<<< HEAD
+
   if (activeSub === 'seguimiento-despachos' && user && esVendedor) {
     return (
       <ShipmentTrackingScreen
         onBack={onBack}
         onSearchCatalog={onOpenCatalog}
-        onOpenOrder={(ventaId) => onOpenSub?.('seguimiento-envio', { idVenta: ventaId })}
-=======
+        onOpenOrder={(ventaId) => 
+          onOpenSub?.('seguimiento-envio', { idVenta: ventaId })
+        }
+      />
+    );
+  }
+
   if (mostrarAdminMenssageModeration && user) {
     return (
       <MenssageModerationScreen
         onBack={() => setMostrarAdminMenssageModeration(false)}
->>>>>>> c80e84d (AdminUsuarios 01/01/2027 (1))
       />
     );
   }
