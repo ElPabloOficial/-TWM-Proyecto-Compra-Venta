@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 import {
+  Image,
   ActivityIndicator,
   Alert,
   FlatList,
@@ -15,6 +16,7 @@ import {
   View,
 } from 'react-native';
 
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
 import {
@@ -23,6 +25,7 @@ import {
 } from '../services/adminService';
 
 const POR_PAGINA = 6;
+const LOGO = require('../../assets/logo.png');
 
 const COLORS = {
   rojo: '#EC3333',
@@ -36,6 +39,7 @@ const COLORS = {
 };
 
 export default function MessageModerationScreen({ onBack }) {
+  const insets = useSafeAreaInsets();
   const [mensajes, setMensajes] = useState([]);
   const [revisados, setRevisados] = useState(0);
 
@@ -287,31 +291,32 @@ export default function MessageModerationScreen({ onBack }) {
         barStyle="light-content"
       />
 
-      <View style={styles.header}>
-        <TouchableOpacity
-          onPress={onBack}
-          style={{ marginRight: 10 }}
-        >
-          <Ionicons
-            name="arrow-back"
-            size={24}
-            color="#FFFFFF"
+      <View
+        style={[
+          styles.brandHeader,
+          { paddingTop: Math.max(insets.top, 10) + 8 },
+        ]}
+      >
+        <View style={styles.brandLeft}>
+          <Image
+            source={LOGO}
+            style={styles.logo}
+            resizeMode="contain"
           />
-        </TouchableOpacity>
-        <View style={styles.logoContainer}>
-          <Text style={styles.logoIcon}></Text>
-          <Text style={styles.logoTexto}>Ahorraton</Text>
+          <Text style={styles.brandName}>Ahorraton</Text>
         </View>
 
         <TouchableOpacity
-          style={styles.botonNotificaciones}
+          onPress={() => {}}
+          style={styles.bell}
+          accessibilityLabel="Notificaciones"
         >
           <Ionicons
             name="notifications-outline"
             size={25}
-            color={COLORS.blanco}
+            color="#FFFFFF"
           />
-        </TouchableOpacity>
+       </TouchableOpacity>
       </View>
 
       <ScrollView
@@ -325,18 +330,27 @@ export default function MessageModerationScreen({ onBack }) {
           />
         }
       >
-        <Text style={styles.etiqueta}>Panel de administrador</Text>
-
-        <Text style={styles.titulo}>
-          Moderación de Mensajes
-        </Text>
-
-        <Text style={styles.descripcion}>
+        <Text style={styles.panelLabel}>Panel de administrador</Text>
+        <View style={styles.titleRow}>
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={onBack}
+            accessibilityLabel="Volver a más"
+          >
+            <Ionicons
+              name="arrow-back"
+              size={23}
+              color="#292929"
+            />
+          </TouchableOpacity>
+          <Text style={styles.pageTitle}>
+            Moderación de Mensajes
+          </Text>
+      
+        </View>
+        <Text style={styles.subtitle}>
           Aquí aparecen los mensajes y reseñas que contienen
           palabras ofensivas o amenazas.
-          {!cargando && !errorCarga
-            ? ` Se analizaron ${revisados.toLocaleString('es-CL')} mensajes y reseñas.`
-            : ''}
         </Text>
 
         {cargando ? (
@@ -692,6 +706,73 @@ export default function MessageModerationScreen({ onBack }) {
 }
 
 const styles = StyleSheet.create({
+  brandHeader: {
+    backgroundColor: '#EC3333',
+    paddingHorizontal: 14,
+    paddingBottom: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+
+  brandLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+
+  logo: {
+    width: 43,
+    height: 43,
+  },
+
+  brandName: {
+    color: '#FFFFFF',
+    fontSize: 23,
+    fontWeight: 'bold',
+    marginLeft: 8,
+  },
+
+  bell: {
+    padding: 5,
+  },
+
+  panelLabel: {
+    color: '#DC3333',
+    fontSize: 13,
+    fontWeight: 'bold',
+    marginBottom: 7,
+  },
+
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+
+  backButton: {
+    width: 49,
+    height: 49,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 13,
+    borderWidth: 1,
+    borderColor: '#E5E5E5',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  pageTitle: {
+    flex: 1,
+    fontSize: 23,
+    fontWeight: 'bold',
+    color: '#292929',
+  },
+
+  subtitle: {
+    fontSize: 13,
+    color: '#777777',
+    marginTop: 10,
+    marginBottom: 15,
+  },
   safeArea: {
     flex: 1,
     backgroundColor: COLORS.fondo,
