@@ -338,25 +338,31 @@ export default function AdminUserScreen({ onBack }) {
             <TouchableOpacity
               style={styles.actionButton}
               onPress={() => verUsuario(usuario)}
+              hitSlop={4}
+              accessibilityRole="button"
+              accessibilityLabel={`Ver ${usuario.nombre}`}
             >
-              <Ionicons name="eye-outline" size={15} color="#333333" />
-              <Text style={styles.actionText}>Ver</Text>
+              <Ionicons name="eye-outline" size={17} color="#333333" />
             </TouchableOpacity>
 
             <TouchableOpacity
               style={styles.actionButton}
               onPress={() => abrirEditar(usuario)}
+              hitSlop={4}
+              accessibilityRole="button"
+              accessibilityLabel={`Editar ${usuario.nombre}`}
             >
-              <Ionicons name="pencil" size={14} color="#333333" />
-              <Text style={styles.actionText}>Editar</Text>
+              <Ionicons name="pencil" size={16} color="#333333" />
             </TouchableOpacity>
 
             <TouchableOpacity
               style={[styles.actionButton, styles.deleteButton]}
               onPress={() => eliminarUsuario(usuario)}
+              hitSlop={4}
+              accessibilityRole="button"
+              accessibilityLabel={`Eliminar ${usuario.nombre}`}
             >
-              <Ionicons name="trash-outline" size={14} color="#DC2626" />
-              <Text style={styles.deleteText}>Eliminar</Text>
+              <Ionicons name="trash-outline" size={16} color="#DC2626" />
             </TouchableOpacity>
           </View>
         </View>
@@ -859,18 +865,16 @@ const styles = StyleSheet.create({
   actions: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 6,
   },
   actionButton: {
-    flexDirection: 'row',
+    width: 34,
+    height: 34,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 3,
     borderWidth: 1,
     borderColor: '#E7E1E6',
     borderRadius: 9,
-    paddingHorizontal: 6,
-    paddingVertical: 5,
   },
   actionText: {
     fontSize: 9.5,
@@ -878,7 +882,7 @@ const styles = StyleSheet.create({
     color: '#333333',
   },
   deleteButton: {
-    borderColor: '#E7E1E6',
+    borderColor: '#F3CDCD',
   },
   deleteText: {
     fontSize: 9,
