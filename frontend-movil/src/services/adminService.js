@@ -1,6 +1,5 @@
 import { pedir } from './apiClient';
-
-// Normaliza los datos recibidos desde el backend.
+//normaliza los datos recibidos desde el backend
 const aUsuarioTabla = (u) => {
   const tipo = String(u.tipo ?? '').trim().toLowerCase();
 
@@ -30,13 +29,13 @@ const aUsuarioTabla = (u) => {
   };
 };
 
-// LISTAR USUARIOS
+//LISTAR USUARIOS
 export async function listarUsuarios() {
   const datos = await pedir('/admin/usuarios');
   return (datos ?? []).map(aUsuarioTabla);
 }
 
-// CREAR USUARIO
+//CREAR USUARIO
 export async function crearUsuario(datos) {
   const creado = await pedir('/admin/usuarios', {
     method: 'POST',
@@ -53,7 +52,7 @@ export async function crearUsuario(datos) {
   return aUsuarioTabla(creado);
 }
 
-// ACTUALIZAR USUARIO
+//ACTUALIZAR USUARIO
 export async function actualizarUsuario(rut, datos) {
   const actualizado = await pedir(
     `/admin/usuarios/${encodeURIComponent(rut)}`,
@@ -84,7 +83,7 @@ export async function actualizarUsuario(rut, datos) {
   return aUsuarioTabla(actualizado);
 }
 
-// ELIMINAR USUARIO
+//ELIMINAR USUARIO
 export async function eliminarUsuario(rut) {
   await pedir(
     `/admin/usuarios/${encodeURIComponent(rut)}`,
