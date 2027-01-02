@@ -1,5 +1,5 @@
-import React, { useMemo, useState, useEffect, useCallback } from 'react';
-import {ActivityIndicator,Alert,Image,KeyboardAvoidingView,Modal,Platform,RefreshControl,ScrollView,StyleSheet,
+import React, { useMemo, useState, useEffect, useCallback, useRef } from 'react';
+import {ActivityIndicator,Alert,FlatList,Image,KeyboardAvoidingView,Modal,Platform,RefreshControl,ScrollView,StyleSheet,
   Text,TextInput,TouchableOpacity,View,} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -18,6 +18,7 @@ const TIPOS = [
 ];
 
 const ESTADOS = ['Todos', 'activo', 'inactivo'];
+const POR_PAGINA = 12;
 
 const normalizar = (texto) =>
   String(texto ?? '')
@@ -76,6 +77,8 @@ export default function AdminUserScreen({ onBack }) {
   const [busqueda, setBusqueda] = useState('');
   const [filtroTipo, setFiltroTipo] = useState('Todos');
   const [filtroEstado, setFiltroEstado] = useState('Todos');
+  const [pagina, setPagina] = useState(1);
+  const listRef = useRef(null);
 
   const [cargando, setCargando] = useState(true);
   const [refrescando, setRefrescando] = useState(false);
@@ -135,6 +138,23 @@ export default function AdminUserScreen({ onBack }) {
       return coincideBusqueda && coincideTipo && coincideEstado;
     });
   }, [usuarios, busqueda, filtroTipo, filtroEstado]);
+
+  useEffect(() => {
+    setPagina(1);
+  }, [busqueda, filtroTipo, filtroEstado]);
+
+  const totalPaginas = Math.max(1, Math.ceil(usuariosFiltrados.length / POR_PAGINA));
+  const paginaActual = Math.min(pagina, totalPaginas);
+  const usuariosPagina = useMemo(() => {
+    const inicio = (paginaActual - 1) * POR_PAGINA;
+    return usuariosFiltrados.slice(inicio, inicio + POR_PAGINA);
+  }, [usuariosFiltrados, paginaActual]);
+
+  const irAPagina = (nuevaPagina) => {
+    const destino = Math.max(1, Math.min(totalPaginas, nuevaPagina));
+    setPagina(destino);
+    listRef.current?.scrollToOffset?.({ offset: 0, animated: true });
+  };
 
   const cambiarFiltroTipo = () => {
     const indice = TIPOS.indexOf(filtroTipo);
@@ -524,6 +544,91 @@ export default function AdminUserScreen({ onBack }) {
     </Modal>
   );
 
+  const listHeader = (
+    <View>
+      <Text style={styles.panelLabel}>Panel de administrador</Text>
+
+      <View style={styles.titleRow}>
+        <TouchableOpacity
+          style={styles.backButton}
+          onPress={onBack}
+          accessibilityLabel="Volver a más"
+        >
+          <Ionicons
+            name="arrow-back"
+            size={23}
+            color={COLORS.textPrimary}
+          />
+        </TouchableOpacity>
+
+        <Text style={styles.pageTitle}>Gestión de Usuarios</Text>
+      </View>
+
+      <Text style={styles.subtitle}>
+        Administra los roles, estados y credenciales de los usuarios.
+      </Text>
+
+      {/* BUSCADOR */}
+      <View style={styles.searchBox}>
+        <Ionicons name="search-outline" size={19} color="#777777" />
+
+        <TextInput
+          style={styles.searchInput}
+          placeholder="Buscar usuario por nombre o rut"
+          placeholderTextColor="#888888"
+          value={busqueda}
+          onChangeText={setBusqueda}
+          autoCapitalize="none"
+        />
+
+        {busqueda.length > 0 && (
+          <TouchableOpacity onPress={() => setBusqueda('')}>
+            <Ionicons name="close-circle" size={18} color="#999999" />
+          </TouchableOpacity>
+        )}
+      </View>
+
+      <View style={styles.filterRow}>
+        <TouchableOpacity
+          style={styles.filterButton}
+          onPress={cambiarFiltroTipo}
+        >
+          <Ionicons name="options-outline" size={15} color="#444444" />
+          <Text style={styles.filterText}>
+            Tipo: {filtroTipo === 'Todos' ? 'Todos' : nombreTipo(filtroTipo)}
+          </Text>
+          <Ionicons name="chevron-down" size={13} color="#444444" />
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.filterButton}
+          onPress={cambiarFiltroEstado}
+        >
+          <Ionicons name="options-outline" size={15} color="#444444" />
+          <Text style={styles.filterText}>
+            Estado: {filtroEstado === 'Todos' ? 'Todos' : estadoUsuario(filtroEstado)}
+          </Text>
+          <Ionicons name="chevron-down" size={13} color="#444444" />
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.newButton}
+          onPress={abrirNuevo}
+        >
+          <Ionicons name="add" size={15} color={COLORS.white} />
+          <Text style={styles.newButtonText}>Nuevo</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* LISTADO */}
+      <View style={styles.listHeader}>
+        <Text style={styles.listTitle}>
+          Usuarios ({usuariosFiltrados.length})
+        </Text>
+      </View>
+    </View>
+  );
+
   // PANTALLA PRINCIPAL
   return (
     <View style={styles.screen}>
@@ -554,9 +659,111 @@ export default function AdminUserScreen({ onBack }) {
         </TouchableOpacity>
       </View>
 
-      <ScrollView
+      <FlatList
+        ref={listRef}
         style={styles.scroll}
         contentContainerStyle={styles.content}
+        data={cargando || error ? [] : usuariosPagina}
+        keyExtractor={(item) => String(item.id)}
+        renderItem={({ item }) => renderUsuario(item)}
+        ListHeaderComponent={listHeader}
+        ListFooterComponent={
+          !cargando && !error && usuariosFiltrados.length > 0 ? (
+            <View style={styles.paginationBar}>
+              <Text style={styles.paginationInfo}>
+                Página {paginaActual} de {totalPaginas}
+              </Text>
+
+              <View style={styles.paginationBtns}>
+                <TouchableOpacity
+                  activeOpacity={0.75}
+                  style={[
+                    styles.pageBtn,
+                    paginaActual <= 1 && styles.pageBtnDisabled,
+                  ]}
+                  onPress={() => irAPagina(paginaActual - 1)}
+                  disabled={paginaActual <= 1}
+                >
+                  <Ionicons
+                    name="chevron-back"
+                    size={16}
+                    color={paginaActual <= 1 ? COLORS.textTertiary : COLORS.textPrimary}
+                  />
+                  <Text
+                    style={[
+                      styles.pageBtnText,
+                      paginaActual <= 1 && styles.pageBtnTextDisabled,
+                    ]}
+                  >
+                    Anterior
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  activeOpacity={0.75}
+                  style={[
+                    styles.pageBtn,
+                    paginaActual >= totalPaginas && styles.pageBtnDisabled,
+                  ]}
+                  onPress={() => irAPagina(paginaActual + 1)}
+                  disabled={paginaActual >= totalPaginas}
+                >
+                  <Text
+                    style={[
+                      styles.pageBtnText,
+                      paginaActual >= totalPaginas && styles.pageBtnTextDisabled,
+                    ]}
+                  >
+                    Siguiente
+                  </Text>
+                  <Ionicons
+                    name="chevron-forward"
+                    size={16}
+                    color={paginaActual >= totalPaginas ? COLORS.textTertiary : COLORS.textPrimary}
+                  />
+                </TouchableOpacity>
+              </View>
+            </View>
+          ) : null
+        }
+        ListEmptyComponent={
+          cargando ? (
+            <View style={styles.stateBox}>
+              <ActivityIndicator size="large" color={COLORS.primary} />
+              <Text style={styles.emptyText}>Cargando usuarios...</Text>
+            </View>
+          ) : error ? (
+            <View style={styles.stateBox}>
+              <Ionicons
+                name="alert-circle-outline"
+                size={35}
+                color={COLORS.primary}
+              />
+              <Text style={styles.emptyText}>{error}</Text>
+              <TouchableOpacity
+                style={styles.retryButton}
+                onPress={() => cargarUsuarios()}
+              >
+                <Text style={styles.retryText}>Reintentar</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <View style={styles.emptyBox}>
+              <Ionicons
+                name="people-outline"
+                size={35}
+                color={COLORS.textTertiary}
+              />
+              <Text style={styles.emptyText}>
+                No se encontraron usuarios.
+              </Text>
+            </View>
+          )
+        }
+        initialNumToRender={12}
+        maxToRenderPerBatch={10}
+        windowSize={5}
+        removeClippedSubviews
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         refreshControl={
@@ -566,123 +773,7 @@ export default function AdminUserScreen({ onBack }) {
             tintColor={COLORS.primary}
           />
         }
-      >
-        <Text style={styles.panelLabel}>Panel de administrador</Text>
-
-        <View style={styles.titleRow}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={onBack}
-            accessibilityLabel="Volver a más"
-          >
-            <Ionicons
-              name="arrow-back"
-              size={23}
-              color={COLORS.textPrimary}
-            />
-          </TouchableOpacity>
-
-          <Text style={styles.pageTitle}>Gestión de Usuarios</Text>
-        </View>
-
-        <Text style={styles.subtitle}>
-          Administra los roles, estados y credenciales de los usuarios.
-        </Text>
-
-        {/* BUSCADOR */}
-        <View style={styles.searchBox}>
-          <Ionicons name="search-outline" size={19} color="#777777" />
-
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Buscar usuario por nombre o rut"
-            placeholderTextColor="#888888"
-            value={busqueda}
-            onChangeText={setBusqueda}
-            autoCapitalize="none"
-          />
-
-          {busqueda.length > 0 && (
-            <TouchableOpacity onPress={() => setBusqueda('')}>
-              <Ionicons name="close-circle" size={18} color="#999999" />
-            </TouchableOpacity>
-          )}
-        </View>
-
-        <View style={styles.filterRow}>
-          <TouchableOpacity
-            style={styles.filterButton}
-            onPress={cambiarFiltroTipo}
-          >
-            <Ionicons name="options-outline" size={15} color="#444444" />
-            <Text style={styles.filterText}>
-              Tipo: {filtroTipo === 'Todos' ? 'Todos' : nombreTipo(filtroTipo)}
-            </Text>
-            <Ionicons name="chevron-down" size={13} color="#444444" />
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.filterButton}
-            onPress={cambiarFiltroEstado}
-          >
-            <Ionicons name="options-outline" size={15} color="#444444" />
-            <Text style={styles.filterText}>
-              Estado: {filtroEstado === 'Todos' ? 'Todos' : estadoUsuario(filtroEstado)}
-            </Text>
-            <Ionicons name="chevron-down" size={13} color="#444444" />
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.newButton}
-            onPress={abrirNuevo}
-          >
-            <Ionicons name="add" size={15} color={COLORS.white} />
-            <Text style={styles.newButtonText}>Nuevo</Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* LISTADO */}
-        <View style={styles.listHeader}>
-          <Text style={styles.listTitle}>
-            Usuarios ({usuariosFiltrados.length})
-          </Text>
-        </View>
-
-        {cargando ? (
-          <View style={styles.stateBox}>
-            <ActivityIndicator size="large" color={COLORS.primary} />
-            <Text style={styles.emptyText}>Cargando usuarios...</Text>
-          </View>
-        ) : error ? (
-          <View style={styles.stateBox}>
-            <Ionicons
-              name="alert-circle-outline"
-              size={35}
-              color={COLORS.primary}
-            />
-            <Text style={styles.emptyText}>{error}</Text>
-            <TouchableOpacity
-              style={styles.retryButton}
-              onPress={() => cargarUsuarios()}
-            >
-              <Text style={styles.retryText}>Reintentar</Text>
-            </TouchableOpacity>
-          </View>
-        ) : usuariosFiltrados.length > 0 ? (
-          usuariosFiltrados.map(renderUsuario)
-        ) : (
-          <View style={styles.emptyBox}>
-            <Ionicons
-              name="people-outline"
-              size={35}
-              color={COLORS.textTertiary}
-            />
-            <Text style={styles.emptyText}>
-              No se encontraron usuarios.
-            </Text>
-          </View>
-        )}
-      </ScrollView>
+      />
 
       {renderFormulario()}
     </View>
@@ -1030,5 +1121,42 @@ const styles = StyleSheet.create({
   cancelButtonText: {
     color: '#555555',
     fontWeight: '600',
+  },
+  paginationBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 14,
+    paddingBottom: 6,
+  },
+  paginationInfo: {
+    fontSize: 12.5,
+    color: COLORS.textSecondary,
+  },
+  paginationBtns: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  pageBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.white,
+  },
+  pageBtnDisabled: {
+    backgroundColor: '#F3F4F6',
+  },
+  pageBtnText: {
+    fontSize: 12.5,
+    fontWeight: '600',
+    color: COLORS.textPrimary,
+  },
+  pageBtnTextDisabled: {
+    color: COLORS.textTertiary,
   },
 });
